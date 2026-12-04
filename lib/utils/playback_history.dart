@@ -9,6 +9,7 @@ library;
 import 'dart:async';
 
 import 'package:moumou/services/playback_history_service.dart';
+import 'package:moumou/services/vault/vault_service.dart';
 import 'package:moumou/utils/formatters.dart';
 
 /// 是否为本机回环代理 URL（网络存储 / B 站的 `127.0.0.1` 流）。
@@ -30,6 +31,8 @@ bool isLoopbackProxyUrl(String path) {
 /// [backfillPlaybackHistoryDuration] 回填。
 void recordPlaybackHistory(String path, String title, {int durationMs = 0}) {
   if (path.isEmpty || isLoopbackProxyUrl(path)) return;
+  // 安全文件夹里的视频不进历史：否则「最近播放」直接把藏起来的标题卖了
+  if (VaultService.instance.isVaultPath(path)) return;
   unawaited(
     PlaybackHistoryService.instance.record(
       path,

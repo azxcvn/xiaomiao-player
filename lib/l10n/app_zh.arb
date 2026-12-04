@@ -4705,8 +4705,345 @@
   "@updateInstallPackage": {
     "description": "更新弹窗：安装包（拼进失败提示）"
   },
-  "videoCardWatched": "已看完",
-  "@videoCardWatched": {
+  "settingsVault": "安全文件夹",
+  "@settingsVault": {
+    "description": "设置页：安全文件夹入口"
+  },
+  "settingsVaultDesc": "用密码锁住不想被看到的视频",
+  "@settingsVaultDesc": {
+    "description": "设置页：安全文件夹入口说明"
+  },
+  "vaultTitle": "安全文件夹",
+  "@vaultTitle": {
+    "description": "安全文件夹：页面标题"
+  },
+  "vaultUnlockTitle": "输入密码",
+  "@vaultUnlockTitle": {
+    "description": "安全文件夹：解锁标题"
+  },
+  "vaultUnlockDesc": "输入 4 位密码进入安全文件夹。",
+  "@vaultUnlockDesc": {
+    "description": "安全文件夹：解锁说明"
+  },
+  "vaultSetupTitle": "设置密码",
+  "@vaultSetupTitle": {
+    "description": "安全文件夹：首次设置密码"
+  },
+  "vaultSetupDesc": "设置 4 位数字密码，之后每次进入都要输入它。",
+  "@vaultSetupDesc": {
+    "description": "安全文件夹：设置密码说明"
+  },
+  "vaultNewPinTitle": "设置新密码",
+  "@vaultNewPinTitle": {
+    "description": "安全文件夹：找回后设置新密码"
+  },
+  "vaultNewPinDesc": "重新设置一个 4 位数字密码。",
+  "@vaultNewPinDesc": {
+    "description": "安全文件夹：设置新密码说明"
+  },
+  "vaultConfirmTitle": "再输一次",
+  "@vaultConfirmTitle": {
+    "description": "安全文件夹：确认密码"
+  },
+  "vaultConfirmDesc": "确认刚才输入的密码。",
+  "@vaultConfirmDesc": {
+    "description": "安全文件夹：确认密码说明"
+  },
+  "vaultQuestionTitle": "设置安全问题",
+  "@vaultQuestionTitle": {
+    "description": "安全文件夹：设置安全问题"
+  },
+  "vaultQuestionDesc": "忘记密码时用它找回，答案不区分大小写。",
+  "@vaultQuestionDesc": {
+    "description": "安全文件夹：安全问题说明"
+  },
+  "vaultAnswerTitle": "回答问题",
+  "@vaultAnswerTitle": {
+    "description": "安全文件夹：找回密码时回答问题"
+  },
+  "vaultAnswerDesc": "答对即可重设密码，答案不区分大小写。",
+  "@vaultAnswerDesc": {
+    "description": "安全文件夹：回答问题说明"
+  },
+  "vaultPinWrong": "密码错误",
+  "@vaultPinWrong": {
+    "description": "安全文件夹：密码错误"
+  },
+  "vaultPinMismatch": "两次输入的密码不一致",
+  "@vaultPinMismatch": {
+    "description": "安全文件夹：两次密码不一致"
+  },
+  "vaultPinChanged": "密码已修改，请用新密码进入",
+  "@vaultPinChanged": {
+    "description": "安全文件夹：密码修改成功"
+  },
+  "vaultLocked": "错误次数过多，请 {seconds} 秒后再试",
+  "@vaultLocked": {
+    "description": "安全文件夹：连错冷却",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultForgot": "忘记密码",
+  "@vaultForgot": {
+    "description": "安全文件夹：忘记密码入口"
+  },
+  "vaultQuestionField": "安全问题",
+  "@vaultQuestionField": {
+    "description": "安全文件夹：安全问题输入框"
+  },
+  "vaultQuestionHint": "例如：我的第一辆自行车是什么颜色",
+  "@vaultQuestionHint": {
+    "description": "安全文件夹：安全问题示例"
+  },
+  "vaultAnswerField": "答案",
+  "@vaultAnswerField": {
+    "description": "安全文件夹：答案输入框"
+  },
+  "vaultSetupWarning": "注意：这些文件在 App 私有目录里，卸载 App 会一并删除，也不参与系统备份。",
+  "@vaultSetupWarning": {
+    "description": "安全文件夹：卸载会丢文件的提示"
+  },
+  "vaultSave": "保存并进入",
+  "@vaultSave": {
+    "description": "安全文件夹：保存安全问题"
+  },
+  "vaultFillAll": "请把问题和答案都填上",
+  "@vaultFillAll": {
+    "description": "安全文件夹：安全问题未填完"
+  },
+  "vaultAnswerWrong": "答案不对",
+  "@vaultAnswerWrong": {
+    "description": "安全文件夹：答案错误"
+  },
+  "vaultYourQuestion": "问题：{question}",
+  "@vaultYourQuestion": {
+    "description": "安全文件夹：展示用户设置的问题",
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultNoQuestion": "这个保险箱没有设置安全问题，只能清空 App 数据重来（文件会一起删除）。",
+  "@vaultNoQuestion": {
+    "description": "安全文件夹：没设安全问题时的兜底说明"
+  },
+  "vaultConfirmAction": "确定",
+  "@vaultConfirmAction": {
+    "description": "安全文件夹：确认按钮"
+  },
+  "vaultMore": "更多",
+  "@vaultMore": {
+    "description": "安全文件夹：右上角菜单"
+  },
+  "vaultChangePin": "修改密码",
+  "@vaultChangePin": {
+    "description": "安全文件夹：修改密码"
+  },
+  "vaultChangeQuestion": "修改安全问题",
+  "@vaultChangeQuestion": {
+    "description": "安全文件夹：修改安全问题"
+  },
+  "vaultNewPinLabel": "新密码",
+  "@vaultNewPinLabel": {
+    "description": "安全文件夹：新密码输入框"
+  },
+  "vaultConfirmPinLabel": "确认新密码",
+  "@vaultConfirmPinLabel": {
+    "description": "安全文件夹：确认新密码输入框"
+  },
+  "vaultPinLengthError": "密码必须是 4 位数字",
+  "@vaultPinLengthError": {
+    "description": "安全文件夹：密码位数不对"
+  },
+  "vaultQuestionChanged": "安全问题和答案已更新",
+  "@vaultQuestionChanged": {
+    "description": "安全文件夹：安全问题修改成功"
+  },
+  "vaultReset": "重置安全文件夹",
+  "@vaultReset": {
+    "description": "安全文件夹：重置入口"
+  },
+  "vaultResetConfirmTitle": "重置安全文件夹？",
+  "@vaultResetConfirmTitle": {
+    "description": "安全文件夹：重置确认标题"
+  },
+  "vaultResetConfirmBody": "此操作会清除安全文件夹的密码，并销毁其中的所有文件（包括视频和文件夹），且无法恢复。",
+  "@vaultResetConfirmBody": {
+    "description": "安全文件夹：重置确认说明"
+  },
+  "vaultResetDone": "安全文件夹已重置",
+  "@vaultResetDone": {
+    "description": "安全文件夹：重置成功"
+  },
+  "vaultResetFailed": "重置失败，还有文件没删掉",
+  "@vaultResetFailed": {
+    "description": "安全文件夹：重置失败"
+  },
+  "vaultPinHint": "4 位数字密码",
+  "@vaultPinHint": {
+    "description": "安全文件夹：密码输入框提示"
+  },
+  "vaultFolderEmpty": "这个文件夹里没有视频",
+  "@vaultFolderEmpty": {
+    "description": "安全文件夹：文件夹为空"
+  },
+  "vaultFolder": "文件夹",
+  "@vaultFolder": {
+    "description": "安全文件夹：文件夹条目"
+  },
+  "vaultFileMissing": "文件不见了，可能已被还原或删除",
+  "@vaultFileMissing": {
+    "description": "安全文件夹：播放时文件丢失"
+  },
+  "vaultEmpty": "保险箱还是空的",
+  "@vaultEmpty": {
+    "description": "安全文件夹：空态标题"
+  },
+  "vaultEmptyHint": "在首页或文件夹页长按视频/文件夹，选「移入安全文件夹」。",
+  "@vaultEmptyHint": {
+    "description": "安全文件夹：空态说明"
+  },
+  "vaultSelectAll": "全选",
+  "@vaultSelectAll": {
+    "description": "安全文件夹：全选"
+  },
+  "vaultSelectionCount": "已选 {count} 项",
+  "@vaultSelectionCount": {
+    "description": "安全文件夹：已选数量",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultRestore": "还原",
+  "@vaultRestore": {
+    "description": "安全文件夹：还原"
+  },
+  "vaultRestoring": "正在还原…",
+  "@vaultRestoring": {
+    "description": "安全文件夹：还原进度标题"
+  },
+  "vaultRestoreConfirmTitle": "还原到原位置？",
+  "@vaultRestoreConfirmTitle": {
+    "description": "安全文件夹：还原确认标题"
+  },
+  "vaultRestoreConfirmBody": "文件会搬回原来的文件夹；原文件夹不在了就放到「下载」目录。",
+  "@vaultRestoreConfirmBody": {
+    "description": "安全文件夹：还原确认说明"
+  },
+  "vaultRestored": "已还原 {count} 项",
+  "@vaultRestored": {
+    "description": "安全文件夹：还原成功",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultRestoredPartial": "已还原 {done} 项，{failed} 项失败",
+  "@vaultRestoredPartial": {
+    "description": "安全文件夹：还原部分成功",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultDeleteForever": "永久删除",
+  "@vaultDeleteForever": {
+    "description": "安全文件夹：永久删除"
+  },
+  "vaultDeleteConfirmTitle": "永久删除？",
+  "@vaultDeleteConfirmTitle": {
+    "description": "安全文件夹：删除确认标题"
+  },
+  "vaultDeleteConfirmBody": "这些文件会被彻底删除，无法恢复。",
+  "@vaultDeleteConfirmBody": {
+    "description": "安全文件夹：删除确认说明"
+  },
+  "vaultDeleted": "已删除 {count} 项",
+  "@vaultDeleted": {
+    "description": "安全文件夹：删除成功",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultDeleteFailed": "删除失败：{reason}",
+  "@vaultDeleteFailed": {
+    "description": "安全文件夹：删除失败",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "fileOpMoveToVault": "移入安全文件夹",
+  "@fileOpMoveToVault": {
+    "description": "长按菜单：移入安全文件夹"
+  },
+  "vaultMoving": "正在移入安全文件夹…",
+  "@vaultMoving": {
+    "description": "安全文件夹：移入进度标题"
+  },
+  "vaultMoved": "已移入 {count} 项",
+  "@vaultMoved": {
+    "description": "安全文件夹：移入成功",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMovedPartial": "已移入 {done}/{total} 项；失败：{reason}",
+  "@vaultMovedPartial": {
+    "description": "安全文件夹：移入部分失败",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultNeedPinTitle": "先设置密码",
+  "@vaultNeedPinTitle": {
+    "description": "安全文件夹：尚未设密码"
+  },
+  "vaultNeedPinBody": "移入安全文件夹前需要先设置一个 4 位密码。",
+  "@vaultNeedPinBody": {
+    "description": "安全文件夹：尚未设密码说明"
+  },
+  "vaultGoSetup": "去设置",
+  "@vaultGoSetup": {
+    "description": "安全文件夹：去设置密码"
+  },
+  "vaultMoveIn": "移入",
+  "@vaultMoveIn": {
+    "description": "安全文件夹：移入确认按钮"
+  },
+  "vaultMoveInConfirmTitle": "移入安全文件夹？",
+  "@vaultMoveInConfirmTitle": {
+    "description": "安全文件夹：移入确认标题"
+  },
+  "vaultMoveInConfirmBody": "文件会从原位置搬进 App 私有目录，只有输密码才能看到。卸载 App 会一起删除这些文件。",
+  "@vaultMoveInConfirmBody": {
+    "description": "安全文件夹：移入确认说明"
+  },
+  "videoCardWatched": "已看完",  "@videoCardWatched": {
     "description": "视频卡片：已看完"
   },
   "videoCardUnwatched": "未观看",

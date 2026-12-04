@@ -4180,6 +4180,239 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateInstallPackage => '安装包';
 
   @override
+  String get settingsVault => '安全文件夹';
+
+  @override
+  String get settingsVaultDesc => '用密码锁住不想被看到的视频';
+
+  @override
+  String get vaultTitle => '安全文件夹';
+
+  @override
+  String get vaultUnlockTitle => '输入密码';
+
+  @override
+  String get vaultUnlockDesc => '输入 4 位密码进入安全文件夹。';
+
+  @override
+  String get vaultSetupTitle => '设置密码';
+
+  @override
+  String get vaultSetupDesc => '设置 4 位数字密码，之后每次进入都要输入它。';
+
+  @override
+  String get vaultNewPinTitle => '设置新密码';
+
+  @override
+  String get vaultNewPinDesc => '重新设置一个 4 位数字密码。';
+
+  @override
+  String get vaultConfirmTitle => '再输一次';
+
+  @override
+  String get vaultConfirmDesc => '确认刚才输入的密码。';
+
+  @override
+  String get vaultQuestionTitle => '设置安全问题';
+
+  @override
+  String get vaultQuestionDesc => '忘记密码时用它找回，答案不区分大小写。';
+
+  @override
+  String get vaultAnswerTitle => '回答问题';
+
+  @override
+  String get vaultAnswerDesc => '答对即可重设密码，答案不区分大小写。';
+
+  @override
+  String get vaultPinWrong => '密码错误';
+
+  @override
+  String get vaultPinMismatch => '两次输入的密码不一致';
+
+  @override
+  String get vaultPinChanged => '密码已修改，请用新密码进入';
+
+  @override
+  String vaultLocked(int seconds) {
+    return '错误次数过多，请 $seconds 秒后再试';
+  }
+
+  @override
+  String get vaultForgot => '忘记密码';
+
+  @override
+  String get vaultQuestionField => '安全问题';
+
+  @override
+  String get vaultQuestionHint => '例如：我的第一辆自行车是什么颜色';
+
+  @override
+  String get vaultAnswerField => '答案';
+
+  @override
+  String get vaultSetupWarning => '注意：这些文件在 App 私有目录里，卸载 App 会一并删除，也不参与系统备份。';
+
+  @override
+  String get vaultSave => '保存并进入';
+
+  @override
+  String get vaultFillAll => '请把问题和答案都填上';
+
+  @override
+  String get vaultAnswerWrong => '答案不对';
+
+  @override
+  String vaultYourQuestion(String question) {
+    return '问题：$question';
+  }
+
+  @override
+  String get vaultNoQuestion => '这个保险箱没有设置安全问题，只能清空 App 数据重来（文件会一起删除）。';
+
+  @override
+  String get vaultConfirmAction => '确定';
+
+  @override
+  String get vaultMore => '更多';
+
+  @override
+  String get vaultChangePin => '修改密码';
+
+  @override
+  String get vaultChangeQuestion => '修改安全问题';
+
+  @override
+  String get vaultNewPinLabel => '新密码';
+
+  @override
+  String get vaultConfirmPinLabel => '确认新密码';
+
+  @override
+  String get vaultPinLengthError => '密码必须是 4 位数字';
+
+  @override
+  String get vaultQuestionChanged => '安全问题和答案已更新';
+
+  @override
+  String get vaultReset => '重置安全文件夹';
+
+  @override
+  String get vaultResetConfirmTitle => '重置安全文件夹？';
+
+  @override
+  String get vaultResetConfirmBody =>
+      '此操作会清除安全文件夹的密码，并销毁其中的所有文件（包括视频和文件夹），且无法恢复。';
+
+  @override
+  String get vaultResetDone => '安全文件夹已重置';
+
+  @override
+  String get vaultResetFailed => '重置失败，还有文件没删掉';
+
+  @override
+  String get vaultPinHint => '4 位数字密码';
+
+  @override
+  String get vaultFolderEmpty => '这个文件夹里没有视频';
+
+  @override
+  String get vaultFolder => '文件夹';
+
+  @override
+  String get vaultFileMissing => '文件不见了，可能已被还原或删除';
+
+  @override
+  String get vaultEmpty => '保险箱还是空的';
+
+  @override
+  String get vaultEmptyHint => '在首页或文件夹页长按视频/文件夹，选「移入安全文件夹」。';
+
+  @override
+  String get vaultSelectAll => '全选';
+
+  @override
+  String vaultSelectionCount(int count) {
+    return '已选 $count 项';
+  }
+
+  @override
+  String get vaultRestore => '还原';
+
+  @override
+  String get vaultRestoring => '正在还原…';
+
+  @override
+  String get vaultRestoreConfirmTitle => '还原到原位置？';
+
+  @override
+  String get vaultRestoreConfirmBody => '文件会搬回原来的文件夹；原文件夹不在了就放到「下载」目录。';
+
+  @override
+  String vaultRestored(int count) {
+    return '已还原 $count 项';
+  }
+
+  @override
+  String vaultRestoredPartial(int done, int failed) {
+    return '已还原 $done 项，$failed 项失败';
+  }
+
+  @override
+  String get vaultDeleteForever => '永久删除';
+
+  @override
+  String get vaultDeleteConfirmTitle => '永久删除？';
+
+  @override
+  String get vaultDeleteConfirmBody => '这些文件会被彻底删除，无法恢复。';
+
+  @override
+  String vaultDeleted(int count) {
+    return '已删除 $count 项';
+  }
+
+  @override
+  String vaultDeleteFailed(String reason) {
+    return '删除失败：$reason';
+  }
+
+  @override
+  String get fileOpMoveToVault => '移入安全文件夹';
+
+  @override
+  String get vaultMoving => '正在移入安全文件夹…';
+
+  @override
+  String vaultMoved(int count) {
+    return '已移入 $count 项';
+  }
+
+  @override
+  String vaultMovedPartial(int done, int total, String reason) {
+    return '已移入 $done/$total 项；失败：$reason';
+  }
+
+  @override
+  String get vaultNeedPinTitle => '先设置密码';
+
+  @override
+  String get vaultNeedPinBody => '移入安全文件夹前需要先设置一个 4 位密码。';
+
+  @override
+  String get vaultGoSetup => '去设置';
+
+  @override
+  String get vaultMoveIn => '移入';
+
+  @override
+  String get vaultMoveInConfirmTitle => '移入安全文件夹？';
+
+  @override
+  String get vaultMoveInConfirmBody =>
+      '文件会从原位置搬进 App 私有目录，只有输密码才能看到。卸载 App 会一起删除这些文件。';
+
+  @override
   String get videoCardWatched => '已看完';
 
   @override
@@ -8990,6 +9223,239 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get updateInstallPackage => '安裝包';
+
+  @override
+  String get settingsVault => '安全資料夾';
+
+  @override
+  String get settingsVaultDesc => '用密碼鎖住不想被看到的影片';
+
+  @override
+  String get vaultTitle => '安全資料夾';
+
+  @override
+  String get vaultUnlockTitle => '輸入密碼';
+
+  @override
+  String get vaultUnlockDesc => '輸入 4 位密碼進入安全資料夾。';
+
+  @override
+  String get vaultSetupTitle => '設定密碼';
+
+  @override
+  String get vaultSetupDesc => '設定 4 位數字密碼，之後每次進入都要輸入它。';
+
+  @override
+  String get vaultNewPinTitle => '設定新密碼';
+
+  @override
+  String get vaultNewPinDesc => '重新設定一個 4 位數字密碼。';
+
+  @override
+  String get vaultConfirmTitle => '再輸入一次';
+
+  @override
+  String get vaultConfirmDesc => '確認剛才輸入的密碼。';
+
+  @override
+  String get vaultQuestionTitle => '設定安全問題';
+
+  @override
+  String get vaultQuestionDesc => '忘記密碼時用它找回，答案不區分大小寫。';
+
+  @override
+  String get vaultAnswerTitle => '回答問題';
+
+  @override
+  String get vaultAnswerDesc => '答對即可重設密碼，答案不區分大小寫。';
+
+  @override
+  String get vaultPinWrong => '密碼錯誤';
+
+  @override
+  String get vaultPinMismatch => '兩次輸入的密碼不一致';
+
+  @override
+  String get vaultPinChanged => '密碼已修改，請用新密碼進入';
+
+  @override
+  String vaultLocked(int seconds) {
+    return '錯誤次數過多，請 $seconds 秒後再試';
+  }
+
+  @override
+  String get vaultForgot => '忘記密碼';
+
+  @override
+  String get vaultQuestionField => '安全問題';
+
+  @override
+  String get vaultQuestionHint => '例如：我的第一輛腳踏車是什麼顏色';
+
+  @override
+  String get vaultAnswerField => '答案';
+
+  @override
+  String get vaultSetupWarning => '注意：這些檔案在 App 私有目錄裡，解除安裝 App 會一併刪除，也不參與系統備份。';
+
+  @override
+  String get vaultSave => '儲存並進入';
+
+  @override
+  String get vaultFillAll => '請把問題和答案都填上';
+
+  @override
+  String get vaultAnswerWrong => '答案不對';
+
+  @override
+  String vaultYourQuestion(String question) {
+    return '問題：$question';
+  }
+
+  @override
+  String get vaultNoQuestion => '這個資料夾沒有設定安全問題，只能清除 App 資料重來（檔案會一起刪除）。';
+
+  @override
+  String get vaultConfirmAction => '確定';
+
+  @override
+  String get vaultMore => '更多';
+
+  @override
+  String get vaultChangePin => '修改密碼';
+
+  @override
+  String get vaultChangeQuestion => '修改安全問題';
+
+  @override
+  String get vaultNewPinLabel => '新密碼';
+
+  @override
+  String get vaultConfirmPinLabel => '確認新密碼';
+
+  @override
+  String get vaultPinLengthError => '密碼必須是 4 位數字';
+
+  @override
+  String get vaultQuestionChanged => '安全問題和答案已更新';
+
+  @override
+  String get vaultReset => '重置安全資料夾';
+
+  @override
+  String get vaultResetConfirmTitle => '重置安全資料夾？';
+
+  @override
+  String get vaultResetConfirmBody =>
+      '此操作會清除安全資料夾的密碼，並銷毀其中的所有檔案（包括影片和資料夾），且無法復原。';
+
+  @override
+  String get vaultResetDone => '安全資料夾已重置';
+
+  @override
+  String get vaultResetFailed => '重置失敗，還有檔案沒刪掉';
+
+  @override
+  String get vaultPinHint => '4 位數字密碼';
+
+  @override
+  String get vaultFolderEmpty => '這個資料夾裡沒有影片';
+
+  @override
+  String get vaultFolder => '資料夾';
+
+  @override
+  String get vaultFileMissing => '檔案不見了，可能已被還原或刪除';
+
+  @override
+  String get vaultEmpty => '保險箱還是空的';
+
+  @override
+  String get vaultEmptyHint => '在首頁或資料夾頁長按影片/資料夾，選「移入安全資料夾」。';
+
+  @override
+  String get vaultSelectAll => '全選';
+
+  @override
+  String vaultSelectionCount(int count) {
+    return '已選 $count 項';
+  }
+
+  @override
+  String get vaultRestore => '還原';
+
+  @override
+  String get vaultRestoring => '正在還原…';
+
+  @override
+  String get vaultRestoreConfirmTitle => '還原到原位置？';
+
+  @override
+  String get vaultRestoreConfirmBody => '檔案會搬回原本的資料夾；原資料夾不在了就放到「下載」目錄。';
+
+  @override
+  String vaultRestored(int count) {
+    return '已還原 $count 項';
+  }
+
+  @override
+  String vaultRestoredPartial(int done, int failed) {
+    return '已還原 $done 項，$failed 項失敗';
+  }
+
+  @override
+  String get vaultDeleteForever => '永久刪除';
+
+  @override
+  String get vaultDeleteConfirmTitle => '永久刪除？';
+
+  @override
+  String get vaultDeleteConfirmBody => '這些檔案會被徹底刪除，無法復原。';
+
+  @override
+  String vaultDeleted(int count) {
+    return '已刪除 $count 項';
+  }
+
+  @override
+  String vaultDeleteFailed(String reason) {
+    return '刪除失敗：$reason';
+  }
+
+  @override
+  String get fileOpMoveToVault => '移入安全資料夾';
+
+  @override
+  String get vaultMoving => '正在移入安全資料夾…';
+
+  @override
+  String vaultMoved(int count) {
+    return '已移入 $count 項';
+  }
+
+  @override
+  String vaultMovedPartial(int done, int total, String reason) {
+    return '已移入 $done/$total 項；失敗：$reason';
+  }
+
+  @override
+  String get vaultNeedPinTitle => '先設定密碼';
+
+  @override
+  String get vaultNeedPinBody => '移入安全資料夾前需要先設定一個 4 位密碼。';
+
+  @override
+  String get vaultGoSetup => '去設定';
+
+  @override
+  String get vaultMoveIn => '移入';
+
+  @override
+  String get vaultMoveInConfirmTitle => '移入安全資料夾？';
+
+  @override
+  String get vaultMoveInConfirmBody =>
+      '檔案會從原位置搬進 App 私有目錄，只有輸入密碼才能看到。解除安裝 App 會一起刪除這些檔案。';
 
   @override
   String get videoCardWatched => '已看完';

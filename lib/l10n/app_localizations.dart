@@ -7450,6 +7450,432 @@ abstract class AppLocalizations {
   /// **'安装包'**
   String get updateInstallPackage;
 
+  /// 设置页：安全文件夹入口
+  ///
+  /// In zh, this message translates to:
+  /// **'安全文件夹'**
+  String get settingsVault;
+
+  /// 设置页：安全文件夹入口说明
+  ///
+  /// In zh, this message translates to:
+  /// **'用密码锁住不想被看到的视频'**
+  String get settingsVaultDesc;
+
+  /// 安全文件夹：页面标题
+  ///
+  /// In zh, this message translates to:
+  /// **'安全文件夹'**
+  String get vaultTitle;
+
+  /// 安全文件夹：解锁标题
+  ///
+  /// In zh, this message translates to:
+  /// **'输入密码'**
+  String get vaultUnlockTitle;
+
+  /// 安全文件夹：解锁说明
+  ///
+  /// In zh, this message translates to:
+  /// **'输入 4 位密码进入安全文件夹。'**
+  String get vaultUnlockDesc;
+
+  /// 安全文件夹：首次设置密码
+  ///
+  /// In zh, this message translates to:
+  /// **'设置密码'**
+  String get vaultSetupTitle;
+
+  /// 安全文件夹：设置密码说明
+  ///
+  /// In zh, this message translates to:
+  /// **'设置 4 位数字密码，之后每次进入都要输入它。'**
+  String get vaultSetupDesc;
+
+  /// 安全文件夹：找回后设置新密码
+  ///
+  /// In zh, this message translates to:
+  /// **'设置新密码'**
+  String get vaultNewPinTitle;
+
+  /// 安全文件夹：设置新密码说明
+  ///
+  /// In zh, this message translates to:
+  /// **'重新设置一个 4 位数字密码。'**
+  String get vaultNewPinDesc;
+
+  /// 安全文件夹：确认密码
+  ///
+  /// In zh, this message translates to:
+  /// **'再输一次'**
+  String get vaultConfirmTitle;
+
+  /// 安全文件夹：确认密码说明
+  ///
+  /// In zh, this message translates to:
+  /// **'确认刚才输入的密码。'**
+  String get vaultConfirmDesc;
+
+  /// 安全文件夹：设置安全问题
+  ///
+  /// In zh, this message translates to:
+  /// **'设置安全问题'**
+  String get vaultQuestionTitle;
+
+  /// 安全文件夹：安全问题说明
+  ///
+  /// In zh, this message translates to:
+  /// **'忘记密码时用它找回，答案不区分大小写。'**
+  String get vaultQuestionDesc;
+
+  /// 安全文件夹：找回密码时回答问题
+  ///
+  /// In zh, this message translates to:
+  /// **'回答问题'**
+  String get vaultAnswerTitle;
+
+  /// 安全文件夹：回答问题说明
+  ///
+  /// In zh, this message translates to:
+  /// **'答对即可重设密码，答案不区分大小写。'**
+  String get vaultAnswerDesc;
+
+  /// 安全文件夹：密码错误
+  ///
+  /// In zh, this message translates to:
+  /// **'密码错误'**
+  String get vaultPinWrong;
+
+  /// 安全文件夹：两次密码不一致
+  ///
+  /// In zh, this message translates to:
+  /// **'两次输入的密码不一致'**
+  String get vaultPinMismatch;
+
+  /// 安全文件夹：密码修改成功
+  ///
+  /// In zh, this message translates to:
+  /// **'密码已修改，请用新密码进入'**
+  String get vaultPinChanged;
+
+  /// 安全文件夹：连错冷却
+  ///
+  /// In zh, this message translates to:
+  /// **'错误次数过多，请 {seconds} 秒后再试'**
+  String vaultLocked(int seconds);
+
+  /// 安全文件夹：忘记密码入口
+  ///
+  /// In zh, this message translates to:
+  /// **'忘记密码'**
+  String get vaultForgot;
+
+  /// 安全文件夹：安全问题输入框
+  ///
+  /// In zh, this message translates to:
+  /// **'安全问题'**
+  String get vaultQuestionField;
+
+  /// 安全文件夹：安全问题示例
+  ///
+  /// In zh, this message translates to:
+  /// **'例如：我的第一辆自行车是什么颜色'**
+  String get vaultQuestionHint;
+
+  /// 安全文件夹：答案输入框
+  ///
+  /// In zh, this message translates to:
+  /// **'答案'**
+  String get vaultAnswerField;
+
+  /// 安全文件夹：卸载会丢文件的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'注意：这些文件在 App 私有目录里，卸载 App 会一并删除，也不参与系统备份。'**
+  String get vaultSetupWarning;
+
+  /// 安全文件夹：保存安全问题
+  ///
+  /// In zh, this message translates to:
+  /// **'保存并进入'**
+  String get vaultSave;
+
+  /// 安全文件夹：安全问题未填完
+  ///
+  /// In zh, this message translates to:
+  /// **'请把问题和答案都填上'**
+  String get vaultFillAll;
+
+  /// 安全文件夹：答案错误
+  ///
+  /// In zh, this message translates to:
+  /// **'答案不对'**
+  String get vaultAnswerWrong;
+
+  /// 安全文件夹：展示用户设置的问题
+  ///
+  /// In zh, this message translates to:
+  /// **'问题：{question}'**
+  String vaultYourQuestion(String question);
+
+  /// 安全文件夹：没设安全问题时的兜底说明
+  ///
+  /// In zh, this message translates to:
+  /// **'这个保险箱没有设置安全问题，只能清空 App 数据重来（文件会一起删除）。'**
+  String get vaultNoQuestion;
+
+  /// 安全文件夹：确认按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'确定'**
+  String get vaultConfirmAction;
+
+  /// 安全文件夹：右上角菜单
+  ///
+  /// In zh, this message translates to:
+  /// **'更多'**
+  String get vaultMore;
+
+  /// 安全文件夹：修改密码
+  ///
+  /// In zh, this message translates to:
+  /// **'修改密码'**
+  String get vaultChangePin;
+
+  /// 安全文件夹：修改安全问题
+  ///
+  /// In zh, this message translates to:
+  /// **'修改安全问题'**
+  String get vaultChangeQuestion;
+
+  /// 安全文件夹：新密码输入框
+  ///
+  /// In zh, this message translates to:
+  /// **'新密码'**
+  String get vaultNewPinLabel;
+
+  /// 安全文件夹：确认新密码输入框
+  ///
+  /// In zh, this message translates to:
+  /// **'确认新密码'**
+  String get vaultConfirmPinLabel;
+
+  /// 安全文件夹：密码位数不对
+  ///
+  /// In zh, this message translates to:
+  /// **'密码必须是 4 位数字'**
+  String get vaultPinLengthError;
+
+  /// 安全文件夹：安全问题修改成功
+  ///
+  /// In zh, this message translates to:
+  /// **'安全问题和答案已更新'**
+  String get vaultQuestionChanged;
+
+  /// 安全文件夹：重置入口
+  ///
+  /// In zh, this message translates to:
+  /// **'重置安全文件夹'**
+  String get vaultReset;
+
+  /// 安全文件夹：重置确认标题
+  ///
+  /// In zh, this message translates to:
+  /// **'重置安全文件夹？'**
+  String get vaultResetConfirmTitle;
+
+  /// 安全文件夹：重置确认说明
+  ///
+  /// In zh, this message translates to:
+  /// **'此操作会清除安全文件夹的密码，并销毁其中的所有文件（包括视频和文件夹），且无法恢复。'**
+  String get vaultResetConfirmBody;
+
+  /// 安全文件夹：重置成功
+  ///
+  /// In zh, this message translates to:
+  /// **'安全文件夹已重置'**
+  String get vaultResetDone;
+
+  /// 安全文件夹：重置失败
+  ///
+  /// In zh, this message translates to:
+  /// **'重置失败，还有文件没删掉'**
+  String get vaultResetFailed;
+
+  /// 安全文件夹：密码输入框提示
+  ///
+  /// In zh, this message translates to:
+  /// **'4 位数字密码'**
+  String get vaultPinHint;
+
+  /// 安全文件夹：文件夹为空
+  ///
+  /// In zh, this message translates to:
+  /// **'这个文件夹里没有视频'**
+  String get vaultFolderEmpty;
+
+  /// 安全文件夹：文件夹条目
+  ///
+  /// In zh, this message translates to:
+  /// **'文件夹'**
+  String get vaultFolder;
+
+  /// 安全文件夹：播放时文件丢失
+  ///
+  /// In zh, this message translates to:
+  /// **'文件不见了，可能已被还原或删除'**
+  String get vaultFileMissing;
+
+  /// 安全文件夹：空态标题
+  ///
+  /// In zh, this message translates to:
+  /// **'保险箱还是空的'**
+  String get vaultEmpty;
+
+  /// 安全文件夹：空态说明
+  ///
+  /// In zh, this message translates to:
+  /// **'在首页或文件夹页长按视频/文件夹，选「移入安全文件夹」。'**
+  String get vaultEmptyHint;
+
+  /// 安全文件夹：全选
+  ///
+  /// In zh, this message translates to:
+  /// **'全选'**
+  String get vaultSelectAll;
+
+  /// 安全文件夹：已选数量
+  ///
+  /// In zh, this message translates to:
+  /// **'已选 {count} 项'**
+  String vaultSelectionCount(int count);
+
+  /// 安全文件夹：还原
+  ///
+  /// In zh, this message translates to:
+  /// **'还原'**
+  String get vaultRestore;
+
+  /// 安全文件夹：还原进度标题
+  ///
+  /// In zh, this message translates to:
+  /// **'正在还原…'**
+  String get vaultRestoring;
+
+  /// 安全文件夹：还原确认标题
+  ///
+  /// In zh, this message translates to:
+  /// **'还原到原位置？'**
+  String get vaultRestoreConfirmTitle;
+
+  /// 安全文件夹：还原确认说明
+  ///
+  /// In zh, this message translates to:
+  /// **'文件会搬回原来的文件夹；原文件夹不在了就放到「下载」目录。'**
+  String get vaultRestoreConfirmBody;
+
+  /// 安全文件夹：还原成功
+  ///
+  /// In zh, this message translates to:
+  /// **'已还原 {count} 项'**
+  String vaultRestored(int count);
+
+  /// 安全文件夹：还原部分成功
+  ///
+  /// In zh, this message translates to:
+  /// **'已还原 {done} 项，{failed} 项失败'**
+  String vaultRestoredPartial(int done, int failed);
+
+  /// 安全文件夹：永久删除
+  ///
+  /// In zh, this message translates to:
+  /// **'永久删除'**
+  String get vaultDeleteForever;
+
+  /// 安全文件夹：删除确认标题
+  ///
+  /// In zh, this message translates to:
+  /// **'永久删除？'**
+  String get vaultDeleteConfirmTitle;
+
+  /// 安全文件夹：删除确认说明
+  ///
+  /// In zh, this message translates to:
+  /// **'这些文件会被彻底删除，无法恢复。'**
+  String get vaultDeleteConfirmBody;
+
+  /// 安全文件夹：删除成功
+  ///
+  /// In zh, this message translates to:
+  /// **'已删除 {count} 项'**
+  String vaultDeleted(int count);
+
+  /// 安全文件夹：删除失败
+  ///
+  /// In zh, this message translates to:
+  /// **'删除失败：{reason}'**
+  String vaultDeleteFailed(String reason);
+
+  /// 长按菜单：移入安全文件夹
+  ///
+  /// In zh, this message translates to:
+  /// **'移入安全文件夹'**
+  String get fileOpMoveToVault;
+
+  /// 安全文件夹：移入进度标题
+  ///
+  /// In zh, this message translates to:
+  /// **'正在移入安全文件夹…'**
+  String get vaultMoving;
+
+  /// 安全文件夹：移入成功
+  ///
+  /// In zh, this message translates to:
+  /// **'已移入 {count} 项'**
+  String vaultMoved(int count);
+
+  /// 安全文件夹：移入部分失败
+  ///
+  /// In zh, this message translates to:
+  /// **'已移入 {done}/{total} 项；失败：{reason}'**
+  String vaultMovedPartial(int done, int total, String reason);
+
+  /// 安全文件夹：尚未设密码
+  ///
+  /// In zh, this message translates to:
+  /// **'先设置密码'**
+  String get vaultNeedPinTitle;
+
+  /// 安全文件夹：尚未设密码说明
+  ///
+  /// In zh, this message translates to:
+  /// **'移入安全文件夹前需要先设置一个 4 位密码。'**
+  String get vaultNeedPinBody;
+
+  /// 安全文件夹：去设置密码
+  ///
+  /// In zh, this message translates to:
+  /// **'去设置'**
+  String get vaultGoSetup;
+
+  /// 安全文件夹：移入确认按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'移入'**
+  String get vaultMoveIn;
+
+  /// 安全文件夹：移入确认标题
+  ///
+  /// In zh, this message translates to:
+  /// **'移入安全文件夹？'**
+  String get vaultMoveInConfirmTitle;
+
+  /// 安全文件夹：移入确认说明
+  ///
+  /// In zh, this message translates to:
+  /// **'文件会从原位置搬进 App 私有目录，只有输密码才能看到。卸载 App 会一起删除这些文件。'**
+  String get vaultMoveInConfirmBody;
+
   /// 视频卡片：已看完
   ///
   /// In zh, this message translates to:

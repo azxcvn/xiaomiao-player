@@ -99,6 +99,7 @@ lib/
 │   ├── bili_playlist.dart     # 番剧播放列表模型（整季剧集 + 按 epId 定位当前集）
 │   ├── subtitle_dir.dart      # 字幕目录条目 + 排序纯函数（目录恒在前）
 │   ├── storage_root.dart      # 存储卷根模型 + 路径归属判定（选择器卷跳转与高亮）
+│   ├── vault_entry.dart       # 安全文件夹条目（原路径 ↔ 保险箱路径的文件对）
 │   └── subtitle_font_injection.dart # 字幕字体注入判定纯函数
 ├── services/                  # 业务逻辑 / 数据层（无 UI）
 │   ├── view_settings.dart     # 排序/字段/视图模式设置（ChangeNotifier + 持久化）
@@ -190,6 +191,9 @@ lib/
 │   ├── update/                  # 更新域
 │   │   ├── update_settings.dart # 更新设置（自动检查开关 + 忽略版本 + 加速前缀 / 记住的下载通道）
 │   │   └── update_service.dart  # 更新服务（更新源常量 + checkForUpdate 抓 Releases API 与分包资产）
+│   ├── vault/                   # 安全文件夹域（密码锁视频）
+│   │   ├── vault_settings.dart  # 门禁设置（PIN 哈希存 Keystore + 安全问题找回 + 连错冷却）
+│   │   └── vault_service.dart   # 搬运与清单（移入/还原/永久删除/孤儿清理 + 清单持久化）
 │   ├── wyzie/                   # 影视字幕下载域
 │   │   ├── wyzie_settings.dart  # 字幕下载设置（密钥/来源/语言/格式/编码）
 │   │   └── wyzie_api.dart       # Wyzie 字幕 API 客户端（搜索 / 下载）
@@ -225,6 +229,7 @@ lib/
 │   ├── language_picker_dialog.dart # 首启语言选择弹窗（隐私同意后弹一次；三项 简体中文 / 繁體中文 / English，默认简体中文，标题随界面语言）
 │   ├── privacy_policy_dialog.dart # 首次启动隐私门禁弹窗（长文正文按语言取 lib/l10n/legal.dart）
 │   ├── update_dialog.dart       # 更新弹窗（分包选择 + 下载通道 + 立即更新/稍后提醒/忽略）
+│   ├── pin_field.dart           # 4 位数字密码输入框（解锁 / 设密码共用）
 │   ├── file_operations_ui.dart  # 文件管理 UI（动作菜单/重命名/删除确认/传输进度）
 │   ├── folder_actions.dart      # 文件管理动作编排（单选 + 多选，四页面共用）
 │   ├── file_selection_ui.dart   # 多选顶部工具栏 + 卡片勾选圆点
@@ -329,11 +334,15 @@ lib/
 │   │   ├── decoder_detail_page.dart  # 解码器详情页
 │   │   ├── error_log_page.dart       # 错误日志页
 │   │   └── cache_management_page.dart# 缓存管理页
-│   └── subtitle/
-│       ├── subtitle_download_page.dart # 影视字幕下载页
-│       ├── subtitle_settings_page.dart # 字幕设置子页
-│       └── views/
-│           └── subtitle_settings_section.dart # 字幕设置区（密钥/来源/语言/格式/编码）
+│   ├── subtitle/
+│   │   ├── subtitle_download_page.dart # 影视字幕下载页
+│   │   ├── subtitle_settings_page.dart # 字幕设置子页
+│   │   └── views/
+│   │       └── subtitle_settings_section.dart # 字幕设置区（密钥/来源/语言/格式/编码）
+│   └── vault/
+│       ├── vault_gate_page.dart # 安全文件夹门禁（设密码 / 解锁 / 忘记密码找回）
+│       ├── vault_page.dart      # 安全文件夹列表（播放 / 还原 / 永久删除 / 重置）
+│       └── vault_folder_page.dart # 保险箱内的文件夹浏览（子目录下钻 + 选片播放）
 ├── theme/                     # 主题
 │   ├── app_theme.dart         # ThemeData 生成（light/dark/amoled）
 │   └── theme_controller.dart  # 主题控制（模式/色/风格/自定义色/动态色标记 + 迁移）

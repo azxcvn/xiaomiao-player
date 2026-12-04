@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/l10n/error_texts.dart';
+import 'package:moumou/pages/vault/vault_gate_page.dart';
 import 'package:moumou/services/file_operations_service.dart';
 import 'package:moumou/services/pinned_folders_settings.dart';
+import 'package:moumou/services/vault/vault_service.dart';
+import 'package:moumou/services/vault/vault_settings.dart';
 import 'package:moumou/services/video_info_service.dart';
+import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/utils/error_codes.dart';
 import 'package:moumou/utils/file_ops.dart';
 import 'package:moumou/utils/file_selection.dart';
 import 'package:moumou/widgets/directory_picker_dialog.dart';
@@ -36,6 +41,7 @@ Future<bool> showFileManagementFlow(
     isDirectory: isDirectory,
     isPinned: isDirectory && pinned.isPinned(sourcePath),
     showInfo: onShowInfo != null,
+    showVault: true,
   );
   if (action == null || !context.mounted) return false;
 
@@ -48,6 +54,12 @@ Future<bool> showFileManagementFlow(
     case FileAction.pin:
       await pinned.toggle(sourcePath);
       return false;
+    case FileAction.vault:
+      return _moveToVault(
+        context,
+        [(path: sourcePath, name: title, isDirectory: isDirectory)],
+        onMutated,
+      );
     case FileAction.copy:
       return _transfer(context, title, isDirectory, sourcePath, onMutated,
           move: false);
@@ -94,6 +106,7 @@ Future<bool> showBatchFileManagementFlow(
     isDirectory: allFolders,
     isPinned: allPinned,
     selectionCount: items.length,
+    showVault: true,
   );
   if (action == null || !context.mounted) return false;
 
@@ -102,6 +115,8 @@ Future<bool> showBatchFileManagementFlow(
       await pinned.setPinnedAll(items.map((e) => e.path), pinned: !allPinned);
       // 固定只改展示顺序：**不退出多选**，方便连续固定多个文件夹
       return false;
+    case FileAction.vault:
+      return _moveToVault(context, items, onMutated);
     case FileAction.copy:
       return _batchTransfer(context, items, onMutated, move: false);
     case FileAction.move:
@@ -123,66 +138,115 @@ Future<void> _notify(BuildContext context, String message) async {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
-/// 传输进度弹窗的显示 / 关闭句柄。
-///
-/// **必须保证只 pop 一次**：曾经在 `onCancel` 里 `dialog.pop()`，传输循环随后
-/// 抛「已取消」进入 `finally` 又 pop 一次 —— 第二次 pop 掉的是**页面本身**
-/// （详情页 / 目录页被直接退出）。
-///
-/// [dispose] 与 [dismiss] 分开：取消时弹窗立刻关掉，但传输循环可能还有一次
-/// 在途进度回调，此时写已释放的 [ValueNotifier] 会触发调试断言；
-/// 因此通知器只在循环彻底结束后由调用方释放。
-class _ProgressHandle {
-  final FileOpCancelToken token = FileOpCancelToken();
-  final ValueNotifier<FileOpProgress> progress =
-      ValueNotifier<FileOpProgress>(FileOpProgress.idle);
+// ───────────────────────── 移入安全文件夹 ─────────────────────────
 
-  NavigatorState? _navigator;
-  bool _open = false;
-  bool _disposed = false;
+/// 批量移入安全文件夹：还没设密码就先过门禁（设完接着搬），再确认、带进度搬。
+Future<bool> _moveToVault(
+  BuildContext context,
+  List<FileSelectionItem> items,
+  Future<void> Function() onMutated,
+) async {
+  // 撤销长按留下的按压高亮，避免「弹窗已关、卡片仍发灰」
+  await Future<void>.delayed(const Duration(milliseconds: 120));
+  if (!context.mounted) return false;
+  final l10n = AppLocalizations.of(context);
+  final settings = VaultSettings.instance;
+  await settings.ensureLoaded();
+  if (!context.mounted) return false;
 
-  /// 弹出进度弹窗并返回句柄
-  static _ProgressHandle show(BuildContext context, String title) {
-    final handle = _ProgressHandle();
-    final navigator = Navigator.of(context, rootNavigator: true);
-    handle._navigator = navigator;
-    handle._open = true;
-    navigator.push(
-      DialogRoute<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => FileOpProgressDialog(
-          title: title,
-          progress: handle.progress,
-          onCancel: () {
-            handle.token.cancel();
-            handle.dismiss();
-          },
-        ),
+  if (!settings.hasPin) {
+    final goSetup = await showAppDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.vaultNeedPinTitle),
+        content: Text(l10n.vaultNeedPinBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.vaultGoSetup),
+          ),
+        ],
       ),
     );
-    return handle;
+    if (goSetup != true || !context.mounted) return false;
+    final unlocked = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => const VaultGatePage(openVaultOnUnlock: false),
+      ),
+    );
+    if (unlocked != true || !context.mounted) return false;
   }
 
-  /// 汇报进度（释放后静默忽略，兼容「已取消」的竞态）
-  void report(FileOpProgress p) {
-    if (_disposed) return;
-    progress.value = p;
+  final confirmed = await showAppDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.vaultMoveInConfirmTitle),
+      content: Text(l10n.vaultMoveInConfirmBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(l10n.vaultMoveIn),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return false;
+
+  final handle = FileOpProgressHandle.show(context, l10n.vaultMoving);
+  var done = 0;
+  final failures = <String>[];
+  try {
+    final result = await VaultService.instance.moveIn(
+      [for (final item in items) item.path],
+      cancelToken: handle.token,
+      onProgress: handle.report,
+    );
+    done = result.succeeded.length;
+    for (final failure in result.failures) {
+      failures.add(_vaultFailureText(l10n, failure));
+    }
+  } catch (e) {
+    failures.add('$e');
+  } finally {
+    handle.dismiss();
+    handle.dispose();
   }
 
-  /// 关闭弹窗（重复调用安全）
-  void dismiss() {
-    if (!_open) return;
-    _open = false;
-    _navigator?.pop();
+  final cancelled = handle.token.isCancelled;
+  if (done > 0) await onMutated();
+  if (!context.mounted) return done > 0;
+  if (cancelled) {
+    await _notify(context, l10n.folderActionCancelled);
+    return done > 0;
   }
+  if (failures.isEmpty) {
+    await _notify(context, l10n.vaultMoved(done));
+  } else {
+    final joined = failures.take(3).join(l10n.commonErrorsSeparator);
+    await _notify(context, l10n.vaultMovedPartial(done, items.length, joined));
+  }
+  return true;
+}
 
-  /// 释放进度通知器（调用方在传输循环结束后调用）
-  void dispose() {
-    if (_disposed) return;
-    _disposed = true;
-    progress.dispose();
+/// 服务层失败串形如 `文件名: sourceMissing`：把枚举名翻成当前语言的文案
+String _vaultFailureText(AppLocalizations l10n, String raw) {
+  final index = raw.lastIndexOf(': ');
+  if (index <= 0) return raw;
+  final code = raw.substring(index + 2);
+  for (final value in FileOpErrorCode.values) {
+    if (value.name == code) {
+      return '${raw.substring(0, index)}: ${fileOpCodeText(l10n, value)}';
+    }
   }
+  return raw;
 }
 
 /// 把单项传输进度映射成批量进度：条目数换成「整批第几项」，字节数仍是当前项。
@@ -262,7 +326,7 @@ Future<bool> _transfer(
   final pinned = PinnedFoldersSettings.instance;
   final wasPinned = move && isDirectory && pinned.isPinned(sourcePath);
 
-  final handle = _ProgressHandle.show(
+  final handle = FileOpProgressHandle.show(
     context,
     move ? l10n.folderTransferMoving : l10n.folderTransferCopying,
   );
@@ -383,7 +447,7 @@ Future<bool> _batchTransfer(
     }
   }
 
-  final handle = _ProgressHandle.show(
+  final handle = FileOpProgressHandle.show(
     context,
     move ? l10n.folderTransferMoving : l10n.folderTransferCopying,
   );

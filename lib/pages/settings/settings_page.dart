@@ -14,6 +14,7 @@ import 'package:moumou/pages/settings/media_scan_settings_page.dart';
 import 'package:moumou/pages/settings/playback_history_page.dart';
 import 'package:moumou/pages/settings/player_settings_page.dart';
 import 'package:moumou/pages/subtitle/subtitle_download_page.dart';
+import 'package:moumou/pages/vault/vault_gate_page.dart';
 import 'package:moumou/services/bilibili/bili_account.dart';
 import 'package:moumou/services/app_locale_settings.dart';
 import 'package:moumou/theme/theme_controller.dart';
@@ -139,17 +140,35 @@ class SettingsPage extends StatelessWidget {
               // ── 媒体扫描与过滤（工作.md：App 内文件管理；固定文件夹走长按菜单，无独立设置页）──
               SettingsGroupTitle(title: l10n.settingsGroupMediaLibrary),
               SettingsCard(
-                child: SettingsTile(
-                  icon: Icons.folder_outlined,
-                  title: l10n.settingsMediaScan,
-                  subtitle: Text(l10n.settingsMediaScanDesc),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const MediaScanSettingsPage(),
-                      ),
-                    );
-                  },
+                child: Column(
+                  children: [
+                    SettingsTile(
+                      icon: Icons.folder_outlined,
+                      title: l10n.settingsMediaScan,
+                      subtitle: Text(l10n.settingsMediaScanDesc),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const MediaScanSettingsPage(),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1),
+                    // 安全文件夹：密码锁视频（文件会被搬进 App 私有目录）
+                    SettingsTile(
+                      icon: Icons.lock_outline,
+                      title: l10n.settingsVault,
+                      subtitle: Text(l10n.settingsVaultDesc),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const VaultGatePage(),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
               // ── 弹幕（工作.md 第 6 点：弹幕服务器管理）────────

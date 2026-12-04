@@ -4373,6 +4373,250 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateInstallPackage => 'package';
 
   @override
+  String get settingsVault => 'Secure folder';
+
+  @override
+  String get settingsVaultDesc => 'Lock videos behind a PIN';
+
+  @override
+  String get vaultTitle => 'Secure folder';
+
+  @override
+  String get vaultUnlockTitle => 'Enter PIN';
+
+  @override
+  String get vaultUnlockDesc =>
+      'Enter your 4-digit PIN to open the secure folder.';
+
+  @override
+  String get vaultSetupTitle => 'Set a PIN';
+
+  @override
+  String get vaultSetupDesc =>
+      'Choose a 4-digit PIN; you will need it every time you open the secure folder.';
+
+  @override
+  String get vaultNewPinTitle => 'Set a new PIN';
+
+  @override
+  String get vaultNewPinDesc => 'Choose a new 4-digit PIN.';
+
+  @override
+  String get vaultConfirmTitle => 'Enter it again';
+
+  @override
+  String get vaultConfirmDesc => 'Confirm the PIN you just typed.';
+
+  @override
+  String get vaultQuestionTitle => 'Security question';
+
+  @override
+  String get vaultQuestionDesc =>
+      'Used to recover a forgotten PIN; the answer is case-insensitive.';
+
+  @override
+  String get vaultAnswerTitle => 'Answer the question';
+
+  @override
+  String get vaultAnswerDesc =>
+      'A correct answer lets you set a new PIN; case-insensitive.';
+
+  @override
+  String get vaultPinWrong => 'Wrong PIN';
+
+  @override
+  String get vaultPinMismatch => 'The two PINs do not match';
+
+  @override
+  String get vaultPinChanged => 'PIN changed — use the new one';
+
+  @override
+  String vaultLocked(int seconds) {
+    return 'Too many attempts. Try again in ${seconds}s';
+  }
+
+  @override
+  String get vaultForgot => 'Forgot PIN';
+
+  @override
+  String get vaultQuestionField => 'Question';
+
+  @override
+  String get vaultQuestionHint => 'e.g. What colour was my first bike';
+
+  @override
+  String get vaultAnswerField => 'Answer';
+
+  @override
+  String get vaultSetupWarning =>
+      'Note: these files live in the app\'s private storage. Uninstalling the app deletes them, and they are not included in system backups.';
+
+  @override
+  String get vaultSave => 'Save and continue';
+
+  @override
+  String get vaultFillAll => 'Fill in both the question and the answer';
+
+  @override
+  String get vaultAnswerWrong => 'Wrong answer';
+
+  @override
+  String vaultYourQuestion(String question) {
+    return 'Question: $question';
+  }
+
+  @override
+  String get vaultNoQuestion =>
+      'This secure folder has no security question; only clearing the app data resets it (the files go with it).';
+
+  @override
+  String get vaultConfirmAction => 'OK';
+
+  @override
+  String get vaultMore => 'More';
+
+  @override
+  String get vaultChangePin => 'Change PIN';
+
+  @override
+  String get vaultChangeQuestion => 'Change security question';
+
+  @override
+  String get vaultNewPinLabel => 'New PIN';
+
+  @override
+  String get vaultConfirmPinLabel => 'Confirm new PIN';
+
+  @override
+  String get vaultPinLengthError => 'The PIN must be 4 digits';
+
+  @override
+  String get vaultQuestionChanged => 'Security question updated';
+
+  @override
+  String get vaultReset => 'Reset secure folder';
+
+  @override
+  String get vaultResetConfirmTitle => 'Reset the secure folder?';
+
+  @override
+  String get vaultResetConfirmBody =>
+      'This clears the PIN and permanently deletes every file inside the secure folder, videos and folders alike. It cannot be undone.';
+
+  @override
+  String get vaultResetDone => 'Secure folder reset';
+
+  @override
+  String get vaultResetFailed =>
+      'Reset failed — some files could not be deleted';
+
+  @override
+  String get vaultPinHint => '4-digit PIN';
+
+  @override
+  String get vaultFolderEmpty => 'No videos in this folder';
+
+  @override
+  String get vaultFolder => 'Folder';
+
+  @override
+  String get vaultFileMissing => 'File is gone (restored or deleted)';
+
+  @override
+  String get vaultEmpty => 'The secure folder is empty';
+
+  @override
+  String get vaultEmptyHint =>
+      'Long-press a video or folder on the home screen and choose \"Move to secure folder\".';
+
+  @override
+  String get vaultSelectAll => 'Select all';
+
+  @override
+  String vaultSelectionCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get vaultRestore => 'Restore';
+
+  @override
+  String get vaultRestoring => 'Restoring…';
+
+  @override
+  String get vaultRestoreConfirmTitle => 'Restore to the original folder?';
+
+  @override
+  String get vaultRestoreConfirmBody =>
+      'Files go back to their original folders; if a folder is gone they land in Download.';
+
+  @override
+  String vaultRestored(int count) {
+    return 'Restored $count';
+  }
+
+  @override
+  String vaultRestoredPartial(int done, int failed) {
+    return 'Restored $done, $failed failed';
+  }
+
+  @override
+  String get vaultDeleteForever => 'Delete forever';
+
+  @override
+  String get vaultDeleteConfirmTitle => 'Delete forever?';
+
+  @override
+  String get vaultDeleteConfirmBody =>
+      'These files will be permanently deleted and cannot be recovered.';
+
+  @override
+  String vaultDeleted(int count) {
+    return 'Deleted $count';
+  }
+
+  @override
+  String vaultDeleteFailed(String reason) {
+    return 'Delete failed: $reason';
+  }
+
+  @override
+  String get fileOpMoveToVault => 'Move to secure folder';
+
+  @override
+  String get vaultMoving => 'Moving to the secure folder…';
+
+  @override
+  String vaultMoved(int count) {
+    return 'Moved $count';
+  }
+
+  @override
+  String vaultMovedPartial(int done, int total, String reason) {
+    return 'Moved $done/$total; failures: $reason';
+  }
+
+  @override
+  String get vaultNeedPinTitle => 'Set a PIN first';
+
+  @override
+  String get vaultNeedPinBody =>
+      'You need a 4-digit PIN before moving files into the secure folder.';
+
+  @override
+  String get vaultGoSetup => 'Set it up';
+
+  @override
+  String get vaultMoveIn => 'Move';
+
+  @override
+  String get vaultMoveInConfirmTitle => 'Move to the secure folder?';
+
+  @override
+  String get vaultMoveInConfirmBody =>
+      'Files move out of their original location into the app\'s private storage and only show up after entering the PIN. Uninstalling the app deletes them.';
+
+  @override
   String get videoCardWatched => 'Watched';
 
   @override

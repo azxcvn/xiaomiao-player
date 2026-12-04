@@ -39,6 +39,8 @@ import 'package:moumou/theme/app_theme.dart';
 import 'package:moumou/theme/theme_controller.dart';
 import 'package:moumou/utils/formatters.dart';
 import 'package:moumou/utils/url_media.dart';
+import 'package:moumou/services/vault/vault_service.dart';
+import 'package:moumou/services/vault/vault_settings.dart';
 import 'package:moumou/widgets/app_frame.dart';
 import 'package:moumou/widgets/capsule_nav_bar.dart';
 import 'package:moumou/widgets/language_picker_dialog.dart';
@@ -259,6 +261,10 @@ class _MoumouAppState extends State<MoumouApp> {
     // 固定文件夹（工作.md：App 内文件管理）：首页/目录页排序前需读到固定集合，
     // 同 ensureLoaded 模式（点图钉与这里共享同一 load Future，防竞态）
     PinnedFoldersSettings.instance.ensureLoaded();
+    // 安全文件夹：门禁设置 + 清单。清单要提前加载，否则播放历史里的
+    // 「这条路径是否属于保险箱」判断会漏（见 utils/playback_history.dart）
+    VaultSettings.instance.ensureLoaded();
+    VaultService.instance.ensureLoaded();
   }
 
   @override

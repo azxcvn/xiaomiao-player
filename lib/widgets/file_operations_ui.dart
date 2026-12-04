@@ -24,7 +24,7 @@ import 'package:moumou/utils/formatters.dart';
 /// 一个默认不勾的「删除所有文件」；勾上才递归删除整个文件夹。
 
 /// 统一的文件管理动作
-enum FileAction { info, pin, copy, move, rename, delete, multiSelect }
+enum FileAction { info, pin, copy, move, rename, delete, multiSelect, vault }
 
 /// 弹出长按动作菜单；返回用户选择（点空白关闭返回 null）。
 ///
@@ -47,6 +47,7 @@ Future<FileAction?> showFileActionMenu(
   bool isPinned = false,
   int selectionCount = 0,
   bool showInfo = false,
+  bool showVault = false,
 }) {
   final scheme = Theme.of(context).colorScheme;
   final l10n = AppLocalizations.of(context);
@@ -73,11 +74,15 @@ Future<FileAction?> showFileActionMenu(
             if (!multi)
               _tile(context, scheme, Icons.drive_file_rename_outline,
                   l10n.commonRename, FileAction.rename),
-            // 媒体信息是「只看不改」的入口，排在重命名之后、删除（红色）之前
-            // （视频专属，多选时无意义）
+            // 媒体信息是「只看不改」的入口，排在重命名之后（视频专属，多选时无意义）
             if (showInfo && !isDirectory && !multi)
               _tile(context, scheme, Icons.info_outline, l10n.mediaInfoItem,
                   FileAction.info),
+            // 移入安全文件夹：会把文件从原位置搬进 App 私有目录（不加密，但别的
+            // App / 相册看不到）。文案较长，跟在重命名（视频则在媒体信息）之后
+            if (showVault)
+              _tile(context, scheme, Icons.lock_outline,
+                  l10n.fileOpMoveToVault, FileAction.vault),
             _tile(context, scheme, Icons.delete_outline, l10n.commonDelete,
                 FileAction.delete, destructive: true),
             // 「多选」是模式切换而不是对本条目的操作，用分隔线单列在最底部
@@ -425,5 +430,67 @@ class FileOpProgressDialog extends StatelessWidget {
       parts.add(l10n.fileOpProgressItems(p.itemsDone, p.itemsTotal));
     }
     return parts.isEmpty ? l10n.fileOpProcessing : parts.join(' · ');
+  }
+}
+
+/// 进度弹窗的显示 / 汇报 / 关闭 / 释放句柄（复制、移动、移入保险箱等共用）。
+///
+/// **必须保证只 pop 一次**：曾经在 `onCancel` 里 `dialog.pop()`，传输循环随后
+/// 抛「已取消」进入 `finally` 又 pop 一次 —— 第二次 pop 掉的是**页面本身**
+/// （详情页 / 目录页被直接退出）。
+///
+/// [dispose] 与 [dismiss] 分开：取消时弹窗立刻关掉，但传输循环可能还有一次
+/// 在途进度回调，此时写已释放的 [ValueNotifier] 会触发调试断言；
+/// 因此通知器只在循环彻底结束后由调用方释放。
+class FileOpProgressHandle {
+  final FileOpCancelToken token = FileOpCancelToken();
+  final ValueNotifier<FileOpProgress> progress =
+      ValueNotifier<FileOpProgress>(FileOpProgress.idle);
+
+  NavigatorState? _navigator;
+  bool _open = false;
+  bool _disposed = false;
+
+  /// 弹出进度弹窗并返回句柄
+  static FileOpProgressHandle show(BuildContext context, String title) {
+    final handle = FileOpProgressHandle();
+    final navigator = Navigator.of(context, rootNavigator: true);
+    handle._navigator = navigator;
+    handle._open = true;
+    navigator.push(
+      DialogRoute<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => FileOpProgressDialog(
+          title: title,
+          progress: handle.progress,
+          onCancel: () {
+            handle.token.cancel();
+            handle.dismiss();
+          },
+        ),
+      ),
+    );
+    return handle;
+  }
+
+  /// 汇报进度（释放后静默忽略，兼容「已取消」的竞态）
+  void report(FileOpProgress p) {
+    if (_disposed) return;
+    progress.value = p;
+  }
+
+  /// 关闭弹窗（重复调用安全）
+  void dismiss() {
+    if (!_open) return;
+    _open = false;
+    _navigator?.pop();
+  }
+
+  /// 释放进度通知器（调用方在传输循环结束后调用）
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    progress.dispose();
   }
 }
