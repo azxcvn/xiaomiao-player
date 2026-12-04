@@ -2013,6 +2013,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playerDynamicRangeCompress => '动态范围压缩';
 
   @override
+  String get playerAudioDelay => '音频延迟';
+
+  @override
+  String get playerAudioDelayHint => '正数声音延后，负数声音提前';
+
+  @override
+  String get playerAudioDelaySetDefault => '设为默认';
+
+  @override
+  String get playerAudioDelayDefaultSaved => '已设为默认音频延迟';
+
+  @override
   String get playerPickAudioFile => '选择音频文件';
 
   @override
@@ -7056,6 +7068,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get playerDynamicRangeCompress => '動態範圍壓縮';
+
+  @override
+  String get playerAudioDelay => '音訊延遲';
+
+  @override
+  String get playerAudioDelayHint => '正數聲音延後，負數聲音提前';
+
+  @override
+  String get playerAudioDelaySetDefault => '設為預設';
+
+  @override
+  String get playerAudioDelayDefaultSaved => '已設為預設音訊延遲';
 
   @override
   String get playerPickAudioFile => '選擇音訊檔案';

@@ -3921,6 +3921,30 @@ abstract class AppLocalizations {
   /// **'动态范围压缩'**
   String get playerDynamicRangeCompress;
 
+  /// 播放器音轨面板：音频延迟分组（音画不同步时调整）
+  ///
+  /// In zh, this message translates to:
+  /// **'音频延迟'**
+  String get playerAudioDelay;
+
+  /// 播放器音轨面板：音频延迟方向说明
+  ///
+  /// In zh, this message translates to:
+  /// **'正数声音延后，负数声音提前'**
+  String get playerAudioDelayHint;
+
+  /// 播放器音轨面板：把当前延迟存为默认值
+  ///
+  /// In zh, this message translates to:
+  /// **'设为默认'**
+  String get playerAudioDelaySetDefault;
+
+  /// 播放器音轨面板：设为默认后的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'已设为默认音频延迟'**
+  String get playerAudioDelayDefaultSaved;
+
   /// 播放器音轨面板：选择音频文件
   ///
   /// In zh, this message translates to:

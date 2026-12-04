@@ -2094,6 +2094,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerDynamicRangeCompress => 'Dynamic range compression';
 
   @override
+  String get playerAudioDelay => 'Audio delay';
+
+  @override
+  String get playerAudioDelayHint =>
+      'Positive delays the sound, negative advances it';
+
+  @override
+  String get playerAudioDelaySetDefault => 'Set as default';
+
+  @override
+  String get playerAudioDelayDefaultSaved => 'Saved as default audio delay';
+
+  @override
   String get playerPickAudioFile => 'Choose an audio file';
 
   @override

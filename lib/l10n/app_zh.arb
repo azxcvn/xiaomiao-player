@@ -1798,6 +1798,22 @@
   "@playerDynamicRangeCompress": {
     "description": "播放器音轨面板：动态范围压缩开关"
   },
+  "playerAudioDelay": "音频延迟",
+  "@playerAudioDelay": {
+    "description": "播放器音轨面板：音频延迟分组（音画不同步时调整）"
+  },
+  "playerAudioDelayHint": "正数声音延后，负数声音提前",
+  "@playerAudioDelayHint": {
+    "description": "播放器音轨面板：音频延迟方向说明"
+  },
+  "playerAudioDelaySetDefault": "设为默认",
+  "@playerAudioDelaySetDefault": {
+    "description": "播放器音轨面板：把当前延迟存为默认值"
+  },
+  "playerAudioDelayDefaultSaved": "已设为默认音频延迟",
+  "@playerAudioDelayDefaultSaved": {
+    "description": "播放器音轨面板：设为默认后的提示"
+  },
   "playerPickAudioFile": "选择音频文件",
   "@playerPickAudioFile": {
     "description": "播放器音轨面板：选择音频文件"

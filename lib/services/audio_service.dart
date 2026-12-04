@@ -197,7 +197,9 @@ enum AudioFallbackReason {
 ///     `lavfi=[acompressor=...]`，见 [buildAudioFilterChain]）。
 ///     **只写内核建得起来的滤镜**：内核缺滤镜时跳过该滤镜、整条建不起来时停用
 ///     af 并提示用户——绝不留下「音效开着、整段没声音」的状态
-///     （判定见 [isAudioFilterFailureLog]）。
+///     （判定见 [isAudioFilterFailureLog]）；
+///   - 音频延迟：`audio-delay`（秒，正数声音延后）。**不走滤镜链**，改一次即时生效，
+///     音画不同步时用；本次播放值在控制器内，跨会话默认值在 [AudioSettings]。
 class AudioController extends ChangeNotifier {
   AudioController(this._player, {this.onAudioFallback}) {
     // 监听 media_kit 轨道流：mpv 解复用完成或轨道变动时自动刷新
@@ -339,6 +341,69 @@ class AudioController extends ChangeNotifier {
   /// 设置动态范围压缩开关并立即应用（写入 [AudioSettings]，跨会话生效）。
   Future<void> setDrc(bool v) async {
     await AudioSettings.instance.setDrc(v);
+  }
+
+  // ── 音频延迟（本次播放即时生效，默认值靠「设为默认」持久化）──────
+
+  /// 本次播放用户改过的延迟（毫秒，正数 = 声音延后）。
+  ///
+  /// 只有 [_audioDelayTouched] 为 true 才用它；否则一律取全局默认值
+  /// [AudioSettings.audioDelayMs]（这样「设为默认」与读盘完成都能自动跟上，
+  /// 不必在控制器里另存一份可能过期的副本）。
+  int _sessionAudioDelayMs = 0;
+
+  /// 本次播放是否动过延迟（动过之后就按用户当前值，不再跟随默认值）
+  bool _audioDelayTouched = false;
+
+  /// 当前生效的音频延迟（毫秒，正数 = 声音延后，负数 = 声音提前）。
+  int get audioDelayMs => _audioDelayTouched
+      ? _sessionAudioDelayMs
+      : AudioSettings.instance.audioDelayMs;
+
+  /// 当前延迟是否已等于默认值（面板据此置灰「设为默认」）
+  bool get audioDelayIsDefault =>
+      audioDelayMs == AudioSettings.instance.audioDelayMs;
+
+  /// 调整/设置本次播放的音频延迟（毫秒）并立即下发 mpv `audio-delay`。
+  ///
+  /// 超出 ±[audioDelayLimitMs] 自动夹紧；返回真正写入的值。
+  Future<int> setAudioDelayMs(int ms) async {
+    final v = clampAudioDelayMs(ms);
+    // 与**当前生效值**比（不是与会话字段比）：未动过时生效值来自默认值，
+    // 直接「重置为 0」也要通知面板刷新
+    final changed = audioDelayMs != v;
+    _audioDelayTouched = true;
+    _sessionAudioDelayMs = v;
+    if (changed) notifyListeners();
+    await _applyAudioDelay();
+    return v;
+  }
+
+  /// 按 [audioDelayStepMs] 步进：左减右加。
+  Future<void> nudgeAudioDelay(int steps) =>
+      setAudioDelayMs(audioDelayMs + steps * audioDelayStepMs);
+
+  /// 重置延迟为 0（不写默认值：要持久化请用 [saveAudioDelayAsDefault]）。
+  Future<void> resetAudioDelay() => setAudioDelayMs(0);
+
+  /// 把当前延迟存为默认值：下次进播放器（含重启）按它生效。
+  Future<void> saveAudioDelayAsDefault() async {
+    await AudioSettings.instance.setAudioDelayMs(audioDelayMs);
+    notifyListeners();
+  }
+
+  /// 只下发 `audio-delay`（丢滤镜链/声道不动）。
+  Future<void> _applyAudioDelay() async {
+    final native = _native;
+    if (native == null) return;
+    try {
+      await native.setProperty(
+        'audio-delay',
+        audioDelayPropertyValue(audioDelayMs),
+      );
+    } catch (_) {
+      // 播放器已销毁 / 属性不被支持时静默
+    }
   }
 
   /// 读取当前媒体的音轨列表（仅 audio 类型；'no' 等伪轨排除）。
@@ -669,6 +734,7 @@ class AudioController extends ChangeNotifier {
     _fallbackInFlight = false;
     // 注意：_unsupportedAudioFilters / _audioFiltersDisabled（内核缺哪些滤镜）
     // **不清**——那是内核属性，不随切集变化，清了会让每个视频重新踩一遍无声。
+    // 音频延迟也不清：它是本次播放的会话级设置，切集后 mpv 属性本身照样保留。
     _selectionProbeTimer?.cancel();
     _awaitingAudioStart = false;
     notifyListeners();
@@ -710,6 +776,12 @@ class AudioController extends ChangeNotifier {
       // 先记下来再写：失败日志可能与写入回复并发到达（见 [_lastAppliedChain]）
       _lastAppliedChain = chain;
       await native.setProperty('af', chain);
+      // 音频延迟（属性，不走滤镜链）：切集/重开媒体后 mpv 属性本身会保留，
+      // 但「设为默认 / 首次读盘」是在播放中途生效的，故每次重应用都写一遍
+      await native.setProperty(
+        'audio-delay',
+        audioDelayPropertyValue(audioDelayMs),
+      );
     } catch (_) {
       // 播放器不可用（已销毁）时静默
     }

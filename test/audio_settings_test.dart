@@ -67,10 +67,64 @@ void main() {
     await s.setChannels(AudioChannels.stereo);
     await s.setVolumeNormalization(true);
     await s.setDrc(true);
+    await s.setAudioDelayMs(500);
 
     s.reset();
     expect(s.channels, AudioChannels.autoSafe);
     expect(s.volumeNormalization, isFalse);
     expect(s.drc, isFalse);
+    expect(s.audioDelayMs, 0);
+  });
+
+  group('音频延迟', () {
+    test('默认 0 秒', () {
+      expect(s.audioDelayMs, 0);
+      expect(audioDelaySecondsText(0), '0');
+      expect(audioDelayPropertyValue(0), '0');
+    });
+
+    test('默认值持久化（模拟重启 load）', () async {
+      await s.setAudioDelayMs(-250);
+      expect(s.audioDelayMs, -250);
+
+      await s.load();
+      expect(s.audioDelayMs, -250);
+    });
+
+    test('超界自动夹紧（读写两条路径）', () async {
+      await s.setAudioDelayMs(999999);
+      expect(s.audioDelayMs, audioDelayLimitMs);
+
+      await s.setAudioDelayMs(-999999);
+      expect(s.audioDelayMs, -audioDelayLimitMs);
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('audio_delay_ms', 123456);
+      await s.load();
+      expect(s.audioDelayMs, audioDelayLimitMs);
+    });
+
+    test('读数与 mpv 属性值一致（去掉多余小数位）', () {
+      expect(audioDelaySecondsText(100), '0.1');
+      expect(audioDelaySecondsText(300), '0.3');
+      expect(audioDelaySecondsText(150), '0.15');
+      expect(audioDelaySecondsText(-250), '-0.25');
+      expect(audioDelaySecondsText(2000), '2');
+      expect(audioDelayPropertyValue(300), '0.3');
+      expect(audioDelayPropertyValue(-250), '-0.25');
+    });
+
+    test('变更通知监听者，同值不重复通知', () async {
+      await s.ensureLoaded();
+      var notified = 0;
+      void listener() => notified++;
+      s.addListener(listener);
+      addTearDown(() => s.removeListener(listener));
+
+      await s.setAudioDelayMs(300);
+      expect(notified, 1);
+      await s.setAudioDelayMs(300);
+      expect(notified, 1);
+    });
   });
 }
