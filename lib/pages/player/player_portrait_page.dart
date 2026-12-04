@@ -349,11 +349,18 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
   Duration get _duration => _durationNotifier.value;
   Duration? get _dragPosition => _dragPositionNotifier.value;
 
+  /// 进度条/时间文本当前该显示的进度：手动拖进度条 > 左右滑动 seek 的目标
+  /// 预览 > 真实播放位置（与横屏页同一口径，滑动时进度条跟手不跳格）。
+  Duration get _shownPosition =>
+      _dragPosition ?? _session.swipeSeekPreview.value ?? _position;
+
   /// 进度相关监听合并：底栏（进度条/时间文本）局部订阅用
+  /// （含滑动 seek 目标预览，见 [_shownPosition]）
   late final Listenable _progressListenable = Listenable.merge([
     _positionNotifier,
     _durationNotifier,
     _dragPositionNotifier,
+    _session.swipeSeekPreview,
   ]);
 
   /// 控制层显隐（单击切换，播放中 3 秒自动隐藏）
@@ -2379,7 +2386,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
   /// B4/P1-5：格式化抽到 [formatPlaybackTimeText]（剩余为负清零），
   /// 横竖屏共用同一实现——原先竖屏拖动越过结尾会显示 `-59:55`。
   String get _timeText => formatPlaybackTimeText(
-        position: _dragPosition ?? _position,
+        position: _shownPosition,
         duration: _duration,
         showRemaining: _showRemaining,
       );
@@ -2614,8 +2621,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
                             child: ListenableBuilder(
                               listenable: _bottomBarListenable,
                               builder: (context, _) => PortraitPlayerBottomBar(
-                                valueMs: (_dragPosition ?? _position)
-                                    .inMilliseconds
+                                valueMs: _shownPosition.inMilliseconds
                                     .toDouble(),
                                 maxMs: _duration.inMilliseconds > 0
                                     ? _duration.inMilliseconds.toDouble()

@@ -217,11 +217,23 @@ class _PlayerPageState extends State<PlayerPage>
   Duration get _duration => _durationNotifier.value;
   Duration? get _dragPosition => _dragPositionNotifier.value;
 
-  /// 进度相关监听合并：底栏（进度条/时间文本）与常驻进度线局部订阅用
+  /// 进度条/时间文本当前该显示的进度：手动拖进度条（[_dragPosition]）>
+  /// 左右滑动 seek 的目标预览 > 真实播放位置。
+  ///
+  /// 优先级这么排的理由：拖进度条时手指就是目标；滑动 seek 时目标预览是纯
+  /// 换算、每帧都跟手，而 `_position` 要等每次 seek 在 mpv 落地才跳一格。
+  Duration get _shownPosition =>
+      _dragPosition ?? _session.swipeSeekPreview.value ?? _position;
+
+  /// 进度相关监听合并：底栏（进度条/时间文本）与常驻进度线局部订阅用。
+  ///
+  /// 带上滑动 seek 的目标预览（[_session.swipeSeekPreview]）：手势期间进度条
+  /// 跟手走，不再等 mpv 每次 seek 落地才跳一格（用户反馈「一卡一卡」）。
   late final Listenable _progressListenable = Listenable.merge([
     _positionNotifier,
     _durationNotifier,
     _dragPositionNotifier,
+    _session.swipeSeekPreview,
   ]);
 
   /// 章节监听合并：底栏（进度条标记/章节名称）+ 胶囊浮层订阅用
@@ -3674,7 +3686,7 @@ class _PlayerPageState extends State<PlayerPage>
   /// 负值清零为 -00:00，避免拖动越过结尾时出现正数）。
   /// B4/P1-5：格式化抽到 [formatPlaybackTimeText]，横竖屏共用同一钳制实现。
   String get _timeText => formatPlaybackTimeText(
-        position: _dragPosition ?? _position,
+        position: _shownPosition,
         duration: _duration,
         showRemaining: _showRemainingTime,
       );
@@ -3884,8 +3896,7 @@ class _PlayerPageState extends State<PlayerPage>
                             child: ListenableBuilder(
                               listenable: _bottomBarListenable,
                               builder: (context, _) => PlayerBottomBar(
-                                valueMs: (_dragPosition ?? _position)
-                                    .inMilliseconds
+                                valueMs: _shownPosition.inMilliseconds
                                     .toDouble(),
                                 maxMs: _duration.inMilliseconds > 0
                                     ? _duration.inMilliseconds.toDouble()

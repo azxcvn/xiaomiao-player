@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moumou/pages/player/player_session_state.dart';
@@ -12,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - P1-1 音量增强段（系统音量满 100% 后接管 mpv 增益、指示器不再谎报响度）；
 /// - P1-2 倍速唯一真值（临时倍速不改用户选定倍速，恢复时回到用户值）；
 /// - P1-4 滑动被双指打断必须撤销已发生的 seek；
+/// - 滑动 seek 的进度跟手（目标预览）与 seek 合并（一次只发一个）；
 /// - D6 缩放边界（0.75–4x、可禁缩小、平移不露黑边）。
 ///
 /// ⚠️ 不构造 media_kit `Player`（原生库在单测环境不可用，会抛异常），
@@ -207,8 +210,8 @@ void main() {
     });
   });
 
-  group('水平滑动 seek（P1-4 撤销）', () {
-    test('updateSwipe 产生浮层数据并节流后 seek', () async {
+  group('水平滑动 seek（P1-4 撤销 + 跟手/合并）', () {
+    test('updateSwipe 产生浮层数据并立即 seek 最新目标', () async {
       final s = await build();
       fakePosition = const Duration(minutes: 1);
       s.beginSwipe();
@@ -217,6 +220,44 @@ void main() {
       expect(s.swipeSeekData!.target, const Duration(minutes: 1, seconds: 45));
       expect(s.swipeSeekData!.delta, const Duration(seconds: 45));
       expect(calls.last, 'seek:105000');
+    });
+
+    test('拖动中预览位置每帧跟手，不等 seek 落地', () async {
+      final requested = <Duration>[];
+      final gates = <Completer<void>>[];
+      final s = PlayerSessionState(
+        settings: settings,
+        setSystemVolume: (v) async {},
+        setWindowBrightness: (v) async {},
+        setMpvVolume: (v) async {},
+        setPlaybackRate: (v) async {},
+        // seek 永不主动完成：模拟真机上 mpv 一次 seek 需要几百毫秒
+        seek: (p) {
+          requested.add(p);
+          final gate = Completer<void>();
+          gates.add(gate);
+          return gate.future;
+        },
+        readPosition: () => fakePosition,
+        readDuration: () => fakeDuration,
+      );
+      addTearDown(s.dispose);
+      fakePosition = const Duration(minutes: 1);
+      s.beginSwipe();
+      s.updateSwipe(80, 800); // +9 秒
+      expect(s.swipeSeekPreview.value, const Duration(minutes: 1, seconds: 9));
+      s.updateSwipe(160, 800); // +18 秒
+      expect(s.swipeSeekPreview.value, const Duration(minutes: 1, seconds: 18));
+      s.updateSwipe(240, 800); // +27 秒
+      expect(s.swipeSeekPreview.value, const Duration(minutes: 1, seconds: 27));
+
+      // 合并：三次拖动只发了一个 seek（第一个目标），其余只更新预览
+      expect(requested, [const Duration(minutes: 1, seconds: 9)]);
+      // 第一个落地后补发**最新**目标，中间目标被丢掉（不排队队形）
+      gates.single.complete();
+      await Future<void>.delayed(Duration.zero);
+      expect(requested.last, const Duration(minutes: 1, seconds: 27));
+      gates.last.complete();
     });
 
     test('cancelSwipe 撤销已发生的 seek 并清掉浮层（竖屏原先空实现）', () async {
@@ -229,6 +270,7 @@ void main() {
       expect(calls, contains('seek:60000'), reason: '落点必须回到滑动起点');
       expect(s.swipeSeekData, isNull);
       expect(s.swipeSeekVisible, isFalse);
+      expect(s.swipeSeekPreview.value, isNull);
     });
 
     test('cancelSwipe 未滑动过时不 seek（点按缩放不产生副作用）', () async {
@@ -251,12 +293,40 @@ void main() {
       expect(s.swipeSeekData, isNull);
     });
 
+    test('endSwipe 补一次最终落点，预览随后交还给真实位置', () async {
+      final s = await build();
+      fakePosition = const Duration(minutes: 1);
+      s.beginSwipe();
+      s.updateSwipe(80, 800);
+      await Future<void>.delayed(Duration.zero); // 让拖动中的那次 seek 落地
+      calls.clear();
+      s.endSwipe();
+      await Future<void>.delayed(Duration.zero);
+      // 松手再发一次最终目标：拖动中最后一次可能还没轮到
+      expect(calls, ['seek:69000']);
+      expect(s.swipeSeekPreview.value, const Duration(minutes: 1, seconds: 9));
+      // seek 落地后再让出预览，进度条由 mpv 真实位置接管
+      await Future.delayed(const Duration(milliseconds: 250));
+      expect(s.swipeSeekPreview.value, isNull);
+    });
+
+    test('discardSwipe 清掉预览与排队目标（切集不残留）', () async {
+      final s = await build();
+      fakePosition = const Duration(minutes: 1);
+      s.beginSwipe();
+      s.updateSwipe(80, 800);
+      s.discardSwipe();
+      expect(s.swipeSeekData, isNull);
+      expect(s.swipeSeekPreview.value, isNull);
+    });
+
     test('时长未知时不产生浮层（不 seek）', () async {
       final s = await build();
       fakeDuration = Duration.zero;
       s.beginSwipe();
       s.updateSwipe(400, 800);
       expect(s.swipeSeekData, isNull);
+      expect(s.swipeSeekPreview.value, isNull);
       expect(calls, isEmpty);
     });
   });

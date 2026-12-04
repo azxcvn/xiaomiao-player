@@ -369,7 +369,31 @@ class PlayerSessionState extends ChangeNotifier {
   SwipeSeekData? _swipeSeekData;
   bool _swipeSeekVisible = false;
   Timer? _swipeSeekClearTimer;
-  DateTime? _lastSwipeSeekTime;
+
+  /// 滑动 seek 的**目标位置预览**：手势期间每帧更新，进度条与时间文本据此
+  /// 跟手显示。
+  ///
+  /// 为什么不能直接看 mpv 上报的位置：`time-pos` 要等每次 seek 在 mpv 里
+  /// 真正落地才跳一次，拖动时就是「0 → 1 → 2 秒」一格一格地挪，手感很卡。
+  /// 目标位置是纯数学换算，天然跟手、与 seek 快慢无关。
+  ///
+  /// 手势结束后**保留**到最终 seek 落地（[_releasePreviewIfIdle]），否则进度条
+  /// 会先退回旧位置、等 seek 落地再跳过去（来回闪一下）。
+  final ValueNotifier<Duration?> swipeSeekPreview = ValueNotifier(null);
+
+  /// 排队中的 seek 目标（只保留最新一个）。
+  ///
+  /// 拖动时按帧发 seek 会让 mpv 的串行 seek 队列越排越长（每次 seek 都要等
+  /// 解码器重新定位）：手指已经到 10 秒，画面还在 3 秒处一个个追。这里改成
+  /// 「同一时刻只发一个，落地后若目标又变了再发最新的」——队列永远不超过
+  /// 一个，画面/声音跟得最近，也不会堆积。
+  Duration? _pendingSwipeSeek;
+
+  /// 是否有 seek 正在落地
+  bool _swipeSeekInFlight = false;
+
+  /// 预览交还给真实位置的延迟（seek 落地后 mpv 的 `time-pos` 还要过一拍才上报）
+  Timer? _previewClearTimer;
 
   SwipeSeekData? get swipeSeekData => _swipeSeekData;
   bool get swipeSeekVisible => _swipeSeekVisible;
@@ -378,9 +402,10 @@ class PlayerSessionState extends ChangeNotifier {
   void beginSwipe() {
     _swipeSeekStart = _readPosition();
     resetGestureAccumulators();
+    _previewClearTimer?.cancel();
   }
 
-  /// 水平滑动：节流 40ms 实时 seek，并刷新浮层数据（每帧可见）
+  /// 水平滑动：每帧更新目标位置（跟手），seek 排队合并后下发。
   void updateSwipe(double totalDx, double viewportWidth) {
     final duration = _readDuration();
     if (duration <= Duration.zero || viewportWidth <= 0) return;
@@ -390,29 +415,27 @@ class PlayerSessionState extends ChangeNotifier {
       viewportWidth,
       duration,
     );
-    final now = DateTime.now();
-    if (_lastSwipeSeekTime == null ||
-        now.difference(_lastSwipeSeekTime!) >=
-            const Duration(milliseconds: 40)) {
-      _lastSwipeSeekTime = now;
-      unawaited(_seek(target));
-    }
     _swipeSeekClearTimer?.cancel();
+    _previewClearTimer?.cancel();
     _swipeSeekData = (target: target, delta: target - _swipeSeekStart);
     _swipeSeekVisible = true;
+    swipeSeekPreview.value = target;
     _notify();
+    _queueSwipeSeek(target);
   }
 
-  /// 单指滑动结束：浮层淡出（数据保留 250ms 让浮层播完淡出动画）
+  /// 单指滑动结束：浮层淡出（数据保留 250ms 让浮层播完淡出动画），
+  /// 并补一次最终落点的 seek（拖动中最后一次可能还没轮到）。
   void endSwipe() {
     _swipeSeekVisible = false;
-    _lastSwipeSeekTime = null;
     _swipeSeekClearTimer?.cancel();
     _swipeSeekClearTimer = Timer(const Duration(milliseconds: 250), () {
       _swipeSeekData = null;
       _notify();
     });
     _notify();
+    final target = _swipeSeekData?.target;
+    if (target != null) _queueSwipeSeek(target);
   }
 
   /// 单指滑动被双指手势打断（意图改为缩放）：**撤销已发生的 seek**
@@ -430,9 +453,43 @@ class PlayerSessionState extends ChangeNotifier {
   void discardSwipe() {
     _swipeSeekVisible = false;
     _swipeSeekClearTimer?.cancel();
-    _lastSwipeSeekTime = null;
+    _previewClearTimer?.cancel();
+    _pendingSwipeSeek = null;
     _swipeSeekData = null;
+    swipeSeekPreview.value = null;
     _notify();
+  }
+
+  /// 排队一次 seek：只保留最新目标，且同一时刻只发一个（见 [_pendingSwipeSeek]）
+  void _queueSwipeSeek(Duration target) {
+    _pendingSwipeSeek = target;
+    if (_swipeSeekInFlight) return;
+    unawaited(_drainSwipeSeek());
+  }
+
+  /// 依次把排队的目标写进 mpv（新的目标会覆盖旧的，不会累积）
+  Future<void> _drainSwipeSeek() async {
+    _swipeSeekInFlight = true;
+    try {
+      while (_pendingSwipeSeek != null) {
+        final target = _pendingSwipeSeek!;
+        _pendingSwipeSeek = null;
+        await _seek(target);
+      }
+    } finally {
+      _swipeSeekInFlight = false;
+      _releasePreviewIfIdle();
+    }
+  }
+
+  /// 手势已结束、seek 队列也空了 → 过一小拍把进度条交还给 mpv 真实位置
+  void _releasePreviewIfIdle() {
+    if (_disposed || _swipeSeekVisible) return;
+    _previewClearTimer?.cancel();
+    _previewClearTimer = Timer(const Duration(milliseconds: 120), () {
+      if (_disposed || _swipeSeekVisible) return;
+      swipeSeekPreview.value = null;
+    });
   }
 
   // ── 双指缩放 / 平移（D6：竖屏与横屏同口径）──────────────────
@@ -627,6 +684,8 @@ class PlayerSessionState extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _swipeSeekClearTimer?.cancel();
+    _previewClearTimer?.cancel();
+    swipeSeekPreview.dispose();
     _rate.dispose();
     super.dispose();
   }
