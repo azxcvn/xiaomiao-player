@@ -7312,6 +7312,144 @@ abstract class AppLocalizations {
   /// **'待接入'**
   String get updatePending;
 
+  /// 更新弹窗：选择安装包（三分包）
+  ///
+  /// In zh, this message translates to:
+  /// **'选择安装包'**
+  String get updateChooseAsset;
+
+  /// 更新弹窗：64 位分包
+  ///
+  /// In zh, this message translates to:
+  /// **'64 位'**
+  String get updateAssetArm64;
+
+  /// 更新弹窗：64 位分包说明
+  ///
+  /// In zh, this message translates to:
+  /// **'arm64-v8a · 绝大多数手机'**
+  String get updateAssetArm64Hint;
+
+  /// 更新弹窗：32 位分包
+  ///
+  /// In zh, this message translates to:
+  /// **'32 位'**
+  String get updateAssetArmv7;
+
+  /// 更新弹窗：32 位分包说明
+  ///
+  /// In zh, this message translates to:
+  /// **'armeabi-v7a · 老手机 / 电视盒子'**
+  String get updateAssetArmv7Hint;
+
+  /// 更新弹窗：模拟器分包
+  ///
+  /// In zh, this message translates to:
+  /// **'模拟器'**
+  String get updateAssetX86;
+
+  /// 更新弹窗：模拟器分包说明
+  ///
+  /// In zh, this message translates to:
+  /// **'x86_64 · 模拟器 / Windows 子系统'**
+  String get updateAssetX86Hint;
+
+  /// 更新弹窗：本机 ABI 推荐分包
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐'**
+  String get updateAssetRecommended;
+
+  /// 更新弹窗：该分包本版本未上传
+  ///
+  /// In zh, this message translates to:
+  /// **'本版本未提供'**
+  String get updateAssetUnavailable;
+
+  /// 更新弹窗：回落在线的网盘文档
+  ///
+  /// In zh, this message translates to:
+  /// **'其他下载方式'**
+  String get updateOtherWays;
+
+  /// 更新弹窗：下载通道选择
+  ///
+  /// In zh, this message translates to:
+  /// **'选择下载方式'**
+  String get updateChannelTitle;
+
+  /// 更新弹窗：走加速站
+  ///
+  /// In zh, this message translates to:
+  /// **'镜像加速下载'**
+  String get updateChannelMirror;
+
+  /// 更新弹窗：加速站说明
+  ///
+  /// In zh, this message translates to:
+  /// **'经加速站下载，国内可直接打开'**
+  String get updateChannelMirrorHint;
+
+  /// 更新弹窗：不走加速站
+  ///
+  /// In zh, this message translates to:
+  /// **'直连 GitHub'**
+  String get updateChannelDirect;
+
+  /// 更新弹窗：直连说明
+  ///
+  /// In zh, this message translates to:
+  /// **'需自备网络环境，国内可能打不开'**
+  String get updateChannelDirectHint;
+
+  /// 更新弹窗：自己填加速站
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义加速网址'**
+  String get updateChannelCustom;
+
+  /// 更新弹窗：自定义加速地址说明
+  ///
+  /// In zh, this message translates to:
+  /// **'填加速站地址，或含 url 占位符时按模板替换'**
+  String get updateChannelCustomHint;
+
+  /// 更新弹窗：自定义加速地址不合法
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入以 http:// 或 https:// 开头的地址'**
+  String get updateChannelInvalid;
+
+  /// 更新弹窗：记住下载通道
+  ///
+  /// In zh, this message translates to:
+  /// **'记住我的选择'**
+  String get updateChannelRemember;
+
+  /// 更新弹窗：确认下载
+  ///
+  /// In zh, this message translates to:
+  /// **'下载'**
+  String get updateChannelConfirm;
+
+  /// 更新弹窗：改已记住的下载通道
+  ///
+  /// In zh, this message translates to:
+  /// **'下载方式设置'**
+  String get updateChannelSettings;
+
+  /// 更新弹窗：浏览器下载提示
+  ///
+  /// In zh, this message translates to:
+  /// **'将用浏览器下载，部分浏览器可能拦截安装包'**
+  String get updateBrowserTip;
+
+  /// 更新弹窗：安装包（拼进失败提示）
+  ///
+  /// In zh, this message translates to:
+  /// **'安装包'**
+  String get updateInstallPackage;
+
   /// 视频卡片：已看完
   ///
   /// In zh, this message translates to:

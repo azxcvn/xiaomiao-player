@@ -4111,6 +4111,75 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updatePending => '待接入';
 
   @override
+  String get updateChooseAsset => '选择安装包';
+
+  @override
+  String get updateAssetArm64 => '64 位';
+
+  @override
+  String get updateAssetArm64Hint => 'arm64-v8a · 绝大多数手机';
+
+  @override
+  String get updateAssetArmv7 => '32 位';
+
+  @override
+  String get updateAssetArmv7Hint => 'armeabi-v7a · 老手机 / 电视盒子';
+
+  @override
+  String get updateAssetX86 => '模拟器';
+
+  @override
+  String get updateAssetX86Hint => 'x86_64 · 模拟器 / Windows 子系统';
+
+  @override
+  String get updateAssetRecommended => '推荐';
+
+  @override
+  String get updateAssetUnavailable => '本版本未提供';
+
+  @override
+  String get updateOtherWays => '其他下载方式';
+
+  @override
+  String get updateChannelTitle => '选择下载方式';
+
+  @override
+  String get updateChannelMirror => '镜像加速下载';
+
+  @override
+  String get updateChannelMirrorHint => '经加速站下载，国内可直接打开';
+
+  @override
+  String get updateChannelDirect => '直连 GitHub';
+
+  @override
+  String get updateChannelDirectHint => '需自备网络环境，国内可能打不开';
+
+  @override
+  String get updateChannelCustom => '自定义加速网址';
+
+  @override
+  String get updateChannelCustomHint => '填加速站地址，或含 url 占位符时按模板替换';
+
+  @override
+  String get updateChannelInvalid => '请输入以 http:// 或 https:// 开头的地址';
+
+  @override
+  String get updateChannelRemember => '记住我的选择';
+
+  @override
+  String get updateChannelConfirm => '下载';
+
+  @override
+  String get updateChannelSettings => '下载方式设置';
+
+  @override
+  String get updateBrowserTip => '将用浏览器下载，部分浏览器可能拦截安装包';
+
+  @override
+  String get updateInstallPackage => '安装包';
+
+  @override
   String get videoCardWatched => '已看完';
 
   @override
@@ -8852,6 +8921,75 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get updatePending => '待接入';
+
+  @override
+  String get updateChooseAsset => '選擇安裝包';
+
+  @override
+  String get updateAssetArm64 => '64 位';
+
+  @override
+  String get updateAssetArm64Hint => 'arm64-v8a · 絕大多數手機';
+
+  @override
+  String get updateAssetArmv7 => '32 位';
+
+  @override
+  String get updateAssetArmv7Hint => 'armeabi-v7a · 舊手機 / 電視盒子';
+
+  @override
+  String get updateAssetX86 => '模擬器';
+
+  @override
+  String get updateAssetX86Hint => 'x86_64 · 模擬器 / Windows 子系統';
+
+  @override
+  String get updateAssetRecommended => '推薦';
+
+  @override
+  String get updateAssetUnavailable => '本版本未提供';
+
+  @override
+  String get updateOtherWays => '其他下載方式';
+
+  @override
+  String get updateChannelTitle => '選擇下載方式';
+
+  @override
+  String get updateChannelMirror => '鏡像加速下載';
+
+  @override
+  String get updateChannelMirrorHint => '經加速站下載，國內可直接打開';
+
+  @override
+  String get updateChannelDirect => '直連 GitHub';
+
+  @override
+  String get updateChannelDirectHint => '需自備網路環境，國內可能打不開';
+
+  @override
+  String get updateChannelCustom => '自訂加速網址';
+
+  @override
+  String get updateChannelCustomHint => '填加速站地址，或含 url 佔位符時按模板替換';
+
+  @override
+  String get updateChannelInvalid => '請輸入以 http:// 或 https:// 開頭的地址';
+
+  @override
+  String get updateChannelRemember => '記住我的選擇';
+
+  @override
+  String get updateChannelConfirm => '下載';
+
+  @override
+  String get updateChannelSettings => '下載方式設定';
+
+  @override
+  String get updateBrowserTip => '將用瀏覽器下載，部分瀏覽器可能攔截安裝包';
+
+  @override
+  String get updateInstallPackage => '安裝包';
 
   @override
   String get videoCardWatched => '已看完';

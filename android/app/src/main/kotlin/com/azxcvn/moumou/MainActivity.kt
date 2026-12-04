@@ -359,6 +359,8 @@ class MainActivity : FlutterActivity() {
                     }
                     // ── 字幕功能（工作.md 阶段1 第 3 点）────────────
                     "getSdkInt" -> result.success(Build.VERSION.SDK_INT)
+                    // 主 ABI（arm64-v8a / armeabi-v7a / x86_64）：更新弹窗按它推荐分包
+                    "getPrimaryAbi" -> result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: "")
                     "listDirectory" -> result.success(listDirectory(call.argument<String>("path") ?: ""))
                     // 存储卷根列表（内部存储 + SD 卡 / U 盘）。选择器靠它跳卷：
                     // `/storage` 目录本身在 Android 11+ 列不出来（开「所有文件访问」

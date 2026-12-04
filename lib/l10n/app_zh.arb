@@ -4613,6 +4613,98 @@
   "@updatePending": {
     "description": "更新弹窗：下载方式待接入"
   },
+  "updateChooseAsset": "选择安装包",
+  "@updateChooseAsset": {
+    "description": "更新弹窗：选择安装包（三分包）"
+  },
+  "updateAssetArm64": "64 位",
+  "@updateAssetArm64": {
+    "description": "更新弹窗：64 位分包"
+  },
+  "updateAssetArm64Hint": "arm64-v8a · 绝大多数手机",
+  "@updateAssetArm64Hint": {
+    "description": "更新弹窗：64 位分包说明"
+  },
+  "updateAssetArmv7": "32 位",
+  "@updateAssetArmv7": {
+    "description": "更新弹窗：32 位分包"
+  },
+  "updateAssetArmv7Hint": "armeabi-v7a · 老手机 / 电视盒子",
+  "@updateAssetArmv7Hint": {
+    "description": "更新弹窗：32 位分包说明"
+  },
+  "updateAssetX86": "模拟器",
+  "@updateAssetX86": {
+    "description": "更新弹窗：模拟器分包"
+  },
+  "updateAssetX86Hint": "x86_64 · 模拟器 / Windows 子系统",
+  "@updateAssetX86Hint": {
+    "description": "更新弹窗：模拟器分包说明"
+  },
+  "updateAssetRecommended": "推荐",
+  "@updateAssetRecommended": {
+    "description": "更新弹窗：本机 ABI 推荐分包"
+  },
+  "updateAssetUnavailable": "本版本未提供",
+  "@updateAssetUnavailable": {
+    "description": "更新弹窗：该分包本版本未上传"
+  },
+  "updateOtherWays": "其他下载方式",
+  "@updateOtherWays": {
+    "description": "更新弹窗：回落在线的网盘文档"
+  },
+  "updateChannelTitle": "选择下载方式",
+  "@updateChannelTitle": {
+    "description": "更新弹窗：下载通道选择"
+  },
+  "updateChannelMirror": "镜像加速下载",
+  "@updateChannelMirror": {
+    "description": "更新弹窗：走加速站"
+  },
+  "updateChannelMirrorHint": "经加速站下载，国内可直接打开",
+  "@updateChannelMirrorHint": {
+    "description": "更新弹窗：加速站说明"
+  },
+  "updateChannelDirect": "直连 GitHub",
+  "@updateChannelDirect": {
+    "description": "更新弹窗：不走加速站"
+  },
+  "updateChannelDirectHint": "需自备网络环境，国内可能打不开",
+  "@updateChannelDirectHint": {
+    "description": "更新弹窗：直连说明"
+  },
+  "updateChannelCustom": "自定义加速网址",
+  "@updateChannelCustom": {
+    "description": "更新弹窗：自己填加速站"
+  },
+  "updateChannelCustomHint": "填加速站地址，或含 url 占位符时按模板替换",
+  "@updateChannelCustomHint": {
+    "description": "更新弹窗：自定义加速地址说明"
+  },
+  "updateChannelInvalid": "请输入以 http:// 或 https:// 开头的地址",
+  "@updateChannelInvalid": {
+    "description": "更新弹窗：自定义加速地址不合法"
+  },
+  "updateChannelRemember": "记住我的选择",
+  "@updateChannelRemember": {
+    "description": "更新弹窗：记住下载通道"
+  },
+  "updateChannelConfirm": "下载",
+  "@updateChannelConfirm": {
+    "description": "更新弹窗：确认下载"
+  },
+  "updateChannelSettings": "下载方式设置",
+  "@updateChannelSettings": {
+    "description": "更新弹窗：改已记住的下载通道"
+  },
+  "updateBrowserTip": "将用浏览器下载，部分浏览器可能拦截安装包",
+  "@updateBrowserTip": {
+    "description": "更新弹窗：浏览器下载提示"
+  },
+  "updateInstallPackage": "安装包",
+  "@updateInstallPackage": {
+    "description": "更新弹窗：安装包（拼进失败提示）"
+  },
   "videoCardWatched": "已看完",
   "@videoCardWatched": {
     "description": "视频卡片：已看完"

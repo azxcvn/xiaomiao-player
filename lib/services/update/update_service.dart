@@ -43,9 +43,34 @@ class UpdateService {
       'https://www.bilibili.com/opus/1205631426341371928';
 
   /// 测试/开发样例：带长 Markdown 正文的「新版本」，供弹窗样式验收。
+  ///
+  /// 分包资产借用 v1.3.9 的真实链接，方便预览三分包弹窗与试下载。
   static const UpdateInfo devUpdate = UpdateInfo(
     version: '1.1.0',
     body: _devBody,
+    assets: [
+      UpdateAsset(
+        name: '1.3.9-app-arm64-v8a-release.apk',
+        url:
+            'https://github.com/azxcvn/xiaomiao-player/releases/download/'
+            'v1.3.9/1.3.9-app-arm64-v8a-release.apk',
+        size: 28036785,
+      ),
+      UpdateAsset(
+        name: '1.3.9-app-armeabi-v7a-release.apk',
+        url:
+            'https://github.com/azxcvn/xiaomiao-player/releases/download/'
+            'v1.3.9/1.3.9-app-armeabi-v7a-release.apk',
+        size: 26765081,
+      ),
+      UpdateAsset(
+        name: '1.3.9-app-x86_64-release.apk',
+        url:
+            'https://github.com/azxcvn/xiaomiao-player/releases/download/'
+            'v1.3.9/1.3.9-app-x86_64-release.apk',
+        size: 26376423,
+      ),
+    ],
     primaryDownloadUrl: primaryDownloadUrl,
     backupDownloadUrl: backupDownloadUrl,
   );
@@ -69,15 +94,15 @@ class UpdateService {
     return UpdateInfo(
       version: remote.version,
       body: remote.body,
+      assets: remote.assets,
       primaryDownloadUrl: primaryDownloadUrl,
       backupDownloadUrl: backupDownloadUrl,
     );
   }
 
   /// 按「GitHub API → version.json」顺序抓取远端版本与正文，都失败返回 null。
-  static Future<({String version, String body})?> _fetchLatestRelease(
-    http.Client? client,
-  ) async {
+  static Future<({String version, String body, List<UpdateAsset> assets})?>
+  _fetchLatestRelease(http.Client? client) async {
     final github = await _fetchGithubLatest(client);
     if (github != null) return github;
     if (mirrorVersionUrl.isNotEmpty) {
@@ -87,10 +112,10 @@ class UpdateService {
     return null;
   }
 
-  /// 抓取 GitHub Releases API 的 latest，解析 tag_name（版本）与 body（Markdown）。
-  static Future<({String version, String body})?> _fetchGithubLatest(
-    http.Client? client,
-  ) async {
+  /// 抓取 GitHub Releases API 的 latest，解析 tag_name（版本）、body（Markdown）
+  /// 与 assets（三个 ABI 分包直链）。
+  static Future<({String version, String body, List<UpdateAsset> assets})?>
+  _fetchGithubLatest(http.Client? client) async {
     if (githubLatestUrl.isEmpty) return null;
     final json = await _getJson(Uri.parse(githubLatestUrl), client);
     if (json == null) return null;
@@ -100,13 +125,38 @@ class UpdateService {
     return (
       version: _normalizeVersion(tag),
       body: rawBody is String && rawBody.trim().isNotEmpty ? rawBody : '',
+      assets: _parseAssets(json['assets']),
     );
   }
 
+  /// 解析 Release 的 `assets[]`：只留带直链的项，size 缺省记 0（未知）。
+  ///
+  /// 文件名不做任何过滤——按 ABI 认领交给 `utils/update_download.dart`。
+  static List<UpdateAsset> _parseAssets(Object? raw) {
+    if (raw is! List) return const [];
+    final assets = <UpdateAsset>[];
+    for (final item in raw) {
+      if (item is! Map) continue;
+      final url = item['browser_download_url'];
+      if (url is! String || url.trim().isEmpty) continue;
+      final name = item['name'];
+      final size = item['size'];
+      assets.add(
+        UpdateAsset(
+          name: name is String ? name : '',
+          url: url.trim(),
+          size: size is num ? size.toInt() : 0,
+        ),
+      );
+    }
+    return assets;
+  }
+
   /// 抓取 CDN 上的 version.json（结构：{ "version": "1.3.3", "body": "..." }）。
-  static Future<({String version, String body})?> _fetchMirrorVersion(
-    http.Client? client,
-  ) async {
+  ///
+  /// 该通道只给版本号与正文，拿不到分包资产（返回空 assets，UI 回落「其他下载方式」）。
+  static Future<({String version, String body, List<UpdateAsset> assets})?>
+  _fetchMirrorVersion(http.Client? client) async {
     final json = await _getJson(Uri.parse(mirrorVersionUrl), client);
     if (json == null) return null;
     final version = json['version'];
@@ -115,6 +165,7 @@ class UpdateService {
     return (
       version: _normalizeVersion(version),
       body: rawBody is String && rawBody.trim().isNotEmpty ? rawBody : '',
+      assets: const <UpdateAsset>[],
     );
   }
 

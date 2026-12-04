@@ -234,6 +234,18 @@ class DeviceServices {
     }
   }
 
+  /// 主 ABI（原生 `Build.SUPPORTED_ABIS[0]`，如 `arm64-v8a`）。
+  ///
+  /// 更新弹窗按它标「推荐」的分包；拿不到返回空串（调用方不标推荐，不猜）。
+  static Future<String> getPrimaryAbi() async {
+    try {
+      final abi = await _channel.invokeMethod<String>('getPrimaryAbi');
+      return abi ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
   /// 列举目录内容（自建文件选择器用）；**目录不存在 / 不可读返回 null**
   /// （区别于真实存在的空目录，供选择器识别死路径并向上回退），
   /// 成功返回条目列表（可能为空）。异常返回 null。

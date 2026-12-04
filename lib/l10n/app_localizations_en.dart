@@ -4299,6 +4299,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatePending => 'Not available yet';
 
   @override
+  String get updateChooseAsset => 'Choose a package';
+
+  @override
+  String get updateAssetArm64 => '64-bit';
+
+  @override
+  String get updateAssetArm64Hint => 'arm64-v8a · Most phones';
+
+  @override
+  String get updateAssetArmv7 => '32-bit';
+
+  @override
+  String get updateAssetArmv7Hint => 'armeabi-v7a · Older phones / TV boxes';
+
+  @override
+  String get updateAssetX86 => 'Emulator';
+
+  @override
+  String get updateAssetX86Hint => 'x86_64 · Emulators / Windows Subsystem';
+
+  @override
+  String get updateAssetRecommended => 'Recommended';
+
+  @override
+  String get updateAssetUnavailable => 'Not included in this release';
+
+  @override
+  String get updateOtherWays => 'Other download methods';
+
+  @override
+  String get updateChannelTitle => 'Choose a download method';
+
+  @override
+  String get updateChannelMirror => 'Mirror download';
+
+  @override
+  String get updateChannelMirrorHint =>
+      'Downloads through a mirror; opens fine in mainland China';
+
+  @override
+  String get updateChannelDirect => 'Direct from GitHub';
+
+  @override
+  String get updateChannelDirectHint =>
+      'Needs your own network setup; may not open in mainland China';
+
+  @override
+  String get updateChannelCustom => 'Custom mirror URL';
+
+  @override
+  String get updateChannelCustomHint =>
+      'Paste a mirror address; with a url placeholder it is used as a template';
+
+  @override
+  String get updateChannelInvalid =>
+      'Enter an address starting with http:// or https://';
+
+  @override
+  String get updateChannelRemember => 'Remember my choice';
+
+  @override
+  String get updateChannelConfirm => 'Download';
+
+  @override
+  String get updateChannelSettings => 'Download method settings';
+
+  @override
+  String get updateBrowserTip =>
+      'Downloads in your browser; some browsers may block APK files';
+
+  @override
+  String get updateInstallPackage => 'package';
+
+  @override
   String get videoCardWatched => 'Watched';
 
   @override

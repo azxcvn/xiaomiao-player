@@ -97,6 +97,53 @@ void main() {
       expect(info!.body, isEmpty);
     });
 
+    test('解析 assets：直链与体积进 UpdateInfo，非法项丢弃', () async {
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'tag_name': 'v1.4.0',
+            'assets': [
+              {
+                'name': '1.4.0-app-arm64-v8a-release.apk',
+                'browser_download_url':
+                    'https://github.com/x/y/releases/download/v1.4.0/'
+                    '1.4.0-app-arm64-v8a-release.apk',
+                'size': 28036785,
+              },
+              // 没有直链的项（state != uploaded 之类）直接丢
+              {'name': 'broken.apk', 'browser_download_url': ''},
+              // 非对象元素也得忽略
+              'not-an-asset',
+            ],
+          }),
+          200,
+        ),
+      );
+
+      final info = await UpdateService.checkForUpdate(
+        client: client,
+        localVersion: '1.3.3',
+      );
+
+      expect(info!.assets, hasLength(1));
+      expect(info.assets.first.name, '1.4.0-app-arm64-v8a-release.apk');
+      expect(info.assets.first.size, 28036785);
+      expect(info.assets.first.url, contains('/v1.4.0/'));
+    });
+
+    test('没有 assets 字段 → assets 为空（UI 回落「其他下载方式」）', () async {
+      final client = MockClient(
+        (_) async => http.Response(jsonEncode({'tag_name': '1.4.0'}), 200),
+      );
+
+      final info = await UpdateService.checkForUpdate(
+        client: client,
+        localVersion: '1.3.3',
+      );
+
+      expect(info!.assets, isEmpty);
+    });
+
     test('网络失败 → 抛 UpdateCheckException', () async {
       final client = MockClient((_) async => throw Exception('network down'));
 

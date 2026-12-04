@@ -91,7 +91,7 @@ lib/
 │   ├── bili_bangumi.dart      # 番剧（PGC）模型：索引/搜索/季详情/选集/多季/时间表
 │   ├── bili_dash.dart         # playurl DASH 模型：流条目 / 清晰度档 / OP-ED clip
 │   ├── bili_media.dart        # 在线播放值对象：DASH 流 + 弹幕/章节元数据 + 画质切换回调
-│   ├── update_info.dart       # 更新信息值对象（版本号 / 更新说明 / 下载站链接）
+│   ├── update_info.dart       # 更新信息值对象（版本号 / 更新说明 / 分包资产 / 下载站链接）
 │   ├── device_decoder.dart    # 设备解码器条目模型（能力详情页用）
 │   ├── wyzie_models.dart      # Wyzie 字幕 API 数据模型
 │   ├── subtitle_entry.dart    # 在线字幕通用条目模型（Wyzie / 自定义源共用）
@@ -188,8 +188,8 @@ lib/
 │   │   ├── cast_service.dart    # SSDP 发现渲染器 + 源分流 + SetAVTransportURI/Play 推流
 │   │   └── lan_media_server.dart # 局域网媒体服务器（本地文件 → http://LAN:port/token）
 │   ├── update/                  # 更新域
-│   │   ├── update_settings.dart # 更新设置（自动检查开关 + 忽略版本）
-│   │   └── update_service.dart  # 更新服务（更新源常量 + checkForUpdate 抓 GitHub Releases API）
+│   │   ├── update_settings.dart # 更新设置（自动检查开关 + 忽略版本 + 加速前缀 / 记住的下载通道）
+│   │   └── update_service.dart  # 更新服务（更新源常量 + checkForUpdate 抓 Releases API 与分包资产）
 │   ├── wyzie/                   # 影视字幕下载域
 │   │   ├── wyzie_settings.dart  # 字幕下载设置（密钥/来源/语言/格式/编码）
 │   │   └── wyzie_api.dart       # Wyzie 字幕 API 客户端（搜索 / 下载）
@@ -224,7 +224,7 @@ lib/
 │   ├── dolby_vision_hint.dart # 杜比视界偏色检测 + 引导弹窗（UI 层：文案走 l10n）
 │   ├── language_picker_dialog.dart # 首启语言选择弹窗（隐私同意后弹一次；三项 简体中文 / 繁體中文 / English，默认简体中文，标题随界面语言）
 │   ├── privacy_policy_dialog.dart # 首次启动隐私门禁弹窗（长文正文按语言取 lib/l10n/legal.dart）
-│   ├── update_dialog.dart       # 更新弹窗
+│   ├── update_dialog.dart       # 更新弹窗（分包选择 + 下载通道 + 立即更新/稍后提醒/忽略）
 │   ├── file_operations_ui.dart  # 文件管理 UI（动作菜单/重命名/删除确认/传输进度）
 │   ├── folder_actions.dart      # 文件管理动作编排（单选 + 多选，四页面共用）
 │   ├── file_selection_ui.dart   # 多选顶部工具栏 + 卡片勾选圆点
@@ -404,6 +404,7 @@ lib/
     ├── bili_short_link.dart   # b23.tv 分享短链提取 + 展开
     ├── cast_source.dart       # 投屏源分类纯函数
     ├── version_compare.dart   # 版本号比较纯函数
+    ├── update_download.dart   # 更新分包识别 / 资产挑选 / 加速前缀拼接纯函数
     ├── network_mime_types.dart # 文件名 → MIME 类型映射
     ├── wyzie_query.dart       # Wyzie 字幕查询纯函数
     ├── wyzie_filename.dart    # 字幕落盘文件名纯函数（来源无关，Wyzie 侧为便捷入口）
