@@ -228,6 +228,14 @@ class PlayerPortraitPage extends StatefulWidget {
   final void Function({required bool controlsVisible, required bool locked})?
       onStateReport;
 
+  /// 听视频页是否打开（横屏页创建并持有，本页只读写、不 dispose）。
+  ///
+  /// 两页的 Video 都靠它决定 `pauseUponEnteringBackgroundMode`：听视频页在
+  /// 栈顶时，**下面每一层**Video 都必须是「退后台不暂停」，否则哪个页面自己
+  /// 持一份 false 的 flag，退后台就会把共享 Player 暂停（从竖屏进听视频、
+  /// 锁屏/回桌面即停的根因）。
+  final ValueNotifier<bool> audioActive;
+
   const PlayerPortraitPage({
     super.key,
     required this.player,
@@ -260,6 +268,7 @@ class PlayerPortraitPage extends StatefulWidget {
     this.initialControlsVisible = true,
     this.initialLocked = false,
     this.onStateReport,
+    required this.audioActive,
   });
 
   @override
@@ -410,7 +419,11 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
   /// 听视频页打开期间为 true：本页 EOF 让位给听视频页。
   /// 用 ValueNotifier 供 Video 的 pauseUponEnteringBackgroundMode 局部订阅：
   /// 听视频页打开时退后台不暂停（后台播放），否则保持默认退后台暂停。
-  final ValueNotifier<bool> _audioActive = ValueNotifier(false);
+  ///
+  /// ⚠️ 必须是横屏页传进来的**同一份**通知器（[PlayerPortraitPage.audioActive]）：
+  /// 竖屏页打开着听视频时，下层横屏页的 Video 仍在监听应用生命周期，各自持
+  /// 一份 flag 的话它读到的永远是 false → 退后台把共享 Player 暂停。
+  ValueNotifier<bool> get _audioActive => widget.audioActive;
 
   /// 解锁按钮显隐动画（工作.md 第 8 点：与横屏一致——锁定后从左右两侧
   /// 滑入，单击屏幕切换呼出/隐藏，解锁时滑出）
@@ -2315,7 +2328,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
     _positionNotifier.dispose();
     _durationNotifier.dispose();
     _dragPositionNotifier.dispose();
-    _audioActive.dispose();
+    // 听视频状态通知器由横屏页持有与销毁（本页只读写）
     // 仅自建时销毁（共享实例由横屏页持有与销毁）
     if (widget.chapterTracker == null) _chapterTracker.dispose();
     if (widget.danmakuController == null) _danmakuController.dispose();
@@ -2887,16 +2900,14 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
                     left: 0,
                     right: 0,
                     top: 100,
-                    child: IgnorePointer(
-                      child: Center(
-                        child: PlayerResumeIndicator(
-                          onRestart: () {
-                            _player.seek(Duration.zero);
-                            _player.play();
-                            _dismissResume();
-                          },
-                          onClose: _dismissResume,
-                        ),
+                    child: Center(
+                      child: PlayerResumeIndicator(
+                        onRestart: () {
+                          _player.seek(Duration.zero);
+                          _player.play();
+                          _dismissResume();
+                        },
+                        onClose: _dismissResume,
                       ),
                     ),
                   ),

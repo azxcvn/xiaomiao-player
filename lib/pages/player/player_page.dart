@@ -3113,6 +3113,9 @@ class _PlayerPageState extends State<PlayerPage>
           initialControlsVisible: _controlsVisible,
           initialLocked: _locked,
           onStateReport: _onPortraitStateReport,
+          // 听视频状态两页共用一份：竖屏页打开听视频时，本页（横屏）的 Video
+          // 也要关闭「退后台暂停」，否则退后台会把共享 Player 暂停
+          audioActive: _audioActive,
           // B 站番剧：竖屏页同样能看剧集列表并切集（切集实际由本页执行）
           biliPlaylist: widget.biliPlaylist,
           initialBiliEpId: _biliMedia?.epId,
