@@ -186,4 +186,70 @@ void main() {
     expect(s.mode, SuperResolutionMode.aPlus, reason: '一次性加载，用户选择优先');
     expect(s.quality, SuperResolutionQuality.high);
   });
+
+  group('shouldApplySuperResolution（apply 的三道闸门）', () {
+    bool decide({
+      bool gpuNext = false,
+      SuperResolutionMode mode = SuperResolutionMode.a,
+      int width = 1920,
+      int height = 1080,
+      bool allowUnknownSize = false,
+    }) {
+      return shouldApplySuperResolution(
+        gpuNext: gpuNext,
+        mode: mode,
+        width: width,
+        height: height,
+        allowUnknownSize: allowUnknownSize,
+      );
+    }
+
+    test('1080p + 模式开启 + 非 GPU-Next → 加载', () {
+      expect(decide(), isTrue);
+    });
+
+    test('模式关闭 → 不加载（即使尺寸正常）', () {
+      expect(decide(mode: SuperResolutionMode.off), isFalse);
+    });
+
+    test('GPU-Next 渲染下不加载（与设置页弹窗承诺一致）', () {
+      expect(decide(gpuNext: true), isFalse);
+    });
+
+    test('4K/8K 不加载：长边 ≥3840 或短边 ≥2160', () {
+      expect(decide(width: 3840, height: 2160), isFalse);
+      expect(decide(width: 3840, height: 1600), isFalse, reason: '长边判定');
+      expect(decide(width: 4096, height: 2160), isFalse);
+      expect(decide(width: 7680, height: 4320), isFalse);
+      // 竖屏 4K（宽高互换）同样拦截
+      expect(decide(width: 2160, height: 3840), isFalse);
+      expect(decide(width: 2560, height: 2160), isFalse, reason: '短边判定');
+    });
+
+    test('尺寸未知 → 默认不加载（记忆模式重开 4K/8K 的漏洞根因）', () {
+      expect(decide(width: 0, height: 0), isFalse);
+      expect(decide(width: 0, height: 1080), isFalse);
+      expect(decide(width: 1920, height: 0), isFalse);
+    });
+
+    test('allowUnknownSize：只想判前两道闸门时未知尺寸放行', () {
+      expect(decide(width: 0, height: 0, allowUnknownSize: true), isTrue);
+      // 但模式关闭 / GPU-Next 仍然拦住
+      expect(
+        decide(mode: SuperResolutionMode.off, width: 0, height: 0,
+            allowUnknownSize: true),
+        isFalse,
+      );
+      expect(
+        decide(gpuNext: true, width: 0, height: 0, allowUnknownSize: true),
+        isFalse,
+      );
+    });
+
+    test('2K / 1080p 竖屏等普通尺寸不受影响', () {
+      expect(decide(width: 2560, height: 1440), isTrue);
+      expect(decide(width: 1080, height: 1920), isTrue);
+      expect(decide(width: 720, height: 1280), isTrue);
+    });
+  });
 }

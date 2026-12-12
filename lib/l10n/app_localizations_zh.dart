@@ -225,6 +225,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playerActionFlip => '画面翻转';
 
   @override
+  String get playerActionFrameGen => '帧生成';
+
+  @override
+  String get playerFrameGenEnable => '开启帧生成';
+
+  @override
+  String get playerFrameGenTargetFps => '目标帧率';
+
+  @override
+  String get playerFrameGenUnsupported =>
+      '当前未开启 GPU-next + Vulkan，帧生成不会生效。请先到「解码」面板打开这两项。';
+
+  @override
+  String get playerFrameGenApplyHint => '改动立即写入 mpv；若画面异常，重开视频或关掉帧生成即可恢复。';
+
+  @override
+  String get playerRememberFrameGen => '记忆帧生成';
+
+  @override
+  String get playerRememberFrameGenDesc => '开启后重新进入播放仍保留帧生成开关';
+
+  @override
+  String get playerFrameGenHighFpsWarn => '90 及以上的目标帧率对性能要求较高';
+
+  @override
+  String get playerFrameGenExperimentalTitle => '开启帧生成';
+
+  @override
+  String get playerFrameGenExperimentalBody =>
+      '帧生成是极度实验性的功能，在真机上效果并不完美：\n\n• 视频要经 Flutter 纹理再合成一层，合成出来的帧不保证每次都在下一个刷新周期上屏，你会看到轻微顿挫，达不到原生直通渲染那种均匀；\n• 运动分析分辨率有限，快速运动、复杂纹理与字幕边缘可能出现拖影或伪影；\n• 高目标帧率会显著增加 GPU 负载，导致设备发热、耗电加快，长时间播放可能降频。\n\n开启即表示你接受以上限制。';
+
+  @override
+  String get playerFrameGenExperimentalConfirm => '仍要开启';
+
+  @override
+  String get playerFrameGenAutoDisabled => '已为您关闭 GPU-Next 和 Vulkan，需重新进入播放才生效';
+
+  @override
   String get commonName => '名称';
 
   @override
@@ -2698,6 +2736,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get playerAnime4kDisabledAt4k => '当前为 4K/8K 视频，已禁用超分辨率';
+
+  @override
+  String get playerAnime4kDisabledAtGpuNext => '当前已开启 GPU-Next 渲染，超分辨率不可用';
 
   @override
   String get playerRememberSuperResolution => '记忆超分模式';
@@ -5282,6 +5323,44 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get playerActionFlip => '畫面翻轉';
 
   @override
+  String get playerActionFrameGen => '影格生成';
+
+  @override
+  String get playerFrameGenEnable => '開啟影格生成';
+
+  @override
+  String get playerFrameGenTargetFps => '目標影格率';
+
+  @override
+  String get playerFrameGenUnsupported =>
+      '目前未開啟 GPU-next + Vulkan，影格生成不會生效。請先到「解碼」面板開啟這兩項。';
+
+  @override
+  String get playerFrameGenApplyHint => '變更立即寫入 mpv；若畫面異常，重開影片或關掉影格生成即可恢復。';
+
+  @override
+  String get playerRememberFrameGen => '記憶影格生成';
+
+  @override
+  String get playerRememberFrameGenDesc => '開啟後重新進入播放仍保留影格生成開關';
+
+  @override
+  String get playerFrameGenHighFpsWarn => '90 及以上的目標影格率對效能要求較高';
+
+  @override
+  String get playerFrameGenExperimentalTitle => '開啟影格生成';
+
+  @override
+  String get playerFrameGenExperimentalBody =>
+      '影格生成是極度實驗性的功能，在真機上效果並不完美：\n\n• 影片要經 Flutter 紋理再合成一層，合成出來的影格不保證每次都在下一個更新週期上屏，你會看到輕微頓挫，達不到原生直通渲染那種均勻；\n• 運動分析解析度有限，快速運動、複雜紋理與字幕邊緣可能出現拖影或偽影；\n• 高目標影格率會顯著增加 GPU 負載，導致裝置發熱、耗電加快，長時間播放可能降頻。\n\n開啟即表示你接受以上限制。';
+
+  @override
+  String get playerFrameGenExperimentalConfirm => '仍要開啟';
+
+  @override
+  String get playerFrameGenAutoDisabled => '已為您關閉 GPU-Next 和 Vulkan，需重新進入播放才生效';
+
+  @override
   String get commonName => '名稱';
 
   @override
@@ -7755,6 +7834,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get playerAnime4kDisabledAt4k => '目前為 4K/8K 影片，已停用超解析度';
+
+  @override
+  String get playerAnime4kDisabledAtGpuNext => '目前為 GPU-Next 渲染，超解析度無法使用';
 
   @override
   String get playerRememberSuperResolution => '記憶超分模式';

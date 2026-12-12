@@ -35,7 +35,7 @@
 | 项 | 说明 |
 |---|---|
 | 框架 | Flutter 3.44+ / Dart 3.12+ |
-| 播放内核 | media_kit + 自建 libmpv（`third_party/media_kit` 本地 fork，含 4 处补丁；内核含 `mk_thumbnail_*` 抓帧接口） |
+| 播放内核 | media_kit + 自建 libmpv（`third_party/media_kit` 本地 fork，含 4 处补丁；内核含 `mk_thumbnail_*` 抓帧接口）。Android 内核 jar 不进仓库：构建时按 `third_party/media_kit_libs_android_video/android/kernel.lock` 下载并校验 sha256，一行一个 ABI |
 | 状态管理 | `ChangeNotifier` + `ListenableBuilder`（`Listenable.merge`）；持久化用 `shared_preferences`，密钥类用 `flutter_secure_storage` |
 | 弹幕渲染 | `canvas_danmaku` |
 | 主题 | `flex_seed_scheme`（Material 3 色板派生） |
@@ -113,6 +113,8 @@ lib/
 │   ├── tls_ca_bundle.dart     # https 播放用 CA 证书库（assets 拷到沙盒，供 libmpv 的 mbedTLS 使用）
 │   ├── player_controls_settings.dart   # 播放器控制设置（槽位/手势/倍速/比例/长按/方向/顶部信息等）
 │   ├── decode_settings.dart   # 解码设置（硬解/软解档位 + 解码预设，默认硬解+）
+│   ├── frame_gen_settings.dart # 帧生成（MEMC）设置：开关 + 目标帧率档位，写 mpv options/motion-interpolation
+│   ├── display_frame_rate_service.dart # 帧率联动：把补帧目标帧率发给系统（MethodChannel）
 │   ├── player_renderer_settings.dart # open 前的渲染/seek/解码链属性注入
 │   ├── device_services.dart   # 设备能力（MethodChannel）：音量/亮度/画中画/电量/网络类型/后台服务/文件与目录操作 + 抓帧 + 设备能力检测 + 整应用重启 + 壁纸取色
 │   ├── dolby_vision_settings.dart # 杜比视界偏色提示「不再提示」记忆
@@ -285,6 +287,7 @@ lib/
 │   │       ├── player_loop_panel.dart     # 循环播放面板
 │   │       ├── player_ab_loop_panel.dart  # AB 段循环面板（A/B 端点 + 清除）
 │   │       ├── player_flip_panel.dart     # 画面翻转面板（水平 / 垂直）
+│   │       ├── player_frame_gen_panel.dart # 帧生成面板（总开关 + 目标帧率档位）
 │   │       ├── player_right_actions.dart  # 右侧竖排：截图 + 锁定
 │   │       ├── player_fit_panel.dart      # 画面比例面板
 │   │       ├── player_speed_panel.dart    # 倍速面板
@@ -452,7 +455,8 @@ utils（纯工具）    → 只依赖 models
 - **控制层**：顶栏 / 状态栏 / 中央簇 / 底栏 / 右侧竖排；二级界面横屏右滑面板、竖屏底部面板，面板内容组件共用。
 - **手势**：`PlayerGestureLayer` 支持双击、水平滑动 seek、垂直滑动音量与亮度、长按倍速、双指缩放。
 - **进度条与缩略图**：`PlayerSeekBar` 自绘，三样式（经典 / 分段块 / 胶囊，见 `player_seek_bar_painter.dart`，色标随样式）；拖动实时预览缩略图，`FastThumbnails` 经 FFI 调用自建 libmpv 的 `mk_thumbnail_*`。
-- **超分**：`SuperResolutionService` 管理 Anime4K 着色器链，7 档模式 × 3 质量档，可选线条加深/细化/去模糊；4K/8K 视频硬性禁用。
+- **超分**：`SuperResolutionService` 管理 Anime4K 着色器链，7 档模式 × 3 质量档，可选线条加深/细化/去模糊；4K/8K 视频与 GPU-next 渲染下禁用。
+- **帧生成（MEMC）**：`FrameGenSettings` 持久化开关与目标帧率（默认 60），运行时写 mpv `options/motion-interpolation`，`DisplayFrameRateService` 把目标帧率同步给系统；要求 `vo=gpu-next` + Vulkan，缺一开关置灰。默认不记忆，开启「记忆帧生成」才跨播放保留，并在每次 open 后重新写入 mpv。
 - **章节与跳过**：`ChapterTracker` 读 mpv `chapter-list` 并跟踪当前位置；`ChapterSkipSettings`（六类片段）与 `IntroOutroSettings`（片头片尾秒数）驱动自动跳过。
 - **AB 段循环**：`PlayerSessionState` 记 A/B 两点并写 mpv `ab-loop-a` / `ab-loop-b`，循环由 mpv 执行；切集时清空（mpv 属性会跨文件保留）。
 - **画面翻转**：水平/垂直翻转由播放页给 `Video` 套 `Transform.flip`（共享会话状态里存开关）；弹幕在 Flutter 层保持正向。
@@ -535,7 +539,7 @@ utils（纯工具）    → 只依赖 models
 
 | 文件 | 职责 |
 |---|---|
-| `MainActivity.kt` | MethodChannel `moumou/video_info` 的宿主：媒体库查询、视频信息与缩略图、媒体信息、杜比视界检测、设备能力、系统音量/亮度、画中画、`content://` 解析、B 站双流合并、整应用重启、壁纸取色、目录列举、存储卷枚举 |
+| `MainActivity.kt` | MethodChannel `moumou/video_info` 的宿主：媒体库查询、视频信息与缩略图、媒体信息、杜比视界检测、设备能力、系统音量/亮度、画中画、`content://` 解析、B 站双流合并、整应用重启、壁纸取色、目录列举、存储卷枚举、播放 surface 帧率提示 |
 | `MediaInfoHelper.kt` | MediaInfoLib 封装：快速元数据（帧率 / 内嵌字幕 / 时长）、完整媒体信息、杜比视界检测 |
 | `DeviceCapabilities.kt` | 屏幕 HDR 能力、关键编码器、系统解码器清单 |
 | `VideoFsWalker.kt` | 媒体库整盘补扫（预算内 BFS + 跳过名单 + 黑白名单剪枝 + `filesDir` 持久化索引续扫），边扫边推增量、结束推完整快照 |

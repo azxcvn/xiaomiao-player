@@ -97,7 +97,10 @@ enum PlayerTopAction {
   // AB 段循环：已接入，点击呼出 A/B 两点设置面板（两点之间反复播放）
   abLoop('ab_loop', Icons.all_inclusive, true),
   // 画面翻转：已接入，点击呼出水平 / 垂直翻转面板
-  flip('flip', Icons.flip, true);
+  flip('flip', Icons.flip, true),
+  // 帧生成（MEMC）：已接入，点击呼出帧生成面板（总开关 + 目标帧率）。
+  // 仅横屏：补帧要求 vo=gpu-next + Vulkan，竖屏底部面板不放这个入口（列表会过滤）。
+  frameGen('frame_gen', Icons.animation, true, landscapeOnly: true);
 
   /// 持久化标识（稳定，勿改）
   final String id;

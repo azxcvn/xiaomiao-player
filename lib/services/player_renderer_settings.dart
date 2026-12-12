@@ -71,6 +71,7 @@ Future<void> applyPreOpenPlayerProperties(
   required bool useVulkan,
   required String presetProfile,
   String? hwdecChain,
+  String? frameGenValue,
 }) async {
   try {
     final native = player.platform as NativePlayer;
@@ -91,9 +92,43 @@ Future<void> applyPreOpenPlayerProperties(
       //   就用 Vulkan，建不起来 mpv 自动回落 OpenGL——这正是它比原来的
       //   `'vulkan'` 安全的地方（单值时 mpv 不做兜底）。
       await native.setProperty('gpu-api', 'vulkan,opengl');
+      // 呈现模式：Android 上 mpv 默认 FIFO（阻塞等下一次 vsync）。而真机上
+      // 系统常把播放器图层压到低帧率档（实测 55Hz），mpv 却按 165Hz 算 vsync，
+      // 于是周期性错过一次合成，出帧节奏变成 18/36ms 交替——补帧看着就是
+      // "补了但不顺"。MAILBOX 是「有新帧就顶替、不阻塞」，节奏交给合成器。
+      await native.setProperty('options/vulkan-swap-mode', 'mailbox');
+      // 三重缓冲：libplacebo 会按 swapchain_depth + 1 申请图像，depth=2 即三张。
+      // 双缓冲时生产者/消费者稍有相位差就会整帧卡住，表现为固定比例的漏合成
+      // （实测每 4~5 次合成漏 1 次）。参考项目在补帧时同样写 2。
+      await native.setProperty('options/swapchain-depth', '2');
       // 临时排查日志：确认这两条真的写进去了（`adb logcat -s flutter:I`）
       debugPrint('[渲染设置] 已写入 gpu-context=auto, gpu-api=vulkan,opengl');
     }
+
+    // 渲染后端日志：`vo/gpu-next` 的 info 级日志里有补帧的周期统计
+    // （`Motion interpolation: target=… synthesis_submits=… repeated_outputs=…`），
+    // 是判断「补帧到底有没有真的插进去」的唯一直接依据。默认日志级别压到 error，
+    // 这几行根本不会出来，排查时无从下手（对齐参考项目 Mpv∞ 的 msg-level）。
+    await native.setProperty(
+      'options/msg-level',
+      'all=warn,vo/gpu-next=info',
+    );
+
+    // 帧生成（MEMC）：`motion-interpolation` 是 vo=gpu-next 的**子选项**，
+    // mpv_set_property("motion-interpolation") 会报属性不存在；必须走
+    // `options/<name>` 这个命名空间才能把 option 当属性写（并触发 vo 重新读取）。
+    if (frameGenValue != null) {
+      await native.setProperty('options/motion-interpolation', frameGenValue);
+    }
+
+    // HDR 输出：一律关掉 colorspace hint，让 mpv 把 HDR tonemap 成 SDR。
+    // 新版 mpv 的 Android 上下文会按显示器能力自动切到 BT.2020/PQ 直出
+    // （`video/out/opengl/context_android.c` 的 `supports_auto_colorspace_hint`），
+    // 而本项目的出图链路是 media_kit 的 SurfaceTexture → Flutter 纹理，全程按
+    // SDR RGBA 采样，HDR 标记在这一层丢失 → PQ 被当 sRGB 显示，画面发灰发平。
+    // 写 `no` 后 vo=gpu 与 gpu-next 都走 tonemap，观感一致。
+    // 走 `options/` 命名空间：它是 gpu 选项组的子选项，裸名字不是属性。
+    await native.setProperty('options/target-colorspace-hint', 'no');
 
     // 解码链（硬解+ / 硬解）：按渲染后端选定的链，每次 open 前重写一次。
     // 注意**不改用户的档位设置**——「硬解+」在 Vulkan 下写成拷贝链只是后端的

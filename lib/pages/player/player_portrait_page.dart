@@ -32,6 +32,7 @@ import 'package:moumou/pages/player/views/player_decode_panel.dart';
 import 'package:moumou/pages/player/views/player_diagnostics_panel.dart';
 import 'package:moumou/pages/player/views/player_fit_panel.dart';
 import 'package:moumou/pages/player/views/player_flip_panel.dart';
+import 'package:moumou/pages/player/views/player_frame_gen_panel.dart';
 import 'package:moumou/pages/player/views/player_gesture_indicator.dart';
 import 'package:moumou/pages/player/views/player_gesture_layer.dart';
 import 'package:moumou/pages/player/views/player_intro_outro_panel.dart';
@@ -54,6 +55,8 @@ import 'package:moumou/pages/player/views/player_zoom_restore_chip.dart';
 import 'package:moumou/services/audio_service.dart';
 import 'package:moumou/services/chapter_tracker.dart';
 import 'package:moumou/services/danmaku_service.dart';
+import 'package:moumou/services/decode_settings.dart';
+import 'package:moumou/services/frame_gen_settings.dart';
 import 'package:moumou/services/danmaku_network_service.dart';
 import 'package:moumou/services/danmaku_search_store.dart';
 import 'package:moumou/services/device_services.dart';
@@ -1151,6 +1154,15 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
           } catch (_) {
             // 忽略：后处理失败不影响播放
           }
+          try {
+            final frameGen = FrameGenSettings.instance;
+            await frameGen.ensureLoaded();
+            if (frameGen.enabled) {
+              await _applyFrameGenValue(frameGen.mpvValue);
+            }
+          } catch (_) {
+            // 忽略：帧生成失败不影响播放
+          }
         },
       );
       if (!mounted) return;
@@ -1469,6 +1481,73 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
         body: PlayerFlipPanel(session: _session),
       );
 
+  /// 帧生成面板页（仅横屏入口；这里保证面板类动作查表完整）
+  PlayerPanelPage _frameGenPanelPage() => PlayerPanelPage(
+        title: AppLocalizations.of(context).playerActionFrameGen,
+        body: PlayerFrameGenPanel(onApply: _applyFrameGenValue),
+      );
+
+  /// 把帧生成的目标帧率写进 mpv（走 `options/` 命名空间，同横屏页）
+  Future<void> _applyFrameGenValue(String value) async {
+    // 刷新率必须在任何 await 之前取（避免 BuildContext 跨异步使用）
+    final refresh = View.of(context).display.refreshRate;
+    try {
+      final native = _player.platform as NativePlayer;
+      final decode = DecodeSettings.instance;
+      await decode.ensureLoaded();
+      debugPrint(
+        '[帧生成] 设置: gpuNext=${decode.gpuNext} useVulkan=${decode.useVulkan} 刷新率=$refresh 写入=$value',
+      );
+      await native.setProperty('options/motion-interpolation', value);
+      // 帧生成必须 display-sync（同横屏页）
+      await native.setProperty(
+        'options/video-sync',
+        value == '0' ? 'audio' : 'display-resample',
+      );
+      if (value != '0') {
+        FrameGenSettings.instance.setDisplayFps(refresh);
+        if (refresh > 0) {
+          // 选项名是 display-fps-override（同横屏页）
+          await native.setProperty(
+            'options/display-fps-override',
+            refresh.toStringAsFixed(3),
+          );
+        }
+      }
+      await _logFrameGenDiag(native, '写入后');
+      for (final sec in [1, 3, 6]) {
+        Future<void>.delayed(Duration(seconds: sec), () async {
+          await _logFrameGenDiag(native, '+${sec}s');
+        });
+      }
+    } catch (e) {
+      debugPrint('[帧生成] 写入 motion-interpolation 失败: $e');
+    }
+  }
+
+  /// 打印帧生成诊断（同横屏页）
+  Future<void> _logFrameGenDiag(NativePlayer native, String tag) async {
+    Future<String> read(String name) async {
+      try {
+        return (await native.getProperty(name)).trim();
+      } catch (e) {
+        return '<读取失败>';
+      }
+    }
+
+    final buf = StringBuffer('[帧生成][$tag]')
+      ..write(' vo=${await read('current-vo')}')
+      ..write(' ctx=${await read('current-gpu-context')}')
+      ..write(' motion=${await read('options/motion-interpolation')}')
+      ..write(' display-fps=${await read('display-fps')}')
+      ..write(' override=${await read('options/display-fps-override')}')
+      ..write(' vsync-ratio=${await read('vsync-ratio')}')
+      ..write(' container-fps=${await read('container-fps')}')
+      ..write(' video-sync=${await read('video-sync')}')
+      ..write(' info=${await read('motion-interpolation-info')}');
+    debugPrint(buf.toString());
+  }
+
   PlayerPanelPage _decodePanelPage() => PlayerPanelPage(
         title: AppLocalizations.of(context).playerActionDecode,
         body: const PlayerDecodePanel(),
@@ -1624,6 +1703,9 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
         return _abLoopPanelPage();
       case PlayerTopAction.flip:
         return _flipPanelPage();
+      case PlayerTopAction.frameGen:
+        // 仅横屏（列表已过滤），这里只保证 switch 完整
+        return _frameGenPanelPage();
       default:
         return null;
     }
@@ -1806,6 +1888,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
         break; // 已在上方 _panelPageFor 分支处理
       case PlayerTopAction.abLoop:
       case PlayerTopAction.flip:
+      case PlayerTopAction.frameGen:
         break; // 已在上方 _panelPageFor 分支处理
     }
   }
@@ -1847,6 +1930,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
         break; // 已在上方 _panelPageFor 分支处理
       case PlayerTopAction.abLoop:
       case PlayerTopAction.flip:
+      case PlayerTopAction.frameGen:
         break; // 已在上方 _panelPageFor 分支处理
     }
   }

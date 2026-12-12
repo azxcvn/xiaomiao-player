@@ -174,6 +174,7 @@ String playerTopActionLabel(AppLocalizations l10n, PlayerTopAction action) =>
       PlayerTopAction.postProcess => l10n.playerPostProcess,
       PlayerTopAction.abLoop => l10n.playerActionAbLoop,
       PlayerTopAction.flip => l10n.playerActionFlip,
+      PlayerTopAction.frameGen => l10n.playerActionFrameGen,
     };
 
 // ── 首页排序 / 字段（ViewSettings）──────────────────────────────

@@ -225,6 +225,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerActionFlip => 'Picture Flip';
 
   @override
+  String get playerActionFrameGen => 'Frame generation';
+
+  @override
+  String get playerFrameGenEnable => 'Enable frame generation';
+
+  @override
+  String get playerFrameGenTargetFps => 'Target frame rate';
+
+  @override
+  String get playerFrameGenUnsupported =>
+      'GPU-next + Vulkan is not enabled, so frame generation will not take effect. Turn both on in the \"Decode\" panel first.';
+
+  @override
+  String get playerFrameGenApplyHint =>
+      'Changes are applied to mpv immediately; if the picture looks wrong, reopen the video or turn frame generation off.';
+
+  @override
+  String get playerRememberFrameGen => 'Remember frame generation';
+
+  @override
+  String get playerRememberFrameGenDesc =>
+      'Keep the frame generation switch on when you open a video again';
+
+  @override
+  String get playerFrameGenHighFpsWarn =>
+      'Target frame rates of 90 and above are demanding on performance';
+
+  @override
+  String get playerFrameGenExperimentalTitle => 'Enable frame generation';
+
+  @override
+  String get playerFrameGenExperimentalBody =>
+      'Frame generation is highly experimental and does not look perfect on real devices:\n\n• Video is composited once more through a Flutter texture, so generated frames do not always land on the next refresh cycle — expect slight stutter rather than the even pacing of a native direct-to-surface renderer.\n• Motion analysis runs at a limited resolution, so fast motion, busy textures and subtitle edges may show ghosting or artifacts.\n• High target frame rates add significant GPU load: the device heats up, drains faster and may throttle during long playback.\n\nEnabling it means you accept these limits.';
+
+  @override
+  String get playerFrameGenExperimentalConfirm => 'Enable anyway';
+
+  @override
+  String get playerFrameGenAutoDisabled =>
+      'GPU-Next and Vulkan have been turned off; reopen the video for it to take effect';
+
+  @override
   String get commonName => 'Name';
 
   @override
@@ -2824,6 +2866,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get playerAnime4kDisabledAt4k =>
       'Super resolution is disabled for 4K/8K video';
+
+  @override
+  String get playerAnime4kDisabledAtGpuNext =>
+      'Super resolution is unavailable while GPU-Next rendering is enabled';
 
   @override
   String get playerRememberSuperResolution => 'Remember super resolution mode';

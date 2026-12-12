@@ -13,6 +13,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:moumou/services/decode_settings.dart';
+import 'package:moumou/services/frame_gen_settings.dart';
 import 'package:moumou/services/player_renderer_settings.dart';
 import 'package:moumou/services/tls_ca_bundle.dart';
 import 'package:moumou/utils/decode_policy.dart';
@@ -37,11 +38,15 @@ Future<void> applyPlaybackTuning(Player player, String path) async {
   // 变成必然要等（本函数每次 open 前都会 await，成本仅首次一次读盘）。
   final decode = DecodeSettings.instance;
   await decode.ensureLoaded();
+  // 帧生成：也在这里定一次（内核侧是 vo 子选项，open 前写入最稳）
+  final frameGen = FrameGenSettings.instance;
+  await frameGen.ensureLoaded();
   await applyPreOpenPlayerProperties(
     player,
     gpuNext: decode.gpuNext,
     useVulkan: decode.useVulkan,
     presetProfile: decode.preset.profile,
+    frameGenValue: frameGen.mpvValue,
     // 解码链按「档位 + 渲染后端」在开播前定一次（不再事后读 hwdec-current 改设置）
     hwdecChain: preferredDecodeChain(
       decode.mode,
@@ -58,6 +63,20 @@ Future<void> applyPlaybackTuning(Player player, String path) async {
       isOnline: isOnlineMedia(path),
       tlsCaFile: tlsCaFile,
     );
+    // 帧生成必须是 display-sync：内核里 `motion_interpolation_needed()` 与
+    // `can_interpolate` 都要求 `frame->display_synced`，而默认的
+    // `video-sync=audio` 会让它恒为 false（补帧永远不合成）。
+    if (frameGen.enabled) {
+      tuning['video-sync'] = 'display-resample';
+      // Android 上 mpv 不一定能自己测出刷新率；测不出时 display-sync 不激活，
+      // 补帧恒不合成。用 Flutter 侧读到的刷新率补上。
+      // 本内核的选项名是 `display-fps-override`（FongMi 用它替换了上游的
+      // `display-fps`，见 video/out/options.c）；写错名字会静默无效。
+      if (frameGen.displayFps > 0) {
+        tuning['display-fps-override'] =
+            frameGen.displayFps.toStringAsFixed(3);
+      }
+    }
     for (final entry in tuning.entries) {
       await native.setProperty(entry.key, entry.value);
     }

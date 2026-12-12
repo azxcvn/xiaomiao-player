@@ -3,6 +3,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/models/super_resolution_mode.dart';
+import 'package:moumou/services/decode_settings.dart';
 import 'package:moumou/services/super_resolution_service.dart';
 import 'package:moumou/widgets/player_option_chip.dart';
 
@@ -11,7 +12,7 @@ import 'package:moumou/widgets/player_option_chip.dart';
 /// 布局（自上而下）：
 /// - 「模式」：三行固定布局，行内三等分等宽 —
 ///   第一行 A/B/C、第二行 A+/B+/C+、第三行「关闭」独占一行（宽度与上面两行一致）；
-/// - 当前模式的说明文字（4K/8K 时追加禁用提示，非「关闭」模式不可点）；
+/// - 当前模式的说明文字（4K/8K 或 GPU-Next 时追加禁用提示，非「关闭」模式不可点）；
 /// - 「超分质量」：一行三个胶囊（流畅 / 均衡 / 高清，默认均衡）；
 /// - 「线条处理」：线条加深 / 线条细化 / 去模糊三个开关（全局持久化）；
 /// - 「记忆超分模式」开关：默认关闭，开启后自动应用上次的模式与质量到所有视频。
@@ -41,6 +42,7 @@ class _PlayerSuperResolutionPanelState
   ];
 
   final SuperResolutionService _service = SuperResolutionService.instance;
+  final DecodeSettings _decode = DecodeSettings.instance;
 
   @override
   void initState() {
@@ -48,6 +50,9 @@ class _PlayerSuperResolutionPanelState
     // 面板是独立弹窗路由，播放页 setState 不会重建面板；
     // 监听服务变化刷新选中态/开关/说明
     _service.addListener(_handleServiceChanged);
+    // GPU-Next 开关变化会让「不可用」状态翻转，同样要监听
+    _decode.addListener(_handleServiceChanged);
+    _decode.ensureLoaded();
   }
 
   void _handleServiceChanged() {
@@ -57,8 +62,15 @@ class _PlayerSuperResolutionPanelState
   @override
   void dispose() {
     _service.removeListener(_handleServiceChanged);
+    _decode.removeListener(_handleServiceChanged);
     super.dispose();
   }
+
+  /// GPU-Next 渲染下超分不可用（设置页开 GPU-Next 时的弹窗即此承诺）
+  bool get _blockedByGpuNext => _decode.gpuNext;
+
+  /// 超分当前是否整体不可用（4K/8K 或 GPU-Next）
+  bool get _blocked => _blockedByGpuNext || _blockedByResolution;
 
   /// 当前视频是否 4K/8K（硬性禁用超分，不提供开关）
   bool get _blockedByResolution {
@@ -88,8 +100,8 @@ class _PlayerSuperResolutionPanelState
       onTap: () => _service.setMode(mode, player: widget.player),
       textAlign: TextAlign.center,
     );
-    // 4K/8K 下除「关闭」外全部置灰不可点（模式仍保留，切到普通视频会恢复应用）
-    if (_blockedByResolution && mode != SuperResolutionMode.off) {
+    // 4K/8K 或 GPU-Next 下除「关闭」外全部置灰不可点（模式仍保留，条件满足后会恢复应用）
+    if (_blocked && mode != SuperResolutionMode.off) {
       return Opacity(opacity: 0.4, child: IgnorePointer(child: chip));
     }
     return chip;
@@ -118,8 +130,8 @@ class _PlayerSuperResolutionPanelState
     );
   }
 
-  /// 4K/8K 禁用提示（琥珀色，区别于普通说明）
-  Widget _buildResolutionHint(AppLocalizations l10n) {
+  /// 不可用提示（琥珀色，区别于普通说明）：GPU-Next 优先，其次 4K/8K
+  Widget _buildResolutionHint(String message) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -134,7 +146,7 @@ class _PlayerSuperResolutionPanelState
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              l10n.playerAnime4kDisabledAt4k,
+              message,
               style: const TextStyle(
                 color: Colors.orangeAccent,
                 fontSize: 12,
@@ -253,9 +265,13 @@ class _PlayerSuperResolutionPanelState
               ),
             ),
           ),
-          if (_blockedByResolution) ...[
+          if (_blockedByGpuNext || _blockedByResolution) ...[
             const SizedBox(height: 8),
-            _buildResolutionHint(l10n),
+            _buildResolutionHint(
+              _blockedByGpuNext
+                  ? l10n.playerAnime4kDisabledAtGpuNext
+                  : l10n.playerAnime4kDisabledAt4k,
+            ),
           ],
           const SizedBox(height: 16),
           // ── 超分质量（一行三个胶囊）──

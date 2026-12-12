@@ -531,6 +531,78 @@ abstract class AppLocalizations {
   /// **'画面翻转'**
   String get playerActionFlip;
 
+  /// 播放器顶栏可自定义按钮动作名
+  ///
+  /// In zh, this message translates to:
+  /// **'帧生成'**
+  String get playerActionFrameGen;
+
+  /// 帧生成面板：总开关
+  ///
+  /// In zh, this message translates to:
+  /// **'开启帧生成'**
+  String get playerFrameGenEnable;
+
+  /// 帧生成面板：目标帧率分组标题
+  ///
+  /// In zh, this message translates to:
+  /// **'目标帧率'**
+  String get playerFrameGenTargetFps;
+
+  /// 帧生成面板：前置条件未满足时的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'当前未开启 GPU-next + Vulkan，帧生成不会生效。请先到「解码」面板打开这两项。'**
+  String get playerFrameGenUnsupported;
+
+  /// 帧生成面板：生效方式提示
+  ///
+  /// In zh, this message translates to:
+  /// **'改动立即写入 mpv；若画面异常，重开视频或关掉帧生成即可恢复。'**
+  String get playerFrameGenApplyHint;
+
+  /// 帧生成面板：记忆开关（同超分面板的「记忆超分模式」）
+  ///
+  /// In zh, this message translates to:
+  /// **'记忆帧生成'**
+  String get playerRememberFrameGen;
+
+  /// 帧生成面板：记忆开关说明
+  ///
+  /// In zh, this message translates to:
+  /// **'开启后重新进入播放仍保留帧生成开关'**
+  String get playerRememberFrameGenDesc;
+
+  /// 帧生成面板：高帧率档位提示
+  ///
+  /// In zh, this message translates to:
+  /// **'90 及以上的目标帧率对性能要求较高'**
+  String get playerFrameGenHighFpsWarn;
+
+  /// 帧生成面板：开启前的实验性功能确认弹窗标题
+  ///
+  /// In zh, this message translates to:
+  /// **'开启帧生成'**
+  String get playerFrameGenExperimentalTitle;
+
+  /// 帧生成面板：开启前的实验性功能确认弹窗正文
+  ///
+  /// In zh, this message translates to:
+  /// **'帧生成是极度实验性的功能，在真机上效果并不完美：\n\n• 视频要经 Flutter 纹理再合成一层，合成出来的帧不保证每次都在下一个刷新周期上屏，你会看到轻微顿挫，达不到原生直通渲染那种均匀；\n• 运动分析分辨率有限，快速运动、复杂纹理与字幕边缘可能出现拖影或伪影；\n• 高目标帧率会显著增加 GPU 负载，导致设备发热、耗电加快，长时间播放可能降频。\n\n开启即表示你接受以上限制。'**
+  String get playerFrameGenExperimentalBody;
+
+  /// 帧生成面板：实验性功能确认弹窗的确认按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'仍要开启'**
+  String get playerFrameGenExperimentalConfirm;
+
+  /// 帧生成面板：关闭补帧后自动关掉 GPU-Next/Vulkan 的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'已为您关闭 GPU-Next 和 Vulkan，需重新进入播放才生效'**
+  String get playerFrameGenAutoDisabled;
+
   /// 通用：排序维度 / 字段名（多处复用，同一句中文只留一个键）
   ///
   /// In zh, this message translates to:
@@ -5030,6 +5102,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'当前为 4K/8K 视频，已禁用超分辨率'**
   String get playerAnime4kDisabledAt4k;
+
+  /// 播放器超分面板：GPU-Next 开启时的禁用提示
+  ///
+  /// In zh, this message translates to:
+  /// **'当前已开启 GPU-Next 渲染，超分辨率不可用'**
+  String get playerAnime4kDisabledAtGpuNext;
 
   /// 播放器超分面板：记忆超分模式开关
   ///

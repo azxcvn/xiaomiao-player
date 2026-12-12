@@ -1,4 +1,5 @@
 import java.io.File
+import java.security.MessageDigest
 
 group 'com.alexmercerind.media_kit_libs_android_video'
 version '1.0'
@@ -23,6 +24,82 @@ rootProject.allprojects {
 
 apply plugin: 'com.android.library'
 
+// ── 自编内核 jar：不进仓库，构建时从 release 下载并校验 ──────────────────
+// 来源与 sha256 写在 android/kernel.lock（一行一个 ABI，值 = <url>|<sha256>）。
+// 换内核只改那个文件；多个 ABI 的 jar 一起进 classpath，由打包时的 ABI 过滤决定
+// 进哪个 APK（`--split-per-abi` 会把不属于该 split 的 .so 剔掉）。
+// 下载到 build/kernel/，用 builtBy 显式声明任务依赖（Gradle 9 不再推断隐式依赖）。
+def kernelLock = file('kernel.lock')
+def kernelProps = new Properties()
+if (kernelLock.exists()) {
+    kernelLock.withInputStream { kernelProps.load(it) }
+}
+
+def sha256Of = { File f ->
+    def md = MessageDigest.getInstance('SHA-256')
+    f.withInputStream { ins ->
+        byte[] buf = new byte[64 * 1024]
+        int n
+        while ((n = ins.read(buf)) > 0) md.update(buf, 0, n)
+    }
+    md.digest().collect { String.format('%02x', it) }.join()
+}
+
+def kernelJars = []
+kernelProps.each { rawKey, rawValue ->
+    def abi = rawKey.toString().trim()
+    if (!abi) {
+        return
+    }
+    def parts = rawValue.toString().split('\\|')
+    if (parts.length != 2) {
+        throw new GradleException(
+                "kernel.lock 的 ${abi} 条目应为 <url>|<sha256>：${rawValue}")
+    }
+    kernelJars << [
+            abi   : abi,
+            url   : parts[0].trim(),
+            sha256: parts[1].trim(),
+            file  : layout.buildDirectory.file("kernel/default-${abi}.jar"),
+    ]
+}
+
+def downloadKernelJars = tasks.register('downloadKernelJars') {
+    description = '下载自编 libmpv 内核 jar（来源与 sha256 见 kernel.lock）'
+    def entries = kernelJars
+    // kernel.lock 是输入：换了版本号/地址/sha 必须重跑，否则任务被判 UP-TO-DATE，
+    // 包会一直用 build/kernel 里的旧 jar（改完 lock 却不生效，很难查）。
+    inputs.file(kernelLock)
+    outputs.files(entries.collect { it.file })
+    doLast {
+        if (entries.isEmpty()) {
+            throw new GradleException("kernel.lock 里没有任何 ABI 条目：${kernelLock}")
+        }
+        entries.each { entry ->
+            def out = entry.file.get().asFile
+            if (out.exists() && sha256Of(out) == entry.sha256) {
+                return
+            }
+            out.parentFile.mkdirs()
+            println "下载内核 jar（${entry.abi}）：${entry.url}"
+            out.withOutputStream { os -> os << new URL(entry.url).openStream() }
+            def actual = sha256Of(out)
+            if (actual != entry.sha256) {
+                out.delete()
+                throw new GradleException(
+                        "内核 jar 校验失败（${entry.abi}，sha256）\n" +
+                                "  url: ${entry.url}\n" +
+                                "  期望: ${entry.sha256}\n" +
+                                "  实际: ${actual}")
+            }
+        }
+    }
+}
+
+// jar 里只有 .so（jniLibs），用文件依赖 + builtBy 保证先下载再打包
+def kernelClasspath = files(kernelJars.collect { it.file })
+kernelClasspath.builtBy(downloadKernelJars)
+
 android {
     // Conditional for compatibility with AGP <4.2.
     if (project.android.hasProperty("namespace")) {
@@ -40,12 +117,7 @@ android {
         minSdkVersion 16
     }
 
-    // 自建内核 jar 随包分发（android/jars/），直接作为依赖——
-    // 不再像官方包那样构建期从 GitHub release 下载（也就不需要下载任务与
-    // 输出目录复制，规避 Gradle 9 的隐式任务依赖校验问题）。
-    // 内核来源：https://github.com/azxcvn/libmpv-android-video-build (mk-thumbnail 分支)
-    // 内含 mk_thumbnail_grab / mk_thumbnail_free / mk_thumbnail_clear_cache 导出符号。
     dependencies {
-        implementation fileTree(dir: 'jars', include: '*.jar')
+        implementation kernelClasspath
     }
 }

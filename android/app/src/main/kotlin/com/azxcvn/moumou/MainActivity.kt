@@ -29,6 +29,8 @@ import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Log
 import android.util.Rational
+import android.view.Surface
+import android.view.SurfaceView
 import android.view.View
 import androidx.documentfile.provider.DocumentFile
 import com.yubyf.truetypeparser.TTFFile
@@ -144,6 +146,66 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /**
+     * 把补帧的目标帧率告诉系统（`fps <= 0` 表示恢复系统默认）。
+     *
+     * 两条一起用：
+     * 1. 窗口首选显示模式：让面板真的切到对应刷新率；
+     * 2. 视频 Surface 的帧率提示：让合成器/厂商帧率调度按这个帧率对待本 App
+     *    ——实测 OPPO 在没有这条提示时会把视频类 App 的图层压在 55 Hz 档
+     *    （图层刷新周期 18.18ms），mpv 排出 144 帧也上不了屏。
+     * 失败一律静默：ROM 不认、面板没有该档位都不影响播放。
+     */
+    private fun applySurfaceFrameRate(fps: Double): Boolean {
+        return try {
+            runOnUiThread {
+                // 只对视频 Surface 发帧率提示（与参考项目同一做法）。
+                // 不再改窗口的 preferredDisplayModeId / preferredRefreshRate：
+                // 实测那套会让合成器把图层按 45/55 的不整节奏合成，反而更差。
+                if (fps > 1.0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    forEachSurfaceView(window.decorView) { view ->
+                        try {
+                            val surface = view.holder.surface
+                            if (surface != null && surface.isValid) {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                    // 必须用 CHANGE_FRAME_RATE_ALWAYS：默认策略是
+                                    // 「只在无缝时切换」，面板从 55/165 档切到 144 不算
+                                    // 无缝，会被直接拒掉（实测 refreshRateSwitches=0）。
+                                    surface.setFrameRate(
+                                        fps.toFloat(),
+                                        Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
+                                        Surface.CHANGE_FRAME_RATE_ALWAYS,
+                                    )
+                                } else {
+                                    surface.setFrameRate(
+                                        fps.toFloat(),
+                                        Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
+                                    )
+                                }
+                            }
+                        } catch (e: Exception) {
+                            Log.w("MainActivity", "surface frame rate failed: ${e.message}")
+                        }
+                    }
+                }
+            }
+            true
+        } catch (e: Exception) {
+            Log.w("MainActivity", "applySurfaceFrameRate failed: ${e.message}")
+            false
+        }
+    }
+
+    /** 递归找出视图树里所有 [SurfaceView]（视频是 media_kit 的平台视图）。 */
+    private fun forEachSurfaceView(view: View, action: (SurfaceView) -> Unit) {
+        if (view is SurfaceView) action(view)
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) {
+                forEachSurfaceView(view.getChildAt(i), action)
+            }
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // 崩溃日志自动记录（未捕获异常 → files/crash_logs/）
@@ -153,6 +215,15 @@ class MainActivity : FlutterActivity() {
         channel
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    // 帧率联动：把补帧的目标帧率告诉系统。
+                    // 不告诉的话，厂商的帧率调度会把本 App 的图层压在低帧率档
+                    // （实测 OPPO 上视频类 App 默认走 55 Hz 档，图层刷新周期
+                    // 18.18ms），mpv 按 165 Hz 排出来的 144 帧有一大半上不了屏，
+                    // 补帧看着就跟没开一样。fps <= 0 表示恢复系统默认。
+                    "setSurfaceFrameRate" -> {
+                        val fps = call.argument<Double>("fps") ?: 0.0
+                        result.success(applySurfaceFrameRate(fps))
+                    }
                     "getVideoInfo" -> {
                         val path = call.argument<String>("path")
                         if (path == null) {

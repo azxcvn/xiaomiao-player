@@ -40,6 +40,7 @@ import 'package:moumou/pages/player/views/player_decode_panel.dart';
 import 'package:moumou/pages/player/views/player_diagnostics_panel.dart';
 import 'package:moumou/pages/player/views/player_fit_panel.dart';
 import 'package:moumou/pages/player/views/player_flip_panel.dart';
+import 'package:moumou/pages/player/views/player_frame_gen_panel.dart';
 import 'package:moumou/pages/player/views/player_gesture_indicator.dart';
 import 'package:moumou/pages/player/views/player_gesture_layer.dart';
 import 'package:moumou/pages/player/views/player_intro_outro_panel.dart';
@@ -64,6 +65,8 @@ import 'package:moumou/services/danmaku_service.dart';
 import 'package:moumou/services/danmaku_network_service.dart';
 import 'package:moumou/services/danmaku_search_store.dart';
 import 'package:moumou/services/decode_settings.dart';
+import 'package:moumou/services/display_frame_rate_service.dart';
+import 'package:moumou/services/frame_gen_settings.dart';
 import 'package:moumou/services/device_services.dart';
 import 'package:moumou/services/bilibili/bili_danmaku_service.dart';
 import 'package:moumou/services/bilibili/bili_constants.dart';
@@ -687,7 +690,15 @@ class _PlayerPageState extends State<PlayerPage>
     _subs.add(
       _player.stream.log.listen((event) {
         final level = event.level.toLowerCase();
-        if (level == 'error' || level == 'fatal' || level == 'warn') {
+        // info/v 默认不转发（一帧几十行太吵），但 vo/gpu-next 的补帧周期统计要留：
+        // `Motion interpolation: target=… synthesis_submits=… repeated_outputs=…`
+        // 是判断「合成帧有没有真的插进去」的唯一直接依据。
+        final isMotionStat = event.text.toLowerCase().contains('motion') ||
+            event.prefix.toLowerCase().contains('gpu-next');
+        if (level == 'error' ||
+            level == 'fatal' ||
+            level == 'warn' ||
+            isMotionStat) {
           debugPrint('[mpv $level] ${event.prefix}: ${event.text}');
         }
       }),
@@ -732,6 +743,8 @@ class _PlayerPageState extends State<PlayerPage>
     // 进入播放器：未开启记忆时本次会话从「关闭/均衡」开始超分
     // （退出播放/重启后自动回到默认关闭，记忆开启才恢复上次设置）
     SuperResolutionService.instance.enterPlayer();
+    // 帧生成同理：未开启「记忆帧生成」时本次会话从关闭开始
+    FrameGenSettings.instance.enterPlayer();
     // 同步系统音量/亮度作为本次会话起点（音量从手机当前音量开始）；
     // 会话状态不直接 setState，完成后由本页刷新一次
     unawaited(_session.initFromDevice().then((_) {
@@ -947,6 +960,7 @@ class _PlayerPageState extends State<PlayerPage>
         prepare: () async {
           await _player.setRate(_session.rate);
           await _applyShaderPipeline();
+          await _restoreFrameGen();
         },
       );
       if (_disposed || !mounted) return;
@@ -2257,6 +2271,7 @@ class _PlayerPageState extends State<PlayerPage>
         prepare: () async {
           await _player.setRate(_session.rate);
           await _applyShaderPipeline();
+          await _restoreFrameGen();
         },
       );
       if (_disposed || !mounted) return;
@@ -2372,6 +2387,23 @@ class _PlayerPageState extends State<PlayerPage>
     try {
       await PostProcessService.instance.apply(_player);
     } catch (_) {}
+  }
+
+  /// 打开媒体后恢复帧生成（`open` → `prepare` 阶段调用）。
+  ///
+  /// mpv 的 `options/motion-interpolation` 不跨播放实例保留：设置里的开关
+  /// （「记忆帧生成」恢复出来的那些）必须每次 open 后重新写一遍，否则会出现
+  /// 「开关是开着的、实际没有补帧」，必须手动切一次档才生效。
+  /// 关闭状态不写：mpv 默认就是 0，也不必在 vo=gpu 下触碰 gpu-next 的子选项。
+  Future<void> _restoreFrameGen() async {
+    try {
+      final settings = FrameGenSettings.instance;
+      await settings.ensureLoaded();
+      if (!settings.enabled) return;
+      await _applyFrameGenValue(settings.mpvValue);
+    } catch (_) {
+      // 帧生成恢复失败不影响播放（渲染器不支持时写不进去）
+    }
   }
 
   /// 画面比例面板页（顶栏「比例」槽位弹出，PiliPlus 同款选项）
@@ -2517,6 +2549,8 @@ class _PlayerPageState extends State<PlayerPage>
         _openAbLoopPanel();
       case PlayerTopAction.flip:
         _openFlipPanel();
+      case PlayerTopAction.frameGen:
+        _openFrameGenPanel();
     }
   }
 
@@ -2553,6 +2587,8 @@ class _PlayerPageState extends State<PlayerPage>
         return _abLoopPanelPage();
       case PlayerTopAction.flip:
         return _flipPanelPage();
+      case PlayerTopAction.frameGen:
+        return _frameGenPanelPage();
       default:
         return null;
     }
@@ -2596,6 +2632,7 @@ class _PlayerPageState extends State<PlayerPage>
         break; // 已在上方 _panelPageFor 分支处理
       case PlayerTopAction.abLoop:
       case PlayerTopAction.flip:
+      case PlayerTopAction.frameGen:
         break; // 已在上方 _panelPageFor 分支处理
     }
   }
@@ -2937,6 +2974,95 @@ class _PlayerPageState extends State<PlayerPage>
   Future<void> _openFlipPanel() async {
     _hideTimer?.cancel();
     await showPlayerPanel(context, pages: [_flipPanelPage()]);
+    _resetHideTimer();
+  }
+
+  /// 帧生成面板页（更多「帧生成」动作弹出）：总开关 + 目标帧率档位
+  PlayerPanelPage _frameGenPanelPage() => PlayerPanelPage(
+        title: AppLocalizations.of(context).playerActionFrameGen,
+        body: PlayerFrameGenPanel(onApply: _applyFrameGenValue),
+      );
+
+  /// 把帧生成的目标帧率写进 mpv（面板每次改动都会调，运行时立即生效）。
+  ///
+  /// 走 `options/motion-interpolation`：它是 vo=gpu-next 的子选项，不是属性。
+  Future<void> _applyFrameGenValue(String value) async {
+    // 刷新率必须在任何 await 之前取（避免 BuildContext 跨异步使用）
+    final refresh = View.of(context).display.refreshRate;
+    try {
+      final native = _player.platform as NativePlayer;
+      final decode = DecodeSettings.instance;
+      await decode.ensureLoaded();
+      debugPrint(
+        '[帧生成] 设置: gpuNext=${decode.gpuNext} useVulkan=${decode.useVulkan} 刷新率=$refresh 写入=$value',
+      );
+      await native.setProperty('options/motion-interpolation', value);
+      // 帧生成必须 display-sync（`video-sync=audio` 会让 display_synced 恒 false，
+      // 内核永远不合成）；关闭时切回本项目默认的 audio。
+      await native.setProperty(
+        'options/video-sync',
+        value == '0' ? 'audio' : 'display-resample',
+      );
+      if (value != '0') {
+        // 刷新率：Android 上 mpv 不一定测得出来，测不出 display-sync 就不激活
+        FrameGenSettings.instance.setDisplayFps(refresh);
+        if (refresh > 0) {
+          // 选项名是 display-fps-override（本内核用它替换了上游的 display-fps）
+          await native.setProperty(
+            'options/display-fps-override',
+            refresh.toStringAsFixed(3),
+          );
+        }
+      }
+      // 帧率联动：把目标帧率告诉系统。厂商默认会把视频 App 压在 55 Hz 档，
+      // 不发这个请求，144 帧里大半上不了屏（见 DisplayFrameRateService）。
+      await DisplayFrameRateService.apply(
+        value == '0' ? null : int.tryParse(value),
+      );
+      // 写入后立刻读一次，再在 1/3/6 秒后各读一次（合成是否真的跑起来要看稳态）
+      await _logFrameGenDiag(native, '写入后');
+      for (final sec in [1, 3, 6]) {
+        Future<void>.delayed(Duration(seconds: sec), () async {
+          await _logFrameGenDiag(native, '+${sec}s');
+        });
+      }
+    } catch (e) {
+      debugPrint('[帧生成] 写入 motion-interpolation 失败: $e');
+    }
+  }
+
+  /// 打印帧生成诊断：内核计数器 + 影响 `motion_interpolation_needed()` 的时序量。
+  Future<void> _logFrameGenDiag(NativePlayer native, String tag) async {
+    Future<String> read(String name) async {
+      try {
+        return (await native.getProperty(name)).trim();
+      } catch (e) {
+        return '<读取失败>';
+      }
+    }
+
+    final buf = StringBuffer('[帧生成][$tag]')
+      ..write(' vo=${await read('current-vo')}')
+      ..write(' ctx=${await read('current-gpu-context')}')
+      ..write(' motion=${await read('options/motion-interpolation')}')
+      ..write(' display-fps=${await read('display-fps')}')
+      ..write(' override=${await read('options/display-fps-override')}')
+      ..write(' vsync-ratio=${await read('vsync-ratio')}')
+      ..write(' container-fps=${await read('container-fps')}')
+      ..write(' video-sync=${await read('video-sync')}')
+      // 丢帧计数：区分「帧没上屏」和「上了屏但补得不好」的唯一直接依据。
+      // 前者说明呈现链路/刷新率节拍对不上，后者说明合成质量的问题。
+      ..write(' dropped=${await read('frame-drop-count')}')
+      ..write(' dec-dropped=${await read('decoder-frame-drop-count')}')
+      ..write(' vf-fps=${await read('estimated-vf-fps')}')
+      ..write(' info=${await read('motion-interpolation-info')}');
+    debugPrint(buf.toString());
+  }
+
+  /// 打开帧生成面板（更多「帧生成」动作）
+  Future<void> _openFrameGenPanel() async {
+    _hideTimer?.cancel();
+    await showPlayerPanel(context, pages: [_frameGenPanelPage()]);
     _resetHideTimer();
   }
 
@@ -3607,6 +3733,8 @@ class _PlayerPageState extends State<PlayerPage>
     // 先置销毁标志：异步打开/恢复/方向流程的每个 await 之后查它并放弃
     //（risk_audit #2，防止恢复流程对已销毁播放器 seek 抛异常写假崩溃日志）
     _disposed = true;
+    // 退出播放页时把系统帧率请求还给默认，别把整机压在 144 Hz 上耗电
+    unawaited(DisplayFrameRateService.apply(null));
     // 释放本页为网络列表切集注册的回环流（入口注册的首条由网络浏览页释放；
     // 不释放会让代理与远端连接一直挂在内存里）
     final ownNetworkUrl = _ownNetworkUrl;

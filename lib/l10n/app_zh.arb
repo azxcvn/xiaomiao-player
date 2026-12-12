@@ -111,6 +111,54 @@
   "@playerActionFlip": {
     "description": "播放器顶栏可自定义按钮动作名"
   },
+  "playerActionFrameGen": "帧生成",
+  "@playerActionFrameGen": {
+    "description": "播放器顶栏可自定义按钮动作名"
+  },
+  "playerFrameGenEnable": "开启帧生成",
+  "@playerFrameGenEnable": {
+    "description": "帧生成面板：总开关"
+  },
+  "playerFrameGenTargetFps": "目标帧率",
+  "@playerFrameGenTargetFps": {
+    "description": "帧生成面板：目标帧率分组标题"
+  },
+  "playerFrameGenUnsupported": "当前未开启 GPU-next + Vulkan，帧生成不会生效。请先到「解码」面板打开这两项。",
+  "@playerFrameGenUnsupported": {
+    "description": "帧生成面板：前置条件未满足时的提示"
+  },
+  "playerFrameGenApplyHint": "改动立即写入 mpv；若画面异常，重开视频或关掉帧生成即可恢复。",
+  "@playerFrameGenApplyHint": {
+    "description": "帧生成面板：生效方式提示"
+  },
+  "playerRememberFrameGen": "记忆帧生成",
+  "@playerRememberFrameGen": {
+    "description": "帧生成面板：记忆开关（同超分面板的「记忆超分模式」）"
+  },
+  "playerRememberFrameGenDesc": "开启后重新进入播放仍保留帧生成开关",
+  "@playerRememberFrameGenDesc": {
+    "description": "帧生成面板：记忆开关说明"
+  },
+  "playerFrameGenHighFpsWarn": "90 及以上的目标帧率对性能要求较高",
+  "@playerFrameGenHighFpsWarn": {
+    "description": "帧生成面板：高帧率档位提示"
+  },
+  "playerFrameGenExperimentalTitle": "开启帧生成",
+  "@playerFrameGenExperimentalTitle": {
+    "description": "帧生成面板：开启前的实验性功能确认弹窗标题"
+  },
+  "playerFrameGenExperimentalBody": "帧生成是极度实验性的功能，在真机上效果并不完美：\n\n• 视频要经 Flutter 纹理再合成一层，合成出来的帧不保证每次都在下一个刷新周期上屏，你会看到轻微顿挫，达不到原生直通渲染那种均匀；\n• 运动分析分辨率有限，快速运动、复杂纹理与字幕边缘可能出现拖影或伪影；\n• 高目标帧率会显著增加 GPU 负载，导致设备发热、耗电加快，长时间播放可能降频。\n\n开启即表示你接受以上限制。",
+  "@playerFrameGenExperimentalBody": {
+    "description": "帧生成面板：开启前的实验性功能确认弹窗正文"
+  },
+  "playerFrameGenExperimentalConfirm": "仍要开启",
+  "@playerFrameGenExperimentalConfirm": {
+    "description": "帧生成面板：实验性功能确认弹窗的确认按钮"
+  },
+  "playerFrameGenAutoDisabled": "已为您关闭 GPU-Next 和 Vulkan，需重新进入播放才生效",
+  "@playerFrameGenAutoDisabled": {
+    "description": "帧生成面板：关闭补帧后自动关掉 GPU-Next/Vulkan 的提示"
+  },
   "commonName": "名称",
   "@commonName": {
     "description": "通用：排序维度 / 字段名（多处复用，同一句中文只留一个键）"
@@ -2692,6 +2740,10 @@
   "playerAnime4kDisabledAt4k": "当前为 4K/8K 视频，已禁用超分辨率",
   "@playerAnime4kDisabledAt4k": {
     "description": "播放器超分面板：4K/8K 硬性禁用提示"
+  },
+  "playerAnime4kDisabledAtGpuNext": "当前已开启 GPU-Next 渲染，超分辨率不可用",
+  "@playerAnime4kDisabledAtGpuNext": {
+    "description": "播放器超分面板：GPU-Next 开启时的禁用提示"
   },
   "playerRememberSuperResolution": "记忆超分模式",
   "@playerRememberSuperResolution": {

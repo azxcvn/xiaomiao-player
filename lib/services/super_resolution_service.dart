@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:media_kit/media_kit.dart';
 import 'package:moumou/models/super_resolution_mode.dart';
+import 'package:moumou/services/decode_settings.dart';
 import 'package:moumou/services/player_shader_pipeline.dart';
 import 'package:moumou/utils/anime4k_patch.dart';
 import 'package:path/path.dart' as p;
@@ -15,7 +17,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 把 Anime4K 着色器从 assets 拷贝到应用目录 + 通过 mpv glsl-shaders
 /// 应用到播放器。
 ///
-/// 4K/8K 视频硬性禁用超分（[isAnime4kResolutionBlocked]），不再提供开关。
+/// 4K/8K 视频硬性禁用超分（[isAnime4kResolutionBlocked]），不再提供开关；
+/// GPU-Next 渲染下同样不可用（[DecodeSettings.gpuNext]）。
 ///
 /// 全局单例（同 [PlayerControlsSettings] 模式），ChangeNotifier + shared_preferences
 /// 持久化；播放页的超分面板与设置页共同监听。
@@ -208,6 +211,11 @@ class SuperResolutionService extends ChangeNotifier {
   ///
   /// 链路统一交给 [PlayerShaderPipeline]（拼 超分 → 后处理 的完整链），
   /// 避免与后处理互相覆盖 `glsl-shaders`。
+  ///
+  /// 三道闸门，任一不满足都只清空超分链（后处理链仍由 pipeline 保留）：
+  /// 1. **GPU-Next 渲染下不可用**（设置页「启用 GPU-Next」弹窗即此承诺）；
+  /// 2. 超分模式为「关闭」；
+  /// 3. **4K/8K 硬性禁用**——必须在分辨率已知时判定，见 [_waitVideoSize]。
   Future<void> apply(Player player) async {
     try {
       // ⚠️ 取原生实例也要在 try 内：`as NativePlayer` 在非原生平台会抛
@@ -216,15 +224,35 @@ class SuperResolutionService extends ChangeNotifier {
       final native = player.platform as NativePlayer;
       await native.waitForPlayerInitialization;
       await native.waitForVideoControllerInitializationIfAttached;
-      // 4K/8K 硬性禁用：不加载任何超分着色器（后处理链仍由 pipeline 保留）
-      if (isAnime4kResolutionBlocked(
-        player.state.width ?? 0,
-        player.state.height ?? 0,
+      // GPU-Next 渲染器下超分不可用
+      if (!shouldApplySuperResolution(
+        gpuNext: DecodeSettings.instance.gpuNext,
+        mode: _mode,
+        width: 0, // 分辨率未知：下面等 videoParams 到齐后单独判定
+        height: 0,
+        allowUnknownSize: true,
       )) {
         await PlayerShaderPipeline.instance.setAnime(player, const []);
         return;
       }
-      if (_mode == SuperResolutionMode.off) {
+      // 纯音频（有音轨、无视频轨）等分辨率也等不到，直接跳过，避免白等超时
+      final tracks = player.state.tracks;
+      if (tracks.video.isEmpty && tracks.audio.isNotEmpty) {
+        await PlayerShaderPipeline.instance.setAnime(player, const []);
+        return;
+      }
+      // 4K/8K 硬性禁用。
+      // ⚠️ 不能读 `state.width/height`：mpv 要到视频解码器出第一帧才上报，
+      // `open` 之后这段时间它们是 0，而 0 会被 [isAnime4kResolutionBlocked]
+      // 放行（避免误杀未知尺寸）——「记忆超分模式」重开 4K/8K 时正是踩在这里，
+      // 限制被绕过。所以先等 videoParams 到齐再判定；仍未知则不加载（宁可不开）。
+      final (width, height) = await _waitVideoSize(player);
+      if (!shouldApplySuperResolution(
+        gpuNext: false,
+        mode: _mode,
+        width: width,
+        height: height,
+      )) {
         await PlayerShaderPipeline.instance.setAnime(player, const []);
         return;
       }
@@ -241,6 +269,37 @@ class SuperResolutionService extends ChangeNotifier {
     } catch (e) {
       // 播放器未就绪 / 渲染器不支持时静默失败，不打断播放
       debugPrint('SuperResolutionService: failed to apply shaders: $e');
+    }
+  }
+
+  /// 等待播放器上报**原始**画面分辨率（`videoParams` 的 w/h，未经 aspect
+  /// 与旋转修正），最多 [timeout]；超时返回 `(0, 0)`。
+  ///
+  /// 只在需要判定 4K/8K 时调用（超分已开启），默认关闭的路径不会有这次等待。
+  Future<(int, int)> _waitVideoSize(
+    Player player, {
+    Duration timeout = const Duration(seconds: 2),
+  }) async {
+    final params = player.state.videoParams;
+    final w0 = params.w ?? 0;
+    final h0 = params.h ?? 0;
+    if (w0 > 0 && h0 > 0) return (w0, h0);
+    final completer = Completer<(int, int)>();
+    final sub = player.stream.videoParams.listen((p) {
+      final w = p.w ?? 0;
+      final h = p.h ?? 0;
+      if (w > 0 && h > 0 && !completer.isCompleted) {
+        completer.complete((w, h));
+      }
+    });
+    final timer = Timer(timeout, () {
+      if (!completer.isCompleted) completer.complete((0, 0));
+    });
+    try {
+      return await completer.future;
+    } finally {
+      timer.cancel();
+      await sub.cancel();
     }
   }
 
@@ -332,4 +391,24 @@ class SuperResolutionService extends ChangeNotifier {
     }
     return dir;
   }
+}
+
+/// 超分是否应当加载（纯函数，[SuperResolutionService.apply] 的三道闸门）：
+///
+/// - [gpuNext]：GPU-Next 渲染下超分不可用；
+/// - [mode]：模式为「关闭」；
+/// - [width] / [height]：4K/8K 硬性禁用。尺寸未知（≤0）时默认**不加载**——
+///   视频分辨率还没上报时无法证明它不是 4K/8K，宁可不生效也不要误开；
+///   [allowUnknownSize] 为真则在未知尺寸时放行，供调用方先只判前两道闸门。
+bool shouldApplySuperResolution({
+  required bool gpuNext,
+  required SuperResolutionMode mode,
+  required int width,
+  required int height,
+  bool allowUnknownSize = false,
+}) {
+  if (gpuNext) return false;
+  if (mode == SuperResolutionMode.off) return false;
+  if (width <= 0 || height <= 0) return allowUnknownSize;
+  return !isAnime4kResolutionBlocked(width, height);
 }

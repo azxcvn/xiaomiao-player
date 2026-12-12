@@ -25,6 +25,7 @@ import 'package:moumou/services/intro_outro_settings.dart';
 import 'package:moumou/services/media_scan_settings.dart';
 import 'package:moumou/services/network/network_connection_settings.dart';
 import 'package:moumou/services/playback_history_service.dart';
+import 'package:moumou/services/frame_gen_settings.dart';
 import 'package:moumou/services/playback_progress_service.dart';
 import 'package:moumou/services/pinned_folders_settings.dart';
 import 'package:moumou/services/player_controls_settings.dart';
@@ -220,6 +221,9 @@ class _MoumouAppState extends State<MoumouApp> {
     // 超分：同 ensureLoaded 模式（面板 setter 与这里共享同一 load Future，
     // 防止「启动 `load()` 的成员写回把用户刚选的档位覆盖」，P1-30）
     SuperResolutionService.instance.ensureLoaded();
+    // 帧生成：同 ensureLoaded 模式（播放页 open 后要按「记忆」恢复开关状态，
+    // 读盘未完成就判断会误判成关闭）
+    FrameGenSettings.instance.ensureLoaded();
     // 解码设置（硬解/软解档位 + GPU-next/Vulkan）：`main()` 已在 runApp 前
     // **await** 加载完成，这里补 ensureLoaded 防测试/热重载路径竞态
     DecodeSettings.instance.ensureLoaded();
