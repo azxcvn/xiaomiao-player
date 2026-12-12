@@ -32,6 +32,9 @@ class SmbClient implements NetworkClient {
       SmbConnect? created;
       created = await SmbConnect.connectAuth(
         host: connection.host,
+        port: connection.port > 0
+            ? connection.port
+            : NetworkProtocol.smb.defaultPort,
         username: connection.isAnonymous ? '' : connection.username,
         password: connection.isAnonymous ? '' : connection.password,
         domain: '',
