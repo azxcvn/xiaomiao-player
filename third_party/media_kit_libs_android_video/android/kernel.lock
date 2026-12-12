@@ -1,6 +1,11 @@
 # 自编 libmpv 内核 jar 的来源与校验：**一行一个 ABI**，值 = <jar 地址>|<sha256>。
 # 改内核 = 改这里的地址与 sha256，jar 本身不进仓库。
+# 内核由 azxcvn/libmpv-android-video-build-thumbnail 的 main 分支 CI 构建并发布
+# （FongMi 分叉：mpv 0.42 + libplacebo + FFmpeg 9.1，含 motion 补帧）。
 # 多个 ABI 的 jar 会一起进 classpath；`--split-per-abi` 打包时不属于该 split 的
-# 原生库会被自动剔掉，所以模拟器（x86_64）和真机（arm64-v8a）可以共存。
-arm64-v8a=https://github.com/azxcvn/xiaomiao-kernel/releases/download/1.2/default-arm64-v8a.jar|546cf50244d60224d641202f084e7508e18c51db5e463f58bed54ece02fdbe65
-x86_64=https://github.com/azxcvn/xiaomiao-kernel/releases/download/1.2/default-x86_64.jar|0c121de193f2ec490af2050c58603c81083558cc30a542f701a34fb5cbdb8713
+# 原生库会被自动剔掉，所以 32 位真机（armeabi-v7a）、64 位真机（arm64-v8a）与
+# 模拟器（x86 / x86_64）可以共存；不拆 split 打通用包时四个 ABI 的 .so 都会进去。
+arm64-v8a=https://github.com/azxcvn/libmpv-android-video-build-thumbnail/releases/download/1.0.5/default-arm64-v8a.jar|546cf50244d60224d641202f084e7508e18c51db5e463f58bed54ece02fdbe65
+armeabi-v7a=https://github.com/azxcvn/libmpv-android-video-build-thumbnail/releases/download/1.0.5/default-armeabi-v7a.jar|0d0c2a80217b5be8d8cbc2f3cbc02d1ded6f5e2b0fc43cbd0741e8dec9dbc5ad
+x86=https://github.com/azxcvn/libmpv-android-video-build-thumbnail/releases/download/1.0.5/default-x86.jar|d05d2562792a23f49bf66fd202ee5d7a89bcf9fb96ac0b400d4dfc115220b298
+x86_64=https://github.com/azxcvn/libmpv-android-video-build-thumbnail/releases/download/1.0.5/default-x86_64.jar|0c121de193f2ec490af2050c58603c81083558cc30a542f701a34fb5cbdb8713
