@@ -209,6 +209,15 @@ void main() {
       expect(ref.aid, 170001);
     });
 
+    test('15 位 av 号也认（av 号已超过 9 位，位数上限 18）', () {
+      expect(
+        parseBiliBangumiUrl('https://www.bilibili.com/video/av117766409487797')
+            ?.aid,
+        117766409487797,
+      );
+      expect(parseBiliBangumiUrl('av117766409487797')?.aid, 117766409487797);
+    });
+
     test('同时含 ss 与 ep 优先取 ss', () {
       final ref = parseBiliBangumiUrl('xx/ss111/ep222');
       expect(ref, isNotNull);

@@ -6,24 +6,25 @@
 /// 由调用方决定提示。
 ///
 /// **边界纪律（踩过）**：ss/ep/av 令牌只承认两种出现形态——
-/// ①**URL 路径里**（`/ep123`，数字 1~9 位）；②**整串就是令牌**（`ep123456`，
-/// 数字 ≥3 位）。旧实现是裸 `ep(\d+)`，于是 `step2`（教程）、`SS2 第二季`、
+/// ①**URL 路径里**（`/ep123`，数字 1~18 位）；②**整串就是令牌**（`ep123456`，
+/// 数字 3~18 位）。旧实现是裸 `ep(\d+)`，于是 `step2`（教程）、`SS2 第二季`、
 /// `AV1 编码`、`第12集 ep12 更新` 这类**普通文本**全被当成链接（§4.14/§7）。
-/// 位数上限顺带保证 `int.parse` 不会因超长数字串抛 `FormatException`
-/// （超长必然不是真的 id）。
+/// 位数上限顺带保证 `int.parse` 不会因超长数字串抛 `FormatException`，也挡住
+/// 更长的非 id 数字串。上限取 18 而不是 9：av 号已经涨到 15 位（真实案例
+/// `av117766409487797`），9 位会把真链接判成「无法识别」。
 library;
 
 // ── ss（季）──────────────────────────────────────────────────────
-final RegExp _reSsPath = RegExp(r'/ss(\d{1,9})(?![0-9A-Za-z])', caseSensitive: false);
-final RegExp _reSsBare = RegExp(r'^ss(\d{3,9})(?![0-9A-Za-z])', caseSensitive: false);
+final RegExp _reSsPath = RegExp(r'/ss(\d{1,18})(?![0-9A-Za-z])', caseSensitive: false);
+final RegExp _reSsBare = RegExp(r'^ss(\d{3,18})(?![0-9A-Za-z])', caseSensitive: false);
 
 // ── ep（集）──────────────────────────────────────────────────────
-final RegExp _reEpPath = RegExp(r'/ep(\d{1,9})(?![0-9A-Za-z])', caseSensitive: false);
-final RegExp _reEpBare = RegExp(r'^ep(\d{3,9})(?![0-9A-Za-z])', caseSensitive: false);
+final RegExp _reEpPath = RegExp(r'/ep(\d{1,18})(?![0-9A-Za-z])', caseSensitive: false);
+final RegExp _reEpBare = RegExp(r'^ep(\d{3,18})(?![0-9A-Za-z])', caseSensitive: false);
 
 // ── av（老 UGC 号）───────────────────────────────────────────────
-final RegExp _reAvPath = RegExp(r'/av(\d{1,9})(?![0-9A-Za-z])', caseSensitive: false);
-final RegExp _reAvBare = RegExp(r'^av(\d{3,9})(?![0-9A-Za-z])', caseSensitive: false);
+final RegExp _reAvPath = RegExp(r'/av(\d{1,18})(?![0-9A-Za-z])', caseSensitive: false);
+final RegExp _reAvBare = RegExp(r'^av(\d{3,18})(?![0-9A-Za-z])', caseSensitive: false);
 
 /// BV 号：`BV` + 恰好 10 位 base62，两侧不得再粘字母数字
 /// （否则 `xxBV1xx411c7mDyy` 之类的串里会被截出一段假的 BV）。
