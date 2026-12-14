@@ -2,11 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moumou/l10n/app_localizations_zh.dart';
 import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/models/bili_bangumi.dart';
+import 'package:moumou/models/bili_dash.dart';
 import 'package:moumou/models/bili_playlist.dart';
 
-/// B 站番剧播放列表模型测试：
-/// - 由季详情/剧集数组构造（集号 1 起、顺序保持）；
-/// - 按 epId 定位当前集（未找到 -1）；
+/// B 站播放列表模型测试：
+/// - 由季详情/剧集数组/UGC 多分 P/合集构造（集号 1 起、顺序保持）；
+/// - 按 cid 定位当前项（未找到 -1）；
 /// - hasNextAt / itemAt 边界；
 /// - 展示名回落（long_title → title → 「第 N 集」）与角标透传。
 void main() {
@@ -80,12 +81,12 @@ void main() {
       final playlist = BiliPlaylist.fromSeasonDetail(detail(const []));
       expect(playlist.isEmpty, isTrue);
       expect(playlist.length, 0);
-      expect(playlist.indexOfEpId(1), -1);
+      expect(playlist.indexOfCid(100), -1);
       expect(playlist.hasNextAt(0), isFalse);
     });
   });
 
-  group('indexOfEpId / hasNextAt / itemAt', () {
+  group('indexOfCid / hasNextAt / itemAt', () {
     late BiliPlaylist playlist;
 
     setUp(() {
@@ -94,17 +95,17 @@ void main() {
       );
     });
 
-    test('按 epId 定位', () {
-      expect(playlist.indexOfEpId(11), 0);
-      expect(playlist.indexOfEpId(22), 1);
-      expect(playlist.indexOfEpId(33), 2);
+    test('按 cid 定位', () {
+      expect(playlist.indexOfCid(1100), 0);
+      expect(playlist.indexOfCid(2200), 1);
+      expect(playlist.indexOfCid(3300), 2);
     });
 
     test('未找到/空值/非法值返回 -1', () {
-      expect(playlist.indexOfEpId(99), -1);
-      expect(playlist.indexOfEpId(null), -1);
-      expect(playlist.indexOfEpId(0), -1);
-      expect(playlist.indexOfEpId(-5), -1);
+      expect(playlist.indexOfCid(9900), -1);
+      expect(playlist.indexOfCid(null), -1);
+      expect(playlist.indexOfCid(0), -1);
+      expect(playlist.indexOfCid(-5), -1);
     });
 
     test('hasNextAt 边界：最后一集/越界为 false', () {
@@ -153,6 +154,102 @@ void main() {
       expect(item.cid, 555);
       expect(item.aid, 50);
       expect(item.episode.epId, 5);
+    });
+  });
+
+  group('UGC 多分 P / 合集', () {
+    test('fromUgcVideo：全部分 P 按顺序展开，无分 P 标题回落 PN', () {
+      const v = BiliUgcVideo(
+        aid: 42,
+        bvid: 'BV1xx411c7mD',
+        cid: 101,
+        title: '普通视频',
+        pages: [
+          BiliUgcPage(cid: 101, page: 1, part: '开头'),
+          BiliUgcPage(cid: 102, page: 2, part: '正片'),
+          BiliUgcPage(cid: 103, page: 3, part: ''),
+        ],
+      );
+      final playlist = BiliPlaylist.fromUgcVideo(v);
+      expect(playlist.seasonTitle, '普通视频');
+      expect(playlist.items.map((e) => e.index).toList(), [1, 2, 3]);
+      expect(playlist.items.map((e) => e.cid).toList(), [101, 102, 103]);
+      expect(playlist.items.every((e) => e.isUgc), isTrue);
+      expect(playlist.items.every((e) => e.epId == 0), isTrue);
+      expect(playlist.items.map((e) => e.title).toList(),
+          ['开头', '正片', 'P3']);
+      expect(playlist.indexOfCid(102), 1);
+    });
+
+    test('fromUgcSeason：跨章节/集/分 P 扁平展开，标题带 P 序号', () {
+      const season = BiliUgcSeason(
+        seasonId: 9,
+        title: '测试合集',
+        sections: [
+          BiliUgcSeasonSection(
+            sectionId: 1,
+            title: '正片',
+            episodes: [
+              BiliUgcSeasonEpisode(
+                aid: 1,
+                bvid: 'BV1',
+                cid: 11,
+                title: '第一集',
+                pages: [
+                  BiliUgcPage(cid: 11, page: 1, part: '上'),
+                  BiliUgcPage(cid: 12, page: 2, part: '下'),
+                ],
+              ),
+              BiliUgcSeasonEpisode(
+                aid: 2,
+                bvid: 'BV2',
+                cid: 21,
+                title: '第二集',
+              ),
+            ],
+          ),
+          BiliUgcSeasonSection(
+            sectionId: 2,
+            title: '番外',
+            episodes: [
+              BiliUgcSeasonEpisode(
+                aid: 3,
+                bvid: 'BV3',
+                cid: 31,
+                title: '番外一',
+              ),
+            ],
+          ),
+        ],
+      );
+      final playlist = BiliPlaylist.fromUgcSeason(season);
+      expect(playlist.seasonId, 9);
+      expect(playlist.seasonTitle, '测试合集');
+      expect(playlist.items.map((e) => e.cid).toList(), [11, 12, 21, 31]);
+      expect(playlist.items.map((e) => e.index).toList(), [1, 2, 3, 4]);
+      expect(playlist.items[0].title, '[正片] 第一集 P1 上');
+      expect(playlist.items[1].title, '[正片] 第一集 P2 下');
+      expect(playlist.items[2].title, '[正片] 第二集');
+      expect(playlist.items[3].title, '[番外] 番外一');
+      expect(playlist.items[3].episode.bvid, 'BV3');
+      expect(playlist.items.every((e) => e.isUgc), isTrue);
+    });
+
+    test('UGC 条目标题为空时展示名回落 PN', () {
+      final item = BiliPlaylistItem(
+        episode: const BiliEpisode(
+          epId: 0,
+          aid: 1,
+          cid: 2,
+          bvid: 'BV1',
+          title: '',
+          longTitle: '',
+          cover: '',
+        ),
+        index: 3,
+        isUgc: true,
+      );
+      expect(biliPlaylistItemTitle(l10n, item), 'P3');
     });
   });
 

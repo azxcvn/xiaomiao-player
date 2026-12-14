@@ -6,6 +6,7 @@
 /// 番剧另传**整季剧集列表**（[BiliPlaylist]）给播放页：详情页/选集页已有
 /// 列表时直接传入（零额外请求）；只有单集信息（链接解析等）时在启动器内
 /// 与 playurl 并行补拉一次季详情，失败则退化为「无列表」（不阻断播放）。
+/// UGC 多分 P / UP 主合集同样构造列表传给播放页，供切分 P / 切集。
 library;
 
 import 'package:flutter/material.dart';
@@ -13,7 +14,6 @@ import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/l10n/error_texts.dart';
 import 'package:moumou/models/bili_bangumi.dart';
 import 'package:moumou/models/bili_dash.dart';
-import 'package:moumou/models/bili_media.dart';
 import 'package:moumou/models/bili_playlist.dart';
 import 'package:moumou/pages/player/player_page.dart';
 import 'package:moumou/services/bilibili/bili_bangumi_service.dart';
@@ -82,10 +82,14 @@ Future<BiliPlaylist?> _fetchPlaylist(BiliEpisode ep) async {
 /// aid 通道；两者都非空时以 [bvid] 为准（服务端优先 bvid）。链路里任何一环丢掉
 /// aid 都会让 av 链接「解析失败」，所以 [BiliUgcVideo.aid] 解析出来后，
 /// 后续请求一律优先用它换回的 bvid（§4.16/§7）。
+///
+/// [page] 是链接里的 `?p=`（1 起；0 / 越界回退第 1 P）。多分 P 视频与所属
+/// UP 主合集都会展开成 [BiliPlaylist] 传给播放页，供列表面板切 P / 切集。
 Future<void> playBiliUgc(
   BuildContext context, {
   String bvid = '',
   int aid = 0,
+  int page = 0,
 }) async {
   final service = BiliVideoService();
   if (!context.mounted) return;
@@ -95,25 +99,49 @@ Future<void> playBiliUgc(
       bvid,
       aid: aid > 0 ? aid : null,
     );
-    final playUrl = await service.fetchUgcPlayUrl(
-      bvid: _bvidFor(video, fallback: bvid),
-      avid: _aidFor(video, fallback: aid),
-      cid: video.cid,
+    if (!context.mounted) return;
+    final l10n = AppLocalizations.of(context);
+    // 链接的 ?p=N 有效就播该分 P，否则从第 1 P 开始。
+    final targetPage = page >= 1 && page <= video.pages.length ? page : 1;
+    final targetCid = video.pages.isNotEmpty
+        ? video.pages[targetPage - 1].cid
+        : video.cid;
+    // 属于 UP 主合集 → 展开整个合集（含各集的多分 P）；
+    // 普通多分 P 视频 → 展开全部分 P；单 P 视频不带列表（与原来一致）。
+    final season = video.ugcSeason;
+    final BiliPlaylist? playlist;
+    if (season != null && season.sections.isNotEmpty) {
+      playlist = BiliPlaylist.fromUgcSeason(season);
+    } else if (video.pages.length > 1) {
+      playlist = BiliPlaylist.fromUgcVideo(video);
+    } else {
+      playlist = null;
+    }
+    final itemIndex = playlist?.indexOfCid(targetCid) ?? -1;
+    final item = itemIndex >= 0 ? playlist!.items[itemIndex] : null;
+    final playCid = item?.cid ?? targetCid;
+    final title = playlist != null && playlist.seasonTitle.isNotEmpty
+        ? playlist.seasonTitle
+        : _ugcTitle(video, l10n);
+    final media = await service.resolveUgcMedia(
+      bvid: _bvidFor(video, fallback: bvid) ?? '',
+      aid: video.aid > 0 ? video.aid : aid,
+      cid: playCid,
+      title: title,
     );
     if (!context.mounted) return;
     _dismissLoading(context);
-    final l10n = AppLocalizations.of(context);
-    if (playUrl.defaultVideo == null || playUrl.defaultAudio == null) {
+    if (media.playUrl.defaultVideo == null ||
+        media.playUrl.defaultAudio == null) {
       _toast(context, l10n.playerResolveUrlFailed);
       return;
     }
-    final title = _ugcTitle(video, l10n);
-    final media = _buildUgcMedia(service, video, playUrl, l10n);
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => PlayerPage(
-        path: playUrl.defaultVideo!.baseUrl,
+        path: media.videoUrl,
         title: title,
         biliMedia: media,
+        biliPlaylist: playlist,
       ),
     ));
   } catch (e) {
@@ -131,43 +159,11 @@ String? _bvidFor(BiliUgcVideo video, {required String fallback}) {
   return resolved.isEmpty ? null : resolved;
 }
 
-/// playurl 用的 avid：只在没有 bvid 时用（服务端优先 bvid）。
-int? _aidFor(BiliUgcVideo video, {required int fallback}) {
-  final aid = video.aid > 0 ? video.aid : fallback;
-  if (aid <= 0) return null;
-  return _bvidFor(video, fallback: '') == null ? aid : null;
-}
-
 /// 播放页标题：真实标题优先，其次 BV 号，最后 av 号。
 String _ugcTitle(BiliUgcVideo video, AppLocalizations l10n) {
   if (video.title.isNotEmpty) return video.title;
   if (video.bvid.isNotEmpty) return video.bvid;
   return video.aid > 0 ? 'av${video.aid}' : l10n.biliVideoFallbackTitle;
-}
-
-BiliMedia _buildUgcMedia(
-  BiliVideoService service,
-  BiliUgcVideo video,
-  BiliPlayUrlResult playUrl,
-  AppLocalizations l10n,
-) {
-  return BiliMedia(
-    cid: video.cid,
-    aid: video.aid,
-    title: _ugcTitle(video, l10n),
-    playUrl: playUrl,
-    switchQuality: (qn) async => _buildUgcMedia(
-      service,
-      video,
-      await service.fetchUgcPlayUrl(
-        bvid: _bvidFor(video, fallback: ''),
-        avid: _aidFor(video, fallback: 0),
-        cid: video.cid,
-        qn: qn,
-      ),
-      l10n,
-    ),
-  );
 }
 
 void _showLoading(BuildContext context) {

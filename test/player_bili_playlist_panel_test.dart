@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moumou/models/bili_bangumi.dart';
+import 'package:moumou/models/bili_dash.dart';
 import 'package:moumou/models/bili_playlist.dart';
 import 'package:moumou/pages/player/views/player_bili_playlist_panel.dart';
+import 'package:moumou/widgets/marquee_text.dart';
 import 'package:moumou/widgets/player_option_chip.dart';
 
 import 'l10n_test_helper.dart';
@@ -32,7 +34,7 @@ void main() {
   Future<void> pumpPanel(
     WidgetTester tester, {
     required BiliPlaylist pl,
-    int? currentEpId,
+    int? currentCid,
     BiliPlaylistSort sort = BiliPlaylistSort.season,
     ValueChanged<BiliPlaylistSort>? onSortChanged,
     ValueChanged<BiliPlaylistItem>? onSelect,
@@ -45,7 +47,7 @@ void main() {
         backgroundColor: Colors.black,
         body: PlayerBiliPlaylistPanel(
           playlist: pl,
-          currentEpId: currentEpId,
+          currentCid: currentCid,
           sort: sort,
           onSortChanged: onSortChanged ?? (_) {},
           onSelect: onSelect ?? (_) {},
@@ -59,7 +61,7 @@ void main() {
     await pumpPanel(
       tester,
       pl: playlist([ep(1), ep(2), ep(3)]),
-      currentEpId: 2,
+      currentCid: 200,
     );
     expect(find.text('测试番剧'), findsOneWidget);
     expect(find.text('第 2 集 / 共 3 集'), findsOneWidget);
@@ -69,10 +71,22 @@ void main() {
     await pumpPanel(
       tester,
       pl: playlist([ep(1), ep(2)]),
-      currentEpId: null,
+      currentCid: null,
     );
     expect(find.text('共 2 集'), findsOneWidget);
     expect(find.text('播放中'), findsNothing);
+  });
+
+  testWidgets('番剧名过长时头部标题改用跑马灯', (tester) async {
+    await pumpPanel(
+      tester,
+      pl: playlist(
+        [ep(1), ep(2)],
+        title: '一个非常非常长的番剧名或者视频标题用于验证跑马灯滚动显示完整内容',
+      ),
+      currentCid: 100,
+    );
+    expect(find.byType(MarqueeText), findsOneWidget);
   });
 
   testWidgets('条目渲染集号/集名/角标，当前集高亮播放中', (tester) async {
@@ -83,7 +97,7 @@ void main() {
         ep(2, badge: '会员'),
         ep(3, badge: '预告'),
       ]),
-      currentEpId: 2,
+      currentCid: 200,
     );
     expect(find.text('1'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
@@ -114,7 +128,7 @@ void main() {
                     backgroundColor: Colors.black,
                     body: PlayerBiliPlaylistPanel(
                       playlist: playlist([ep(1), ep(2)]),
-                      currentEpId: 1,
+                      currentCid: 100,
                       sort: BiliPlaylistSort.season,
                       onSortChanged: (_) {},
                       onSelect: (item) => tapped = item,
@@ -142,7 +156,7 @@ void main() {
     await pumpPanel(
       tester,
       pl: playlist(const []),
-      currentEpId: null,
+      currentCid: null,
     );
     expect(find.text('没有获取到剧集列表'), findsOneWidget);
   });
@@ -151,7 +165,7 @@ void main() {
     await pumpPanel(
       tester,
       pl: playlist([ep(1), ep(2), ep(3)]),
-      currentEpId: 2,
+      currentCid: 200,
     );
     expect(find.text('名称升序'), findsOneWidget);
     expect(find.text('名称降序'), findsOneWidget);
@@ -166,7 +180,7 @@ void main() {
     await pumpPanel(
       tester,
       pl: playlist([ep(1), ep(2), ep(3)]),
-      currentEpId: 2,
+      currentCid: 200,
       onSortChanged: changed.add,
     );
 
@@ -188,7 +202,7 @@ void main() {
     await pumpPanel(
       tester,
       pl: playlist([ep(1), ep(2), ep(3)]),
-      currentEpId: 2,
+      currentCid: 200,
       onSortChanged: changed.add,
     );
 
@@ -201,6 +215,27 @@ void main() {
     expect(_chip(tester, '番剧顺序').selected, isTrue);
     expect(_orderedTexts(tester, ['第1话', '第2话', '第3话']),
         ['第1话', '第2话', '第3话']);
+  });
+
+  testWidgets('UGC 多分 P 列表显示分 P 序号并高亮当前 P', (tester) async {
+    final pl = BiliPlaylist.fromUgcVideo(const BiliUgcVideo(
+      aid: 1,
+      bvid: 'BV1xx411c7mD',
+      cid: 101,
+      title: '某个视频',
+      pages: [
+        BiliUgcPage(cid: 101, page: 1, part: '开头'),
+        BiliUgcPage(cid: 102, page: 2, part: '正片'),
+        BiliUgcPage(cid: 103, page: 3, part: '结尾'),
+      ],
+    ));
+    await pumpPanel(tester, pl: pl, currentCid: 102);
+    expect(find.text('某个视频'), findsOneWidget);
+    expect(find.text('第 2 集 / 共 3 集'), findsOneWidget);
+    expect(find.text('开头'), findsOneWidget);
+    expect(find.text('正片'), findsOneWidget);
+    expect(find.text('结尾'), findsOneWidget);
+    expect(find.text('播放中'), findsOneWidget);
   });
 }
 

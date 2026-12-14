@@ -560,9 +560,13 @@ String biliUserVipLabel(AppLocalizations l10n, BiliUser user) {
   return user.vipType >= 2 ? l10n.biliVipAnnual : l10n.biliVipMember;
 }
 
-/// 番剧播放列表条目名（长短标题都缺失时回落「第 N 集」）
+/// B 站播放列表条目名（番剧缺失标题回落「第 N 集」，UGC 分 P 回落「PN」）
 String biliPlaylistItemTitle(AppLocalizations l10n, BiliPlaylistItem item) =>
-    item.title.isNotEmpty ? item.title : l10n.biliPlaylistEpisode('${item.index}');
+    item.title.isNotEmpty
+        ? item.title
+        : item.isUgc
+            ? 'P${item.index}'
+            : l10n.biliPlaylistEpisode('${item.index}');
 
 /// 缓存类别名：按 [CacheCategory.key] 映射（key 是 ASCII 稳定标识）
 String cacheCategoryLabel(AppLocalizations l10n, CacheCategory category) =>

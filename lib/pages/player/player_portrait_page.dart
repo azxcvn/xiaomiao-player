@@ -136,12 +136,12 @@ class PlayerPortraitPage extends StatefulWidget {
   /// B 站番剧整季剧集列表（B 站在线播放时由横屏页传入，可空）
   final BiliPlaylist? biliPlaylist;
 
-  /// 进入时的 B 站剧集 epId（剧集列表定位用）
-  final int? initialBiliEpId;
+  /// 进入时的 B 站媒体 cid（番剧 / UGC 分 P 列表定位用）
+  final int? initialBiliCid;
 
   /// B 站切集回调（横屏页实现：重新解析 playurl + 重开双流 + 代理/弹幕重载）。
-  /// 返回新集的 (path, title, epId)，本页据此同步自身状态；失败返回 null。
-  final Future<({String path, String title, int epId})?> Function(
+  /// 返回新媒体的 (path, title, cid)，本页据此同步自身状态；失败返回 null。
+  final Future<({String path, String title, int cid})?> Function(
     BiliPlaylistItem item,
   )? onBiliEpisodeSelected;
 
@@ -248,7 +248,7 @@ class PlayerPortraitPage extends StatefulWidget {
     this.networkSource,
     required this.playlistListenable,
     this.biliPlaylist,
-    this.initialBiliEpId,
+    this.initialBiliCid,
     this.onBiliEpisodeSelected,
     required this.biliSortListenable,
     this.onBiliSortChanged,
@@ -291,7 +291,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
   VideoFile? _networkSource;
 
   /// 当前 B 站剧集 epId（B 站番剧播放时非空；切集后更新）
-  int? _biliEpId;
+  int? _biliCid;
   bool _playing = false;
   bool _buffering = false;
 
@@ -495,11 +495,11 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
 
   /// 当前 B 站剧集在 [_biliItems] 中的下标（-1 = 未定位）
   int get _biliIndex {
-    final epId = _biliEpId;
-    if (epId == null) return -1;
+    final cid = _biliCid;
+    if (cid == null || cid <= 0) return -1;
     final items = _biliItems;
     for (var i = 0; i < items.length; i++) {
-      if (items[i].epId == epId) return i;
+      if (items[i].cid == cid) return i;
     }
     return -1;
   }
@@ -579,7 +579,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
     _path = widget.initialPath;
     _networkSource = widget.networkSource;
     _title = widget.initialTitle;
-    _biliEpId = widget.initialBiliEpId;
+    _biliCid = widget.initialBiliCid;
 
     // 工作.md 第 7 点：关闭「启用播放界面动画」后，控制层/解锁按钮
     // 的进出场动画时长归零（直接出现/消失）
@@ -1077,7 +1077,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
   /// 本页只负责置防重入标志并把返回的新集状态同步到自身 UI。
   Future<void> _switchToBiliEpisode(BiliPlaylistItem item) async {
     final select = widget.onBiliEpisodeSelected;
-    if (select == null || item.epId == _biliEpId) return;
+    if (select == null || item.cid == _biliCid) return;
     // 并发互斥（B3/P2-2）：与 [_switchTo] 同一守卫（连点两次剧集时挡住第二次）
     if (_isSwitchingVideo) return;
     _isSwitchingVideo = true;
@@ -1087,7 +1087,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
       setState(() {
         _path = result.path;
         _title = result.title;
-        _biliEpId = result.epId;
+        _biliCid = result.cid;
         _positionNotifier.value = _player.state.position;
         _durationNotifier.value = _player.state.duration;
         _dragPositionNotifier.value = null;
@@ -1295,12 +1295,12 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
             title: l10n.playerPlaylist,
             body: PlayerBiliPlaylistPanel(
               playlist: bili,
-              currentEpId: _biliEpId,
+              currentCid: _biliCid,
               sort: widget.biliSortListenable.value,
               // 排序由横屏页持有（下一集/自动连播按同一份顺序走）
               onSortChanged: (sort) => widget.onBiliSortChanged?.call(sort),
               onSelect: (item) {
-                if (item.epId == _biliEpId) return; // 选当前集：不动作
+                if (item.cid == _biliCid) return; // 选当前项：不动作
                 _switchToBiliEpisode(item);
               },
             ),

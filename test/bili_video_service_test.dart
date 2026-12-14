@@ -75,6 +75,33 @@ void main() {
     expect(r.defaultVideo!.baseUrl, 'https://v64/');
   });
 
+  test('resolveUgcMedia：按指定分 P cid 解析并保留画质切换回调', () async {
+    final seen = <String>[];
+    final client = MockClient((req) async {
+      seen.add(
+        '${req.url.queryParameters['cid']}|${req.url.queryParameters['bvid']}',
+      );
+      return http.Response(jsonEncode(ugcResp()), 200,
+          headers: {'content-type': 'application/json'});
+    });
+    final service = serviceWith(client);
+    final media = await service.resolveUgcMedia(
+      bvid: 'BV1xx',
+      aid: 7,
+      cid: 456,
+      title: '第二 P',
+    );
+    expect(media.cid, 456);
+    expect(media.aid, 7);
+    expect(media.title, '第二 P');
+    expect(media.videoUrl, 'https://v64/');
+    expect(seen, ['456|BV1xx']);
+
+    final next = await media.switchQuality(64);
+    expect(next.cid, 456);
+    expect(seen.last, '456|BV1xx');
+  });
+
   test('resolveUgcVideo 取首分 P cid 与标题', () async {
     final client = MockClient((req) async {
       expect(req.url.path, '/x/web-interface/view');

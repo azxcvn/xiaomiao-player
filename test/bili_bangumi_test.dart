@@ -218,6 +218,32 @@ void main() {
       expect(parseBiliBangumiUrl('av117766409487797')?.aid, 117766409487797);
     });
 
+    test('UGC 链接的 ?p=N 解析成分 P 序号', () {
+      final bv = parseBiliBangumiUrl(
+        'https://www.bilibili.com/video/BV1xx411c7mD?p=2&t=10',
+      );
+      expect(bv?.bvid, 'BV1xx411c7mD');
+      expect(bv?.page, 2);
+      final av = parseBiliBangumiUrl(
+        'https://www.bilibili.com/video/av170001?p=3',
+      );
+      expect(av?.aid, 170001);
+      expect(av?.page, 3);
+    });
+
+    test('无 p 参数 / 非法 p 序号回退 0', () {
+      expect(
+        parseBiliBangumiUrl('https://www.bilibili.com/video/BV1xx411c7mD')?.page,
+        0,
+      );
+      expect(
+        parseBiliBangumiUrl(
+          'https://www.bilibili.com/video/BV1xx411c7mD?p=abc',
+        )?.page,
+        0,
+      );
+    });
+
     test('同时含 ss 与 ep 优先取 ss', () {
       final ref = parseBiliBangumiUrl('xx/ss111/ep222');
       expect(ref, isNotNull);

@@ -114,7 +114,12 @@ class _BiliIndexPageState extends State<BiliIndexPage> {
     if (ref == null || !mounted || !ref.isValid) return;
     if (ref.isUgc) {
       // av 号（老链接/短链）没有 bvid，必须把 aid 一起传下去（§4.16/§7）
-      await playBiliUgc(context, bvid: ref.bvid, aid: ref.aid);
+      await playBiliUgc(
+        context,
+        bvid: ref.bvid,
+        aid: ref.aid,
+        page: ref.page,
+      );
       return;
     }
     Navigator.of(context).push(

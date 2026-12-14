@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/models/bili_playlist.dart';
+import 'package:moumou/widgets/marquee_text.dart';
 import 'package:moumou/widgets/player_option_chip.dart';
 
-/// B 站番剧播放列表面板（通过 [showPlayerPanel] 右侧滑入 / 竖屏底部弹出，
+/// B 站播放列表面板（番剧整季 / UGC 多分 P / 合集；通过 [showPlayerPanel]
+/// 右侧滑入 / 竖屏底部弹出，
 /// 标题「播放列表」）。
 ///
 /// 与本地播放列表（[PlayerPlaylistPanel]）的区别：
@@ -20,8 +22,8 @@ import 'package:moumou/widgets/player_option_chip.dart';
 class PlayerBiliPlaylistPanel extends StatefulWidget {
   final BiliPlaylist playlist;
 
-  /// 当前集 epId（null / ≤0 = 未定位到，不滚动不高亮）
-  final int? currentEpId;
+  /// 当前项 cid（null / ≤0 = 未定位到，不滚动不高亮）
+  final int? currentCid;
 
   /// 打开面板时的排序方式（播放页当前生效的那份）
   final BiliPlaylistSort sort;
@@ -35,7 +37,7 @@ class PlayerBiliPlaylistPanel extends StatefulWidget {
   const PlayerBiliPlaylistPanel({
     super.key,
     required this.playlist,
-    required this.currentEpId,
+    required this.currentCid,
     required this.sort,
     required this.onSortChanged,
     required this.onSelect,
@@ -82,9 +84,9 @@ class _PlayerBiliPlaylistPanelState extends State<PlayerBiliPlaylistPanel> {
 
   /// 当前集在（排序后）列表里的下标（-1 = 未定位）
   int get _currentPosition {
-    final epId = widget.currentEpId;
-    if (epId == null || epId <= 0) return -1;
-    return _items.indexWhere((item) => item.epId == epId);
+    final cid = widget.currentCid;
+    if (cid == null || cid <= 0) return -1;
+    return _items.indexWhere((item) => item.cid == cid);
   }
 
   BiliPlaylistItem? get _currentItem {
@@ -173,7 +175,8 @@ class _PlayerBiliPlaylistPanelState extends State<PlayerBiliPlaylistPanel> {
     );
   }
 
-  /// 头部：番剧名 + 「第 X 集 / 共 N 集」。
+  /// 头部：番剧名 / 视频标题 + 「第 X 集 / 共 N 集」。
+  /// 标题过长时走跑马灯（装得下则保持静态），不截断。
   ///
   /// 当前集用**集号**（[BiliPlaylistItem.index]）而不是排序后的位置——
   /// 按名称降序时列表位置会反过来，集号始终是「这是第几集」。
@@ -187,10 +190,8 @@ class _PlayerBiliPlaylistPanelState extends State<PlayerBiliPlaylistPanel> {
         children: [
           if (title.isNotEmpty)
             Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: MarqueeText(
+                text: title,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
@@ -216,7 +217,7 @@ class _PlayerBiliPlaylistPanelState extends State<PlayerBiliPlaylistPanel> {
   Widget _buildItem(BuildContext context, int index) {
     final l10n = AppLocalizations.of(context);
     final item = _items[index];
-    final isCurrent = item.epId == widget.currentEpId;
+    final isCurrent = item.cid == widget.currentCid;
     final scheme = Theme.of(context).colorScheme;
     return InkWell(
       onTap: () => _handleSelect(item),

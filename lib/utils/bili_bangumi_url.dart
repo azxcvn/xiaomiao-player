@@ -3,7 +3,7 @@
 ///
 /// 覆盖 `bangumi/play/ss12345`、`bangumi/play/ep123456`、`video/BVxxxx`、
 /// `video/av12345` 四类；UGC（BV/av）播放属阶段三，这里只负责识别出类型，
-/// 由调用方决定提示。
+/// 由调用方决定提示。UGC 链接里的 `?p=N` 会一并解析成分 P 序号。
 ///
 /// **边界纪律（踩过）**：ss/ep/av 令牌只承认两种出现形态——
 /// ①**URL 路径里**（`/ep123`，数字 1~18 位）；②**整串就是令牌**（`ep123456`，
@@ -30,6 +30,9 @@ final RegExp _reAvBare = RegExp(r'^av(\d{3,18})(?![0-9A-Za-z])', caseSensitive: 
 /// （否则 `xxBV1xx411c7mDyy` 之类的串里会被截出一段假的 BV）。
 final RegExp _reBv = RegExp(r'(?<![0-9A-Za-z])[bB][vV][0-9A-Za-z]{10}(?![0-9A-Za-z])');
 
+/// UGC 链接里的分 P 查询参数（`?p=2` / `&p=2`）。
+final RegExp _rePageParam = RegExp(r'[?&]p=(\d{1,6})(?![0-9])', caseSensitive: false);
+
 /// UP 主合集列表链接：`space.bilibili.com/{mid}/lists/{season_id}?type=season`。
 final RegExp _reSeasonList = RegExp(
   r'space\.bilibili\.com/(\d{1,12})/lists/(\d{1,12})',
@@ -51,11 +54,15 @@ class BiliBangumiRef {
   final String bvid;
   final int aid;
 
+  /// UGC 分 P 序号（URL 的 `?p=`，0 = 未指定）；PGC 不使用。
+  final int page;
+
   const BiliBangumiRef({
     this.seasonId = 0,
     this.epId = 0,
     this.bvid = '',
     this.aid = 0,
+    this.page = 0,
   });
 
   bool get hasSeason => seasonId > 0;
@@ -79,11 +86,14 @@ BiliBangumiRef? parseBiliBangumiUrl(String input) {
   final ep = _tokenValue(text, _reEpPath, _reEpBare);
   if (ep != null) return BiliBangumiRef(epId: ep);
 
+  final page =
+      int.tryParse(_rePageParam.firstMatch(text)?.group(1) ?? '') ?? 0;
+
   final bv = _reBv.firstMatch(text);
-  if (bv != null) return BiliBangumiRef(bvid: bv.group(0)!);
+  if (bv != null) return BiliBangumiRef(bvid: bv.group(0)!, page: page);
 
   final av = _tokenValue(text, _reAvPath, _reAvBare);
-  if (av != null) return BiliBangumiRef(aid: av);
+  if (av != null) return BiliBangumiRef(aid: av, page: page);
 
   return null;
 }

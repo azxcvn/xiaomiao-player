@@ -121,6 +121,38 @@ class BiliVideoService {
     return parsed;
   }
 
+  /// 解析 UGC 单个分 P 并构造可播放值对象（含画质切换回调）。
+  ///
+  /// 播放启动器与播放页切分 P / 合集切集共用同一份构造逻辑，避免两处各自拼
+  /// [BiliMedia]（切换 cid / 标题 / 清晰度回调必须与首次进入一致）。
+  Future<BiliMedia> resolveUgcMedia({
+    String bvid = '',
+    int aid = 0,
+    required int cid,
+    required String title,
+    int qn = defaultQn,
+  }) async {
+    final playUrl = await fetchUgcPlayUrl(
+      bvid: bvid.isNotEmpty ? bvid : null,
+      avid: bvid.isEmpty && aid > 0 ? aid : null,
+      cid: cid,
+      qn: qn,
+    );
+    return BiliMedia(
+      cid: cid,
+      aid: aid,
+      title: title,
+      playUrl: playUrl,
+      switchQuality: (nextQn) => resolveUgcMedia(
+        bvid: bvid,
+        aid: aid,
+        cid: cid,
+        title: title,
+        qn: nextQn,
+      ),
+    );
+  }
+
   /// bvid（或 av 号）→ 视频标题 + 全部分 P（`/x/web-interface/view`）。
   /// 老链接只有 av 号时用 [aid] 走 aid 通道（工作.md 第 8 点）；BV 与 av 二选一，
   /// 两者都传时以 bvid 为准（服务端优先 bvid）。

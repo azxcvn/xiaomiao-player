@@ -490,11 +490,11 @@ class _PlayerPageState extends State<PlayerPage>
 
   /// 当前 B 站剧集在 [_biliItems] 中的下标（-1 = 未定位）
   int get _biliIndex {
-    final epId = _biliMedia?.epId;
-    if (epId == null) return -1;
+    final cid = _biliMedia?.cid;
+    if (cid == null || cid <= 0) return -1;
     final items = _biliItems;
     for (var i = 0; i < items.length; i++) {
-      if (items[i].epId == epId) return i;
+      if (items[i].cid == cid) return i;
     }
     return -1;
   }
@@ -2163,20 +2163,21 @@ class _PlayerPageState extends State<PlayerPage>
     return (path: _path, title: _title);
   }
 
-  /// 切换到指定 B 站剧集：重新解析 playurl → 换 [BiliMedia] → 重开双流
-  /// （代理重新注册 + 弹幕/章节重载），并在切集前清掉旧集轨道与跟踪状态。
+  /// 切换到指定 B 站剧集 / UGC 分 P：重新解析 playurl → 换 [BiliMedia]
+  /// → 重开双流（代理重新注册 + 弹幕/章节重载），并在切换前清掉旧轨道与
+  /// 跟踪状态。番剧走 PGC playurl，UGC 走同一 BV 下的新 cid。
   ///
   /// 与 [_switchTo]（本地文件）分开：B 站媒体没有本地路径，进度恢复、
   /// 字幕外挂、同名弹幕查找都不适用，改由 [_openBiliMedia] 统一驱动。
   ///
-  /// 返回新集的 (path, title, epId) 供竖屏页同步自身状态；失败返回 null。
-  Future<({String path, String title, int epId})?> _switchToBiliEpisode(
+  /// 返回新媒体的 (path, title, cid) 供竖屏页同步自身状态；失败返回 null。
+  Future<({String path, String title, int cid})?> _switchToBiliEpisode(
     BiliPlaylistItem item,
   ) async {
     final l10n = AppLocalizations.of(context);
     final playlist = widget.biliPlaylist;
     if (playlist == null) return null;
-    if (item.epId == _biliMedia?.epId) return null;
+    if (item.cid == _biliMedia?.cid) return null;
     // 并发互斥（B3/P2-2）：与 [_switchTo] 同一守卫，防止两次解析/重开并发
     // 操作同一 Player（连点两次剧集、或自动连播与手动点按重叠）。
     if (_isSwitchingVideo) return null;
@@ -2188,7 +2189,22 @@ class _PlayerPageState extends State<PlayerPage>
       _introOutroTracker.reset();
       if (mounted) setState(() => _resumeVisible = false);
       final service = BiliVideoService();
-      final media = await service.resolvePgcMedia(item.episode);
+      final BiliMedia media;
+      final String nextTitle;
+      if (item.isUgc) {
+        nextTitle = playlist.seasonTitle.isNotEmpty
+            ? playlist.seasonTitle
+            : item.title;
+        media = await service.resolveUgcMedia(
+          bvid: item.episode.bvid,
+          aid: item.aid,
+          cid: item.cid,
+          title: nextTitle,
+        );
+      } else {
+        nextTitle = item.title;
+        media = await service.resolvePgcMedia(item.episode);
+      }
       if (_disposed || !mounted) return null;
       if (media.playUrl.defaultVideo == null ||
           media.playUrl.defaultAudio == null) {
@@ -2198,10 +2214,10 @@ class _PlayerPageState extends State<PlayerPage>
       setState(() {
         _biliMedia = media;
         _path = media.videoUrl;
-        _title = item.title;
+        _title = nextTitle;
       });
       await _openBiliMedia();
-      return (path: _path, title: _title, epId: item.epId);
+      return (path: _path, title: _title, cid: item.cid);
     } catch (e) {
       if (mounted) _toast(l10n.playerSwitchEpisodeFailed('$e'));
       return null;
@@ -3244,7 +3260,7 @@ class _PlayerPageState extends State<PlayerPage>
           audioActive: _audioActive,
           // B 站番剧：竖屏页同样能看剧集列表并切集（切集实际由本页执行）
           biliPlaylist: widget.biliPlaylist,
-          initialBiliEpId: _biliMedia?.epId,
+          initialBiliCid: _biliMedia?.cid,
           onBiliEpisodeSelected: _switchToBiliEpisode,
           // 番剧播放列表排序也由本页持有（竖屏面板读同一份、切换回报本页）
           biliSortListenable: _biliSort,
@@ -3507,11 +3523,11 @@ class _PlayerPageState extends State<PlayerPage>
             title: l10n.playerPlaylist,
             body: PlayerBiliPlaylistPanel(
               playlist: bili,
-              currentEpId: _biliMedia?.epId,
+              currentCid: _biliMedia?.cid,
               sort: _biliSort.value,
               onSortChanged: _onBiliSortChanged,
               onSelect: (item) {
-                if (item.epId == _biliMedia?.epId) return; // 选当前集：不动作
+                if (item.cid == _biliMedia?.cid) return; // 选当前项：不动作
                 _switchToBiliEpisode(item);
               },
             ),
@@ -4511,4 +4527,3 @@ class _PanelActionTile extends StatelessWidget {  final IconData icon;
 
 /// 「自定义」页内的小节标题已迁到
 /// `views/player_action_grid.dart` 的 [PlayerPanelSectionLabel]（横竖屏共用）。
-
