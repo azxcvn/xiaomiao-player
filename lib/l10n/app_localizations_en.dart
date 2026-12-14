@@ -1730,6 +1730,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSearch => 'Search';
 
   @override
+  String get settingsSearchTitle => 'Search settings';
+
+  @override
+  String get settingsSearchHint => 'Search settings…';
+
+  @override
+  String get settingsSearchNoResult => 'No matching settings found';
+
+  @override
+  String get settingsSearchHistory => 'Recent searches';
+
+  @override
   String get commonClearAll => 'Clear';
 
   @override

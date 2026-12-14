@@ -1654,6 +1654,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonSearch => '搜索';
 
   @override
+  String get settingsSearchTitle => '搜索设置';
+
+  @override
+  String get settingsSearchHint => '搜索设置…';
+
+  @override
+  String get settingsSearchNoResult => '没有找到相关设置';
+
+  @override
+  String get settingsSearchHistory => '最近搜索';
+
+  @override
   String get commonClearAll => '清空';
 
   @override
@@ -6753,6 +6765,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get commonSearch => '搜尋';
+
+  @override
+  String get settingsSearchTitle => '搜尋設定';
+
+  @override
+  String get settingsSearchHint => '搜尋設定…';
+
+  @override
+  String get settingsSearchNoResult => '找不到相關設定';
+
+  @override
+  String get settingsSearchHistory => '最近搜尋';
 
   @override
   String get commonClearAll => '清空';

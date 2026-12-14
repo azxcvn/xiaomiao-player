@@ -3249,6 +3249,30 @@ abstract class AppLocalizations {
   /// **'搜索'**
   String get commonSearch;
 
+  /// 设置搜索页标题
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索设置'**
+  String get settingsSearchTitle;
+
+  /// 设置页搜索入口与搜索框提示
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索设置…'**
+  String get settingsSearchHint;
+
+  /// 设置搜索无结果
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到相关设置'**
+  String get settingsSearchNoResult;
+
+  /// 设置搜索页的搜索历史标题
+  ///
+  /// In zh, this message translates to:
+  /// **'最近搜索'**
+  String get settingsSearchHistory;
+
   /// 通用按钮：清空（输入框 / 屏蔽词列表）
   ///
   /// In zh, this message translates to:

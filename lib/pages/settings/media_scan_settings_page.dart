@@ -6,6 +6,7 @@ import 'package:moumou/services/device_services.dart';
 import 'package:moumou/services/media_scan_settings.dart';
 import 'package:moumou/services/video_scanner.dart';
 import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:moumou/widgets/storage_root_selector.dart';
 
@@ -41,38 +42,47 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
               ? settings.blacklistFolders
               : (isWhitelist ? settings.whitelistFolders : const <String>[]);
 
-          return ListView(
+          return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-            children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
               // ── 扫描规则 ──────────────────────────────────────────
               SettingsGroupTitle(title: l10n.mediaScanGroupRules),
               SettingsCard(
                 child: Column(
                   children: [
-                    SettingsSwitchTile(
-                      icon: Icons.visibility_off_outlined,
-                      title: l10n.mediaScanNoMedia,
-                      subtitle: Text(l10n.mediaScanNoMediaDesc),
-                      value: settings.scanNoMedia,
-                      onChanged: (val) async {
-                        if (val) {
-                          final confirmed = await _showNoMediaWarningDialog(context);
-                          if (!confirmed) return;
-                        }
-                        await settings.setScanNoMedia(val);
-                        VideoScanner.clearCache();
-                      },
+                    SettingsSearchAnchor(
+                      id: 'mediascan.nomedia',
+                      child: SettingsSwitchTile(
+                        icon: Icons.visibility_off_outlined,
+                        title: l10n.mediaScanNoMedia,
+                        subtitle: Text(l10n.mediaScanNoMediaDesc),
+                        value: settings.scanNoMedia,
+                        onChanged: (val) async {
+                          if (val) {
+                            final confirmed =
+                                await _showNoMediaWarningDialog(context);
+                            if (!confirmed) return;
+                          }
+                          await settings.setScanNoMedia(val);
+                          VideoScanner.clearCache();
+                        },
+                      ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsSwitchTile(
-                      icon: Icons.folder_special_outlined,
-                      title: l10n.mediaScanHiddenFolders,
-                      subtitle: Text(l10n.mediaScanHiddenFoldersDesc),
-                      value: settings.scanHiddenFolders,
-                      onChanged: (val) async {
-                        await settings.setScanHiddenFolders(val);
-                        VideoScanner.clearCache();
-                      },
+                    SettingsSearchAnchor(
+                      id: 'mediascan.hidden_folders',
+                      child: SettingsSwitchTile(
+                        icon: Icons.folder_special_outlined,
+                        title: l10n.mediaScanHiddenFolders,
+                        subtitle: Text(l10n.mediaScanHiddenFoldersDesc),
+                        value: settings.scanHiddenFolders,
+                        onChanged: (val) async {
+                          await settings.setScanHiddenFolders(val);
+                          VideoScanner.clearCache();
+                        },
+                      ),
                     ),
                   ],
                 ),
@@ -82,42 +92,47 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
 
               // ── 文件夹过滤模式 ────────────────────────────────────
               SettingsGroupTitle(title: l10n.mediaScanGroupFilterMode),
-              SettingsCard(
-                child: Column(
-                  children: [
-                    SettingsRadioTile(
-                      icon: Icons.all_inclusive,
-                      title: l10n.mediaScanAll,
-                      subtitle: Text(l10n.mediaScanAllDesc),
-                      selected: mode == FolderFilterMode.none,
-                      onTap: () async {
-                        await settings.setFilterMode(FolderFilterMode.none);
-                        VideoScanner.clearCache();
-                      },
-                    ),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsRadioTile(
-                      icon: Icons.block_outlined,
-                      title: l10n.mediaScanBlacklist,
-                      subtitle: Text(l10n.mediaScanBlacklistDesc),
-                      selected: mode == FolderFilterMode.blacklist,
-                      onTap: () async {
-                        await settings.setFilterMode(FolderFilterMode.blacklist);
-                        VideoScanner.clearCache();
-                      },
-                    ),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsRadioTile(
-                      icon: Icons.check_box_outlined,
-                      title: l10n.mediaScanWhitelist,
-                      subtitle: Text(l10n.mediaScanWhitelistDesc),
-                      selected: mode == FolderFilterMode.whitelist,
-                      onTap: () async {
-                        await settings.setFilterMode(FolderFilterMode.whitelist);
-                        VideoScanner.clearCache();
-                      },
-                    ),
-                  ],
+              SettingsSearchAnchor(
+                id: 'mediascan.filter_mode',
+                child: SettingsCard(
+                  child: Column(
+                    children: [
+                      SettingsRadioTile(
+                        icon: Icons.all_inclusive,
+                        title: l10n.mediaScanAll,
+                        subtitle: Text(l10n.mediaScanAllDesc),
+                        selected: mode == FolderFilterMode.none,
+                        onTap: () async {
+                          await settings.setFilterMode(FolderFilterMode.none);
+                          VideoScanner.clearCache();
+                        },
+                      ),
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                      SettingsRadioTile(
+                        icon: Icons.block_outlined,
+                        title: l10n.mediaScanBlacklist,
+                        subtitle: Text(l10n.mediaScanBlacklistDesc),
+                        selected: mode == FolderFilterMode.blacklist,
+                        onTap: () async {
+                          await settings
+                              .setFilterMode(FolderFilterMode.blacklist);
+                          VideoScanner.clearCache();
+                        },
+                      ),
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                      SettingsRadioTile(
+                        icon: Icons.check_box_outlined,
+                        title: l10n.mediaScanWhitelist,
+                        subtitle: Text(l10n.mediaScanWhitelistDesc),
+                        selected: mode == FolderFilterMode.whitelist,
+                        onTap: () async {
+                          await settings
+                              .setFilterMode(FolderFilterMode.whitelist);
+                          VideoScanner.clearCache();
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
@@ -219,6 +234,7 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
                   ),
               ],
             ],
+            ),
           );
         },
       ),

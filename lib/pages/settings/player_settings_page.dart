@@ -7,6 +7,7 @@ import 'package:moumou/services/decode_settings.dart';
 import 'package:moumou/services/player_controls_settings.dart';
 import 'package:moumou/utils/app_dialog.dart';
 import 'package:moumou/widgets/seek_bar_style_preview.dart';
+import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 
 /// 解码开关确认弹窗的结果（null = 取消）。
@@ -77,47 +78,68 @@ class PlayerSettingsPage extends StatelessWidget {
       body: ListenableBuilder(
         listenable: Listenable.merge([settings, decodeSettings]),
         builder: (context, _) {
-          return ListView(
+          return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-            children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
               // ── 手势（工作.md 第 3 点：所有手势设置归为一张卡片）──
               SettingsGroupTitle(title: l10n.settingsPlayerGroupGesture),
               SettingsCard(
                 child: Column(
                   children: [
-                    for (final m in DoubleTapMode.values)
-                      SettingsRadioTile(
-                        icon: _modeIcon(m),
-                        title: playerDoubleTapModeLabel(l10n, m),
-                        selected: settings.doubleTapMode == m,
-                        onTap: () => settings.setDoubleTapMode(m),
+                    SettingsSearchAnchor(
+                      id: 'player.double_tap',
+                      child: Column(
+                        children: [
+                          for (final m in DoubleTapMode.values)
+                            SettingsRadioTile(
+                              icon: _modeIcon(m),
+                              title: playerDoubleTapModeLabel(l10n, m),
+                              selected: settings.doubleTapMode == m,
+                              onTap: () => settings.setDoubleTapMode(m),
+                            ),
+                        ],
                       ),
+                    ),
                     // 快进/快退时长（双击手势与中央按钮共用）
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    _SeekSettingTile(
-                      value: settings.seekSeconds,
-                      onChanged: settings.setSeekSeconds,
+                    SettingsSearchAnchor(
+                      id: 'player.seek_seconds',
+                      child: _SeekSettingTile(
+                        value: settings.seekSeconds,
+                        onChanged: settings.setSeekSeconds,
+                      ),
                     ),
                     // 音量/亮度灵敏度
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    _SensitivityTile(
-                      icon: Icons.volume_up_outlined,
-                      title: l10n.settingsPlayerVolumeSensitivity,
-                      value: settings.volumeSensitivity,
-                      onChanged: settings.setVolumeSensitivity,
+                    SettingsSearchAnchor(
+                      id: 'player.volume_sensitivity',
+                      child: _SensitivityTile(
+                        icon: Icons.volume_up_outlined,
+                        title: l10n.settingsPlayerVolumeSensitivity,
+                        value: settings.volumeSensitivity,
+                        onChanged: settings.setVolumeSensitivity,
+                      ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    _SensitivityTile(
-                      icon: Icons.brightness_6_outlined,
-                      title: l10n.settingsPlayerBrightnessSensitivity,
-                      value: settings.brightnessSensitivity,
-                      onChanged: settings.setBrightnessSensitivity,
+                    SettingsSearchAnchor(
+                      id: 'player.brightness_sensitivity',
+                      child: _SensitivityTile(
+                        icon: Icons.brightness_6_outlined,
+                        title: l10n.settingsPlayerBrightnessSensitivity,
+                        value: settings.brightnessSensitivity,
+                        onChanged: settings.setBrightnessSensitivity,
+                      ),
                     ),
                     // 长按倍速滑杆（归入手势组别）
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    _LongPressSpeedTile(
-                      value: settings.longPressSpeed,
-                      onChanged: settings.setLongPressSpeed,
+                    SettingsSearchAnchor(
+                      id: 'player.long_press_speed',
+                      child: _LongPressSpeedTile(
+                        value: settings.longPressSpeed,
+                        onChanged: settings.setLongPressSpeed,
+                      ),
                     ),
                   ],
                 ),
@@ -128,31 +150,43 @@ class PlayerSettingsPage extends StatelessWidget {
               SettingsCard(
                 child: Column(
                   children: [
-                    for (final m in VideoOrientationMode.values)
-                      SettingsRadioTile(
-                        icon: _orientationIcon(m),
-                        title: playerOrientationModeLabel(l10n, m),
-                        subtitle: switch (m) {
-                          VideoOrientationMode.auto =>
-                            Text(l10n.settingsPlayerOrientationFollowVideo),
-                          VideoOrientationMode.portrait =>
-                            Text(l10n.settingsPlayerOrientationAlwaysPortrait),
-                          VideoOrientationMode.landscape =>
-                            Text(l10n.settingsPlayerOrientationAlwaysLandscape),
-                        },
-                        selected: settings.videoOrientation == m,
-                        onTap: () => settings.setVideoOrientation(m),
+                    SettingsSearchAnchor(
+                      id: 'player.orientation',
+                      child: Column(
+                        children: [
+                          for (final m in VideoOrientationMode.values)
+                            SettingsRadioTile(
+                              icon: _orientationIcon(m),
+                              title: playerOrientationModeLabel(l10n, m),
+                              subtitle: switch (m) {
+                                VideoOrientationMode.auto =>
+                                  Text(l10n.settingsPlayerOrientationFollowVideo),
+                                VideoOrientationMode.portrait => Text(
+                                    l10n.settingsPlayerOrientationAlwaysPortrait,
+                                  ),
+                                VideoOrientationMode.landscape => Text(
+                                    l10n.settingsPlayerOrientationAlwaysLandscape,
+                                  ),
+                              },
+                              selected: settings.videoOrientation == m,
+                              onTap: () => settings.setVideoOrientation(m),
+                            ),
+                        ],
                       ),
+                    ),
                     // 界面跟随重力旋转（默认关闭；只作用于「自动」：锁定竖屏/
                     // 锁定横屏是用户的明确指定，优先级更高）
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.screen_rotation,
-                      title: l10n.settingsPlayerUiFollowGravity,
-                      trailing: Switch(
-                        value: settings.followPhoneRotation,
-                        onChanged: (v) =>
-                            _onFollowPhoneRotationChanged(context, v),
+                    SettingsSearchAnchor(
+                      id: 'player.follow_gravity',
+                      child: SettingsTile(
+                        icon: Icons.screen_rotation,
+                        title: l10n.settingsPlayerUiFollowGravity,
+                        trailing: Switch(
+                          value: settings.followPhoneRotation,
+                          onChanged: (v) =>
+                              _onFollowPhoneRotationChanged(context, v),
+                        ),
                       ),
                     ),
                   ],
@@ -164,36 +198,48 @@ class PlayerSettingsPage extends StatelessWidget {
               SettingsCard(
                 child: Column(
                   children: [
-                    SettingsCheckboxTile(
-                      icon: Icons.access_time,
-                      title: l10n.commonTime,
-                      subtitle: Text(l10n.settingsPlayerShowTimeDesc),
-                      checked: settings.showTopTime,
-                      onChanged: settings.setShowTopTime,
+                    SettingsSearchAnchor(
+                      id: 'player.top_time',
+                      child: SettingsCheckboxTile(
+                        icon: Icons.access_time,
+                        title: l10n.commonTime,
+                        subtitle: Text(l10n.settingsPlayerShowTimeDesc),
+                        checked: settings.showTopTime,
+                        onChanged: settings.setShowTopTime,
+                      ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsCheckboxTile(
-                      icon: Icons.battery_full,
-                      title: l10n.settingsPlayerBattery,
-                      subtitle: Text(l10n.settingsPlayerShowBatteryDesc),
-                      checked: settings.showTopBattery,
-                      onChanged: settings.setShowTopBattery,
+                    SettingsSearchAnchor(
+                      id: 'player.top_battery',
+                      child: SettingsCheckboxTile(
+                        icon: Icons.battery_full,
+                        title: l10n.settingsPlayerBattery,
+                        subtitle: Text(l10n.settingsPlayerShowBatteryDesc),
+                        checked: settings.showTopBattery,
+                        onChanged: settings.setShowTopBattery,
+                      ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsCheckboxTile(
-                      icon: Icons.speed_outlined,
-                      title: l10n.settingsPlayerNetSpeed,
-                      subtitle: Text(l10n.settingsPlayerShowNetSpeedDesc),
-                      checked: settings.showTopNetSpeed,
-                      onChanged: settings.setShowTopNetSpeed,
+                    SettingsSearchAnchor(
+                      id: 'player.top_net_speed',
+                      child: SettingsCheckboxTile(
+                        icon: Icons.speed_outlined,
+                        title: l10n.settingsPlayerNetSpeed,
+                        subtitle: Text(l10n.settingsPlayerShowNetSpeedDesc),
+                        checked: settings.showTopNetSpeed,
+                        onChanged: settings.setShowTopNetSpeed,
+                      ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsCheckboxTile(
-                      icon: Icons.wifi_outlined,
-                      title: l10n.settingsPlayerDataType,
-                      subtitle: Text(l10n.settingsPlayerShowDataTypeDesc),
-                      checked: settings.showTopNetType,
-                      onChanged: settings.setShowTopNetType,
+                    SettingsSearchAnchor(
+                      id: 'player.top_net_type',
+                      child: SettingsCheckboxTile(
+                        icon: Icons.wifi_outlined,
+                        title: l10n.settingsPlayerDataType,
+                        subtitle: Text(l10n.settingsPlayerShowDataTypeDesc),
+                        checked: settings.showTopNetType,
+                        onChanged: settings.setShowTopNetType,
+                      ),
                     ),
                   ],
                 ),
@@ -204,135 +250,182 @@ class PlayerSettingsPage extends StatelessWidget {
               SettingsCard(
                 child: Column(
                   children: [
-                    SettingsTile(
-                      icon: Icons.horizontal_rule,
-                      title: l10n.settingsPlayerPersistentProgressBar,
-                      subtitle: Text(l10n.settingsPlayerPersistentProgressBarDesc),
-                      trailing: Switch(
-                        value: settings.showProgressLine,
-                        onChanged: (v) => settings.setShowProgressLine(v),
+                    SettingsSearchAnchor(
+                      id: 'player.persistent_progress',
+                      child: SettingsTile(
+                        icon: Icons.horizontal_rule,
+                        title: l10n.settingsPlayerPersistentProgressBar,
+                        subtitle: Text(
+                          l10n.settingsPlayerPersistentProgressBarDesc,
+                        ),
+                        trailing: Switch(
+                          value: settings.showProgressLine,
+                          onChanged: (v) => settings.setShowProgressLine(v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.bookmarks_outlined,
-                      title: l10n.settingsPlayerChapterProgressBar,
-                      subtitle: Text(l10n.settingsPlayerChapterProgressBarDesc),
-                      trailing: Switch(
-                        value: settings.showChapterProgress,
-                        onChanged: (v) => settings.setShowChapterProgress(v),
+                    SettingsSearchAnchor(
+                      id: 'player.chapter_progress',
+                      child: SettingsTile(
+                        icon: Icons.bookmarks_outlined,
+                        title: l10n.settingsPlayerChapterProgressBar,
+                        subtitle: Text(l10n.settingsPlayerChapterProgressBarDesc),
+                        trailing: Switch(
+                          value: settings.showChapterProgress,
+                          onChanged: (v) => settings.setShowChapterProgress(v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.image_outlined,
-                      title: l10n.settingsPlayerThumbnailPreview,
-                      subtitle: Text(l10n.settingsPlayerThumbnailPreviewDesc),
-                      trailing: Switch(
-                        value: settings.showThumbnailPreview,
-                        onChanged: (v) => settings.setShowThumbnailPreview(v),
+                    SettingsSearchAnchor(
+                      id: 'player.thumbnail_preview',
+                      child: SettingsTile(
+                        icon: Icons.image_outlined,
+                        title: l10n.settingsPlayerThumbnailPreview,
+                        subtitle: Text(l10n.settingsPlayerThumbnailPreviewDesc),
+                        trailing: Switch(
+                          value: settings.showThumbnailPreview,
+                          onChanged: (v) =>
+                              settings.setShowThumbnailPreview(v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.speed,
-                      title: l10n.settingsPlayerRememberSpeed,
-                      subtitle: Text(l10n.settingsPlayerRememberSpeedDesc),
-                      trailing: Switch(
-                        value: settings.rememberSpeed,
-                        onChanged: (v) => settings.setRememberSpeed(v),
+                    SettingsSearchAnchor(
+                      id: 'player.remember_speed',
+                      child: SettingsTile(
+                        icon: Icons.speed,
+                        title: l10n.settingsPlayerRememberSpeed,
+                        subtitle: Text(l10n.settingsPlayerRememberSpeedDesc),
+                        trailing: Switch(
+                          value: settings.rememberSpeed,
+                          onChanged: (v) => settings.setRememberSpeed(v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.volume_off_outlined,
-                      title: l10n.settingsPlayerSaveVolumeToSystem,
-                      subtitle: Text(l10n.settingsPlayerSaveVolumeToSystemDesc),
-                      trailing: Switch(
-                        value: settings.saveVolumeToSystem,
-                        onChanged: (v) => settings.setSaveVolumeToSystem(v),
+                    SettingsSearchAnchor(
+                      id: 'player.save_volume',
+                      child: SettingsTile(
+                        icon: Icons.volume_off_outlined,
+                        title: l10n.settingsPlayerSaveVolumeToSystem,
+                        subtitle: Text(
+                          l10n.settingsPlayerSaveVolumeToSystemDesc,
+                        ),
+                        trailing: Switch(
+                          value: settings.saveVolumeToSystem,
+                          onChanged: (v) => settings.setSaveVolumeToSystem(v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.pinch_outlined,
-                      title: l10n.settingsPlayerPinchToZoom,
-                      subtitle: Text(l10n.settingsPlayerPinchToZoomDesc),
-                      trailing: Switch(
-                        value: settings.enableShrinkVideo,
-                        onChanged: (v) => settings.setEnableShrinkVideo(v),
+                    SettingsSearchAnchor(
+                      id: 'player.pinch_zoom',
+                      child: SettingsTile(
+                        icon: Icons.pinch_outlined,
+                        title: l10n.settingsPlayerPinchToZoom,
+                        subtitle: Text(l10n.settingsPlayerPinchToZoomDesc),
+                        trailing: Switch(
+                          value: settings.enableShrinkVideo,
+                          onChanged: (v) => settings.setEnableShrinkVideo(v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.radio_button_checked,
-                      title: l10n.settingsPlayerButtonBackground,
-                      subtitle: Text(l10n.settingsPlayerButtonBackgroundDesc),
-                      trailing: Switch(
-                        value: settings.showButtonBackground,
-                        onChanged: (v) => settings.setShowButtonBackground(v),
+                    SettingsSearchAnchor(
+                      id: 'player.button_background',
+                      child: SettingsTile(
+                        icon: Icons.radio_button_checked,
+                        title: l10n.settingsPlayerButtonBackground,
+                        subtitle: Text(l10n.settingsPlayerButtonBackgroundDesc),
+                        trailing: Switch(
+                          value: settings.showButtonBackground,
+                          onChanged: (v) =>
+                              settings.setShowButtonBackground(v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.skip_next_rounded,
-                      title: l10n.settingsPlayerAutoNext,
-                      subtitle: Text(l10n.settingsPlayerAutoNextDesc),
-                      trailing: Switch(
-                        value: settings.autoNext,
-                        onChanged: (v) => settings.setAutoNext(v),
+                    SettingsSearchAnchor(
+                      id: 'player.auto_next',
+                      child: SettingsTile(
+                        icon: Icons.skip_next_rounded,
+                        title: l10n.settingsPlayerAutoNext,
+                        subtitle: Text(l10n.settingsPlayerAutoNextDesc),
+                        trailing: Switch(
+                          value: settings.autoNext,
+                          onChanged: (v) => settings.setAutoNext(v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.exit_to_app,
-                      title: l10n.settingsPlayerAutoExit,
-                      subtitle: Text(l10n.settingsPlayerAutoExitDesc),
-                      trailing: Switch(
-                        value: settings.autoExit,
-                        onChanged: (v) => settings.setAutoExit(v),
+                    SettingsSearchAnchor(
+                      id: 'player.auto_exit',
+                      child: SettingsTile(
+                        icon: Icons.exit_to_app,
+                        title: l10n.settingsPlayerAutoExit,
+                        subtitle: Text(l10n.settingsPlayerAutoExitDesc),
+                        trailing: Switch(
+                          value: settings.autoExit,
+                          onChanged: (v) => settings.setAutoExit(v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.speed_rounded,
-                      title: l10n.settingsPlayerSpeedIndicator,
-                      subtitle: Text(l10n.settingsPlayerSpeedIndicatorDesc),
-                      trailing: Switch(
-                        value: settings.showSpeedIndicator,
-                        onChanged: (v) => settings.setShowSpeedIndicator(v),
+                    SettingsSearchAnchor(
+                      id: 'player.speed_indicator',
+                      child: SettingsTile(
+                        icon: Icons.speed_rounded,
+                        title: l10n.settingsPlayerSpeedIndicator,
+                        subtitle: Text(l10n.settingsPlayerSpeedIndicatorDesc),
+                        trailing: Switch(
+                          value: settings.showSpeedIndicator,
+                          onChanged: (v) => settings.setShowSpeedIndicator(v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.animation_outlined,
-                      title: l10n.settingsPlayerUiAnimations,
-                      subtitle: Text(l10n.settingsPlayerUiAnimationsDesc),
-                      trailing: Switch(
-                        value: settings.playerAnimations,
-                        onChanged: (v) => settings.setPlayerAnimations(v),
+                    SettingsSearchAnchor(
+                      id: 'player.ui_animations',
+                      child: SettingsTile(
+                        icon: Icons.animation_outlined,
+                        title: l10n.settingsPlayerUiAnimations,
+                        subtitle: Text(l10n.settingsPlayerUiAnimationsDesc),
+                        trailing: Switch(
+                          value: settings.playerAnimations,
+                          onChanged: (v) => settings.setPlayerAnimations(v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsTile(
-                      icon: Icons.lock_open_outlined,
-                      title: l10n.settingsPlayerLockExemptDoubleTap,
-                      subtitle: Text(l10n.settingsPlayerLockExemptDoubleTapDesc),
-                      trailing: Switch(
-                        value: settings.lockGestureExempt,
-                        onChanged: (v) =>
-                            _onLockGestureExemptChanged(context, v),
+                    SettingsSearchAnchor(
+                      id: 'player.lock_exempt_double_tap',
+                      child: SettingsTile(
+                        icon: Icons.lock_open_outlined,
+                        title: l10n.settingsPlayerLockExemptDoubleTap,
+                        subtitle: Text(
+                          l10n.settingsPlayerLockExemptDoubleTapDesc,
+                        ),
+                        trailing: Switch(
+                          value: settings.lockGestureExempt,
+                          onChanged: (v) =>
+                              _onLockGestureExemptChanged(context, v),
+                        ),
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     // 音量增强（组内最后一项）：开关 + 可折叠的上限滑杆。
-                    SettingsTile(
-                      icon: Icons.volume_up_outlined,
-                      title: l10n.settingsPlayerVolumeBoost,
-                      subtitle: Text(l10n.settingsPlayerVolumeBoostDesc),
-                      trailing: Switch(
-                        value: settings.volumeBoostEnabled,
-                        onChanged: (v) => settings.setVolumeBoostEnabled(v),
+                    SettingsSearchAnchor(
+                      id: 'player.volume_boost',
+                      child: SettingsTile(
+                        icon: Icons.volume_up_outlined,
+                        title: l10n.settingsPlayerVolumeBoost,
+                        subtitle: Text(l10n.settingsPlayerVolumeBoostDesc),
+                        trailing: Switch(
+                          value: settings.volumeBoostEnabled,
+                          onChanged: (v) => settings.setVolumeBoostEnabled(v),
+                        ),
                       ),
                     ),
                     // 上限滑杆：开启时展开，关闭时折叠（动画收起）
@@ -362,34 +455,40 @@ class PlayerSettingsPage extends StatelessWidget {
               // ── 章节进度条（样式三选一 + 实时预览）────────────
               const SizedBox(height: 16),
               SettingsGroupTitle(title: l10n.settingsPlayerGroupChapterBar),
-              SettingsCard(
-                child: Column(
-                  children: [
-                    // 预览条：跟随当前选择，换样式立刻变
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                      child: SeekBarStylePreview(style: settings.seekBarStyle),
-                    ),
-                    for (final style in SeekBarStyle.values) ...[
-                      if (style != SeekBarStyle.values.first)
-                        const Divider(height: 1, indent: 16, endIndent: 16),
-                      SettingsRadioTile(
-                        icon: _seekBarStyleIcon(style),
-                        title: seekBarStyleLabel(l10n, style),
-                        subtitle: Text(seekBarStyleDesc(l10n, style)),
-                        selected: settings.seekBarStyle == style,
-                        onTap: () => settings.setSeekBarStyle(style),
+              SettingsSearchAnchor(
+                id: 'player.chapter_style',
+                child: SettingsCard(
+                  child: Column(
+                    children: [
+                      // 预览条：跟随当前选择，换样式立刻变
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                        child: SeekBarStylePreview(style: settings.seekBarStyle),
                       ),
+                      for (final style in SeekBarStyle.values) ...[
+                        if (style != SeekBarStyle.values.first)
+                          const Divider(height: 1, indent: 16, endIndent: 16),
+                        SettingsRadioTile(
+                          icon: _seekBarStyleIcon(style),
+                          title: seekBarStyleLabel(l10n, style),
+                          subtitle: Text(seekBarStyleDesc(l10n, style)),
+                          selected: settings.seekBarStyle == style,
+                          onTap: () => settings.setSeekBarStyle(style),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
               // 已观看进度阈值（视频列表「进度」字段的完成判定）
               SettingsGroupTitle(title: l10n.settingsPlayerWatchThreshold),
-              SettingsCard(
-                child: _WatchThresholdTile(
-                  value: settings.watchThreshold,
-                  onChanged: settings.setWatchThreshold,
+              SettingsSearchAnchor(
+                id: 'player.watch_threshold',
+                child: SettingsCard(
+                  child: _WatchThresholdTile(
+                    value: settings.watchThreshold,
+                    onChanged: settings.setWatchThreshold,
+                  ),
                 ),
               ),
               // ── 解码（GPU-next / Vulkan 可选渲染后端，重启播放器生效）──
@@ -398,22 +497,28 @@ class PlayerSettingsPage extends StatelessWidget {
               SettingsCard(
                 child: Column(
                   children: [
-                    SettingsSwitchTile(
-                      icon: Icons.auto_awesome_outlined,
-                      title: l10n.settingsPlayerEnableGpuNext,
-                      subtitle: Text(l10n.settingsPlayerGpuNextDesc),
-                      value: decodeSettings.gpuNext,
-                      onChanged: (v) => _onGpuNextChanged(context, v),
+                    SettingsSearchAnchor(
+                      id: 'player.gpu_next',
+                      child: SettingsSwitchTile(
+                        icon: Icons.auto_awesome_outlined,
+                        title: l10n.settingsPlayerEnableGpuNext,
+                        subtitle: Text(l10n.settingsPlayerGpuNextDesc),
+                        value: decodeSettings.gpuNext,
+                        onChanged: (v) => _onGpuNextChanged(context, v),
+                      ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsSwitchTile(
-                      icon: Icons.memory_outlined,
-                      title: l10n.settingsPlayerEnableVulkan,
-                      subtitle: Text(l10n.settingsPlayerVulkanDesc),
-                      value: decodeSettings.useVulkan,
-                      onChanged: decodeSettings.gpuNext
-                          ? (v) => _onVulkanChanged(context, v)
-                          : null,
+                    SettingsSearchAnchor(
+                      id: 'player.vulkan',
+                      child: SettingsSwitchTile(
+                        icon: Icons.memory_outlined,
+                        title: l10n.settingsPlayerEnableVulkan,
+                        subtitle: Text(l10n.settingsPlayerVulkanDesc),
+                        value: decodeSettings.useVulkan,
+                        onChanged: decodeSettings.gpuNext
+                            ? (v) => _onVulkanChanged(context, v)
+                            : null,
+                      ),
                     ),
                     // 禁用原因说明：`gpu-api` 只对 GPU-next 渲染器有效，
                     // vo=gpu 不认它——只把开关置灰会让用户以为坏了（可发现性）。
@@ -442,7 +547,8 @@ class PlayerSettingsPage extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
+              ],
+            ),
           );
         },
       ),

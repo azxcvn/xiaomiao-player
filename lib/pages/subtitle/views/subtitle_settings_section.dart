@@ -7,6 +7,7 @@ import 'package:moumou/services/subtitle/subtitle_source_settings.dart';
 import 'package:moumou/services/wyzie/wyzie_api.dart';
 import 'package:moumou/services/wyzie/wyzie_settings.dart';
 import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -84,25 +85,28 @@ class _SubtitleSettingsSectionState extends State<SubtitleSettingsSection> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SettingsGroupTitle(title: l10n.subtitleSourceSection),
-            SettingsCard(
-              child: Column(
-                children: [
-                  SettingsRadioTile(
-                    icon: Icons.cloud_outlined,
-                    title: l10n.subtitleSourceWyzie,
-                    subtitle: Text(l10n.subtitleWyzieDesc),
-                    selected: !custom,
-                    onTap: () => _source.setKind(SubtitleSourceKind.wyzie),
-                  ),
-                  const Divider(height: 1),
-                  SettingsRadioTile(
-                    icon: Icons.link,
-                    title: l10n.subtitleSourceCustom,
-                    subtitle: Text(l10n.subtitleCustomDesc),
-                    selected: custom,
-                    onTap: () => _source.setKind(SubtitleSourceKind.custom),
-                  ),
-                ],
+            SettingsSearchAnchor(
+              id: 'subtitle.source',
+              child: SettingsCard(
+                child: Column(
+                  children: [
+                    SettingsRadioTile(
+                      icon: Icons.cloud_outlined,
+                      title: l10n.subtitleSourceWyzie,
+                      subtitle: Text(l10n.subtitleWyzieDesc),
+                      selected: !custom,
+                      onTap: () => _source.setKind(SubtitleSourceKind.wyzie),
+                    ),
+                    const Divider(height: 1),
+                    SettingsRadioTile(
+                      icon: Icons.link,
+                      title: l10n.subtitleSourceCustom,
+                      subtitle: Text(l10n.subtitleCustomDesc),
+                      selected: custom,
+                      onTap: () => _source.setKind(SubtitleSourceKind.custom),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -128,39 +132,56 @@ class _SubtitleSettingsSectionState extends State<SubtitleSettingsSection> {
   List<Widget> _wyzieTiles() {
     final l10n = AppLocalizations.of(context);
     return [
-        SettingsTile(
-          icon: Icons.key_outlined,
-          title: l10n.subtitleWyzieApiKey,
-          subtitle: Text(_settings.apiKey.isEmpty ? l10n.commonNotSet : l10n.commonSaved),
-          onTap: _editApiKey,
+        SettingsSearchAnchor(
+          id: 'subtitle.wyzie_api_key',
+          child: SettingsTile(
+            icon: Icons.key_outlined,
+            title: l10n.subtitleWyzieApiKey,
+            subtitle: Text(
+              _settings.apiKey.isEmpty ? l10n.commonNotSet : l10n.commonSaved,
+            ),
+            onTap: _editApiKey,
+          ),
         ),
         const Divider(height: 1),
-        SettingsTile(
-          icon: Icons.dns_outlined,
-          title: l10n.subtitleWyzieSources,
-          subtitle: Text(_sourcesSummary()),
-          onTap: _editSources,
+        SettingsSearchAnchor(
+          id: 'subtitle.wyzie_sources',
+          child: SettingsTile(
+            icon: Icons.dns_outlined,
+            title: l10n.subtitleWyzieSources,
+            subtitle: Text(_sourcesSummary()),
+            onTap: _editSources,
+          ),
         ),
         const Divider(height: 1),
-        SettingsTile(
-          icon: Icons.translate,
-          title: l10n.subtitleLanguage,
-          subtitle: Text(_languagesSummary()),
-          onTap: _editLanguages,
+        SettingsSearchAnchor(
+          id: 'subtitle.language',
+          child: SettingsTile(
+            icon: Icons.translate,
+            title: l10n.subtitleLanguage,
+            subtitle: Text(_languagesSummary()),
+            onTap: _editLanguages,
+          ),
         ),
         const Divider(height: 1),
-        SettingsTile(
-          icon: Icons.description_outlined,
-          title: l10n.subtitlePreferredFormat,
-          subtitle: Text(_formatsSummary()),
-          onTap: _editFormats,
+        SettingsSearchAnchor(
+          id: 'subtitle.format',
+          child: SettingsTile(
+            icon: Icons.description_outlined,
+            title: l10n.subtitlePreferredFormat,
+            subtitle: Text(_formatsSummary()),
+            onTap: _editFormats,
+          ),
         ),
         const Divider(height: 1),
-        SettingsTile(
-          icon: Icons.text_fields,
-          title: l10n.subtitlePreferredEncoding,
-          subtitle: Text(_encodingsSummary()),
-          onTap: _editEncodings,
+        SettingsSearchAnchor(
+          id: 'subtitle.encoding',
+          child: SettingsTile(
+            icon: Icons.text_fields,
+            title: l10n.subtitlePreferredEncoding,
+            subtitle: Text(_encodingsSummary()),
+            onTap: _editEncodings,
+          ),
         ),
       ];
   }
@@ -169,17 +190,20 @@ class _SubtitleSettingsSectionState extends State<SubtitleSettingsSection> {
   List<Widget> _customTiles() {
     final l10n = AppLocalizations.of(context);
     return [
-        SettingsTile(
-          icon: Icons.link,
-          title: l10n.subtitleApiEndpoint,
-          subtitle: Text(
-            _source.customConfigured
-                ? _source.customUrlTemplate
-                : l10n.commonNotSet,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+        SettingsSearchAnchor(
+          id: 'subtitle.custom_endpoint',
+          child: SettingsTile(
+            icon: Icons.link,
+            title: l10n.subtitleApiEndpoint,
+            subtitle: Text(
+              _source.customConfigured
+                  ? _source.customUrlTemplate
+                  : l10n.commonNotSet,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            onTap: _editCustomUrl,
           ),
-          onTap: _editCustomUrl,
         ),
         const Divider(height: 1),
         SettingsTile(

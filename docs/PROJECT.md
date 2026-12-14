@@ -100,7 +100,8 @@ lib/
 │   ├── subtitle_dir.dart      # 字幕目录条目 + 排序纯函数（目录恒在前）
 │   ├── storage_root.dart      # 存储卷根模型 + 路径归属判定（选择器卷跳转与高亮）
 │   ├── vault_entry.dart       # 安全文件夹条目（原路径 ↔ 保险箱路径的文件对）
-│   └── subtitle_font_injection.dart # 字幕字体注入判定纯函数
+│   ├── subtitle_font_injection.dart # 字幕字体注入判定纯函数
+│   └── settings_search.dart   # 设置搜索条目模型与纯匹配逻辑
 ├── services/                  # 业务逻辑 / 数据层（无 UI）
 │   ├── view_settings.dart     # 排序/字段/视图模式设置（ChangeNotifier + 持久化）
 │   ├── common_list_controller.dart # 通用分页列表控制器（三态 + 刷新失败保留旧数据 + 加载更多）
@@ -149,6 +150,7 @@ lib/
 │   ├── dandan_play_api.dart    # 弹弹Play 开放弹幕网络 API 客户端
 │   ├── danmaku_server_settings.dart # 弹幕服务器设置（默认 + 自建增删启停 + 切集自动匹配开关）
 │   ├── danmaku_search_history.dart  # 网络弹幕搜索历史（去重/上限淘汰/一键清除）
+│   ├── settings_search_history.dart # 设置搜索历史（去重/上限淘汰/一键清除）
 │   ├── danmaku_auto_match_cache_store.dart # 弹幕自动匹配缓存存储
 │   ├── danmaku_network_service.dart # 弹幕网络服务（搜索合并/文件匹配/下载落盘 + 文件前 16MB MD5）
 │   ├── danmaku_search_store.dart # 网络弹幕搜索会话状态（跨面板重建存活 + 生命周期）
@@ -215,6 +217,7 @@ lib/
 │   ├── folder_card.dart       # 文件夹卡片（列表/树状共用，含多选勾选态）
 │   ├── video_card.dart        # 视频卡片（列表/树状/详情共用，含多选勾选态）
 │   ├── settings_ui.dart       # 设置页公共组件 + 播放器暗色面板强调色派生
+│   ├── settings_search_anchor.dart # 设置搜索结果的页面锚点定位 + 短暂高亮
 │   ├── color_editor_row.dart  # 通用颜色编辑行（预览点 + 预设色 + RGBA 滑杆）
 │   ├── seek_bar_style_preview.dart # 设置页进度条样式预览条（复用真实 painter）
 │   ├── raw_thumb_image.dart   # RGBA 帧直渲组件（帧切换保持上一帧无缝）
@@ -323,6 +326,8 @@ lib/
 │   │   └── network_browser_page.dart  # 网络目录/文件浏览（面包屑 + 逐级返回）
 │   ├── settings/
 │   │   ├── settings_page.dart # 设置主页（分组结构）
+│   │   ├── settings_search_catalog.dart # 设置搜索索引（入口/子页条目 → 目标页与锚点）
+│   │   ├── settings_search_page.dart # 设置搜索页（关键词搜索 + 结果跳转）
 │   │   ├── appearance_page.dart      # 外观设置子页（模式/主题色/动态色/自定义选色/调色板）
 │   │   ├── wallpaper_editor_page.dart # 壁纸调整页（适应/填充 + 手势缩放 + 5 条滑杆 + 保存）
 │   │   ├── playback_history_page.dart # 历史记录页

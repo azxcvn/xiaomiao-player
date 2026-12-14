@@ -12,6 +12,7 @@ import 'package:moumou/services/device_services.dart';
 import 'package:moumou/services/wallpaper_settings.dart';
 import 'package:moumou/theme/theme_controller.dart';
 import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 
 /// 外观设置子页：外观模式 / 主题色 / 调色板风格 / 字体 / 自定义壁纸
@@ -46,37 +47,48 @@ class AppearancePage extends StatelessWidget {
         builder: (context, _) {
           final l10n = AppLocalizations.of(context);
           // 底部安全区已由全局 SafeArea 处理
-          return ListView(
+          return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-            children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
               // 外观模式
               SettingsGroupTitle(title: l10n.settingsAppearanceMode),
-              SettingsCard(
-                child: Column(
-                  children: [
-                    for (final mode in AppThemeMode.values)
-                      SettingsRadioTile(
-                        icon: _modeIcon(mode),
-                        title: appThemeModeLabel(l10n, mode),
-                        selected: controller.mode == mode,
-                        onTap: () => controller.setMode(mode),
-                      ),
-                  ],
+              SettingsSearchAnchor(
+                id: 'appearance.mode',
+                child: SettingsCard(
+                  child: Column(
+                    children: [
+                      for (final mode in AppThemeMode.values)
+                        SettingsRadioTile(
+                          icon: _modeIcon(mode),
+                          title: appThemeModeLabel(l10n, mode),
+                          selected: controller.mode == mode,
+                          onTap: () => controller.setMode(mode),
+                        ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
               // 主题色：纯代表色块 + 名称（固定 4 列网格，卡片包裹）
               SettingsGroupTitle(title: l10n.settingsAppearanceThemeColor),
-              SettingsCard(
-                padding: const EdgeInsets.all(12),
-                child: _buildThemeColorSection(context, controller, l10n),
+              SettingsSearchAnchor(
+                id: 'appearance.theme_color',
+                child: SettingsCard(
+                  padding: const EdgeInsets.all(12),
+                  child: _buildThemeColorSection(context, controller, l10n),
+                ),
               ),
               const SizedBox(height: 20),
               // 调色板风格：标准型独占首行 + 其余 20 个 4×5（卡片包裹）
               SettingsGroupTitle(title: l10n.settingsAppearancePaletteVariant),
-              SettingsCard(
-                padding: const EdgeInsets.all(12),
-                child: _buildVariantSection(context, controller, l10n),
+              SettingsSearchAnchor(
+                id: 'appearance.palette',
+                child: SettingsCard(
+                  padding: const EdgeInsets.all(12),
+                  child: _buildVariantSection(context, controller, l10n),
+                ),
               ),
               const SizedBox(height: 20),
               // ── App 字体设置（工作.md 第 3 点：调色板风格下方）────
@@ -98,8 +110,12 @@ class AppearancePage extends StatelessWidget {
               const SizedBox(height: 20),
               // ── 自定义壁纸 ──────────────────────────────
               SettingsGroupTitle(title: l10n.settingsAppearanceGroupWallpaper),
-              const _WallpaperCard(),
+              const SettingsSearchAnchor(
+                id: 'appearance.wallpaper',
+                child: _WallpaperCard(),
+              ),
             ],
+            ),
           );
         },
       ),
@@ -868,4 +884,3 @@ class _WallpaperCard extends StatelessWidget {
     );
   }
 }
-

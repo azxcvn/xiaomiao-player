@@ -13,6 +13,7 @@ import 'package:moumou/pages/settings/device_info_page.dart';
 import 'package:moumou/pages/settings/media_scan_settings_page.dart';
 import 'package:moumou/pages/settings/playback_history_page.dart';
 import 'package:moumou/pages/settings/player_settings_page.dart';
+import 'package:moumou/pages/settings/settings_search_page.dart';
 import 'package:moumou/pages/subtitle/subtitle_download_page.dart';
 import 'package:moumou/pages/vault/vault_gate_page.dart';
 import 'package:moumou/services/bilibili/bili_account.dart';
@@ -47,6 +48,58 @@ class SettingsPage extends StatelessWidget {
             // 底部预留悬浮胶囊空间（系统安全区已由全局 SafeArea 处理）
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 88),
             children: [
+              // ── 设置搜索入口 ─────────────────────────────
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(999),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            SettingsSearchPage(controller: controller),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 14,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.search,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              l10n.settingsSearchHint,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               // ── 账号登录入口（工作.md 阶段一）──────
               // 未登录显示「登录」入口；登录后显示头像/昵称/等级/会员状态，
               // 点击进入账号信息页（等级/经验/硬币/会员 + 退出登录）。

@@ -32,6 +32,8 @@ void main() {
     expect(BiliAccount.instance.isLogin, isFalse);
 
     await tester.scrollUntilVisible(find.text('弹幕下载'), 400);
+    await tester.ensureVisible(find.text('弹幕下载'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('弹幕下载'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -44,6 +46,8 @@ void main() {
     expect(BiliAccount.instance.isLogin, isFalse);
 
     await tester.scrollUntilVisible(find.text('视频下载'), 400);
+    await tester.ensureVisible(find.text('视频下载'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('视频下载'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));

@@ -10,6 +10,7 @@ import 'package:moumou/pages/settings/privacy_policy_page.dart';
 import 'package:moumou/services/build_info_service.dart';
 import 'package:moumou/services/update/update_service.dart';
 import 'package:moumou/services/update/update_settings.dart';
+import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:moumou/widgets/update_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -133,9 +134,11 @@ class _AboutPageState extends State<AboutPage> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsAbout)),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-        children: [
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           const SizedBox(height: 8),
           // ── 顶部卡片：软件信息────────────────────────────
           // 上排：图标 + 名称 + GitHub/邮箱（两个按钮并排，不再纵排）；
@@ -154,32 +157,38 @@ class _AboutPageState extends State<AboutPage> {
           SettingsCard(
             child: Column(
               children: [
-                SettingsTile(
-                  icon: Icons.gavel_outlined,
-                  title: l10n.settingsAboutLicenses,
-                  subtitle: Text(l10n.settingsAboutLicensesDesc),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        // 前缀引用避免与 Flutter material 内置 LicensePage 冲突
-                        builder: (_) => const app.LicensePage(),
-                      ),
-                    );
-                  },
+                SettingsSearchAnchor(
+                  id: 'about.licenses',
+                  child: SettingsTile(
+                    icon: Icons.gavel_outlined,
+                    title: l10n.settingsAboutLicenses,
+                    subtitle: Text(l10n.settingsAboutLicensesDesc),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          // 前缀引用避免与 Flutter material 内置 LicensePage 冲突
+                          builder: (_) => const app.LicensePage(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
                 const Divider(height: 1, indent: 16, endIndent: 16),
                 // 用户协议并入信息组（工作.md：隐私政策功能）
-                SettingsTile(
-                  icon: Icons.description_outlined,
-                  title: l10n.settingsAboutUserAgreement,
-                  subtitle: Text(l10n.settingsAboutUserAgreementDesc),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const PrivacyPolicyPage(),
-                      ),
-                    );
-                  },
+                SettingsSearchAnchor(
+                  id: 'about.user_agreement',
+                  child: SettingsTile(
+                    icon: Icons.description_outlined,
+                    title: l10n.settingsAboutUserAgreement,
+                    subtitle: Text(l10n.settingsAboutUserAgreementDesc),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const PrivacyPolicyPage(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
@@ -190,30 +199,36 @@ class _AboutPageState extends State<AboutPage> {
           SettingsCard(
             child: Column(
               children: [
-                SettingsTile(
-                  icon: Icons.cleaning_services_outlined,
-                  title: l10n.settingsAboutCacheManagement,
-                  subtitle: Text(l10n.settingsAboutCacheManagementDesc),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const CacheManagementPage(),
-                      ),
-                    );
-                  },
+                SettingsSearchAnchor(
+                  id: 'about.cache_management',
+                  child: SettingsTile(
+                    icon: Icons.cleaning_services_outlined,
+                    title: l10n.settingsAboutCacheManagement,
+                    subtitle: Text(l10n.settingsAboutCacheManagementDesc),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const CacheManagementPage(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
                 const Divider(height: 1, indent: 16, endIndent: 16),
-                SettingsTile(
-                  icon: Icons.receipt_long_outlined,
-                  title: l10n.settingsErrorLogTitle,
-                  subtitle: Text(l10n.settingsAboutErrorLogDesc),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const ErrorLogPage(),
-                      ),
-                    );
-                  },
+                SettingsSearchAnchor(
+                  id: 'about.error_log',
+                  child: SettingsTile(
+                    icon: Icons.receipt_long_outlined,
+                    title: l10n.settingsErrorLogTitle,
+                    subtitle: Text(l10n.settingsAboutErrorLogDesc),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const ErrorLogPage(),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
@@ -228,26 +243,33 @@ class _AboutPageState extends State<AboutPage> {
               return SettingsCard(
                 child: Column(
                   children: [
-                    SettingsTile(
-                      icon: Icons.system_update_outlined,
-                      title: l10n.settingsAboutCheckUpdate,
-                      subtitle: Text(l10n.settingsAboutCheckUpdateDesc),
-                      onTap: _checkForUpdate,
+                    SettingsSearchAnchor(
+                      id: 'about.check_update',
+                      child: SettingsTile(
+                        icon: Icons.system_update_outlined,
+                        title: l10n.settingsAboutCheckUpdate,
+                        subtitle: Text(l10n.settingsAboutCheckUpdateDesc),
+                        onTap: _checkForUpdate,
+                      ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsSwitchTile(
-                      icon: Icons.update_outlined,
-                      title: l10n.settingsAboutAutoCheckUpdate,
-                      subtitle: Text(l10n.settingsAboutAutoCheckUpdateDesc),
-                      value: update.autoUpdateEnabled,
-                      onChanged: (v) => update.setAutoUpdateEnabled(v),
+                    SettingsSearchAnchor(
+                      id: 'about.auto_check_update',
+                      child: SettingsSwitchTile(
+                        icon: Icons.update_outlined,
+                        title: l10n.settingsAboutAutoCheckUpdate,
+                        subtitle: Text(l10n.settingsAboutAutoCheckUpdateDesc),
+                        value: update.autoUpdateEnabled,
+                        onChanged: (v) => update.setAutoUpdateEnabled(v),
+                      ),
                     ),
                   ],
                 ),
               );
             },
           ),
-        ],
+          ],
+        ),
       ),
     );
   }

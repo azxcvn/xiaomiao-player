@@ -20,6 +20,7 @@ import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/models/danmaku_server.dart';
 import 'package:moumou/services/danmaku_server_settings.dart';
 import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -54,9 +55,11 @@ class DanmakuServerPage extends StatelessWidget {
       body: ListenableBuilder(
         listenable: settings,
         builder: (context, _) {
-          return ListView(
+          return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
-            children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
               Text(
                 l10n.danmakuServerIntro,
                 style: TextStyle(
@@ -68,9 +71,15 @@ class DanmakuServerPage extends StatelessWidget {
               SettingsCard(
                 child: Column(
                   children: [
-                    _SearchDedupeTile(settings: settings),
+                    SettingsSearchAnchor(
+                      id: 'danmaku.dedupe',
+                      child: _SearchDedupeTile(settings: settings),
+                    ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
-                    _AutoMatchTile(settings: settings),
+                    SettingsSearchAnchor(
+                      id: 'danmaku.auto_match',
+                      child: _AutoMatchTile(settings: settings),
+                    ),
                   ],
                 ),
               ),
@@ -86,7 +95,8 @@ class DanmakuServerPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
-            ],
+              ],
+            ),
           );
         },
       ),
