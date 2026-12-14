@@ -11,7 +11,7 @@ void main() {
           bottomNavigationBar: CapsuleNavBar(
             items: const [
               CapsuleNavItem(
-                icon: Icons.home,
+                iconAsset: 'assets/icons/material_home_rounded_filled.svg',
                 label: '首页',
                 page: SizedBox(),
               ),
@@ -27,6 +27,8 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     // 胶囊导航（Telegram 风格）设计上所有标签都显示，仅样式区分选中态
     expect(find.text('首页'), findsOneWidget);
     expect(find.text('设置'), findsOneWidget);

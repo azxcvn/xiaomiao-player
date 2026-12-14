@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart';
@@ -54,6 +55,13 @@ Future<void> main() async {
   // 崩溃缓存机制：Dart 侧未捕获异常也写入崩溃日志目录（原生 CrashHandler
   // 负责 Java/Kotlin 崩溃；两者同目录，错误日志页统一查看/导出/复制）
   MediaKit.ensureInitialized();
+  // 底部导航使用的 Material Symbols（Apache-2.0）：许可页登记
+  LicenseRegistry.addLicense(() async* {
+    final license = await rootBundle.loadString(
+      'assets/icons/LICENSE-Material-Symbols.txt',
+    );
+    yield LicenseEntryWithLineBreaks(['Material Symbols'], license);
+  });
   // FlutterError（框架层）异常也写日志 —— 必须先于 runApp 挂钩子
   final oldError = FlutterError.onError;
   FlutterError.onError = (details) {
@@ -486,14 +494,15 @@ class _MoumouAppState extends State<MoumouApp> {
               return MainScaffold(
                 items: [
                   CapsuleNavItem(
-                    icon: Icons.home_outlined,
+                    iconAsset: 'assets/icons/material_home_rounded_filled.svg',
                     label: l10n.navHome,
                     page: HomePage(viewSettings: _viewSettings),
                   ),
                   CapsuleNavItem(
                     // 「我的」页：账号 + 设置（对齐手机系统设置的信息架构），
-                    // 图标用联系人头像样式占位（登录后可换成用户头像）
-                    icon: Icons.account_circle_outlined,
+                    // 图标用 Material Symbols Rounded Filled 的 person 占位
+                    // （登录后可换成用户头像）
+                    iconAsset: 'assets/icons/material_person_rounded_filled.svg',
                     label: l10n.navMine,
                     page: SettingsPage(controller: _themeController),
                   ),

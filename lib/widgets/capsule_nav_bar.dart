@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 /// 底部导航项
 class CapsuleNavItem {
-  final IconData icon;
+  final IconData? icon;
+  final String? iconAsset;
   final String label;
   final Widget page;
 
   const CapsuleNavItem({
-    required this.icon,
+    this.icon,
+    this.iconAsset,
     required this.label,
     required this.page,
-  });
+  }) : assert(icon != null || iconAsset != null);
 }
 
 /// Telegram 风格胶囊式底部导航
@@ -110,6 +113,7 @@ class CapsuleNavBar extends StatelessWidget {
                         return Expanded(
                           child: _CapsuleItem(
                             icon: items[index].icon,
+                            iconAsset: items[index].iconAsset,
                             label: items[index].label,
                             selected: index == selectedIndex,
                             onTap: () => onSelected(index),
@@ -129,17 +133,32 @@ class CapsuleNavBar extends StatelessWidget {
 }
 
 class _CapsuleItem extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final String? iconAsset;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   const _CapsuleItem({
     required this.icon,
+    required this.iconAsset,
     required this.label,
     required this.selected,
     required this.onTap,
   });
+
+  Widget _buildIcon(Color color) {
+    final asset = iconAsset;
+    if (asset != null) {
+      return SvgPicture.asset(
+        asset,
+        width: 22,
+        height: 22,
+        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+      );
+    }
+    return Icon(icon, size: 22, color: color);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +171,7 @@ class _CapsuleItem extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 22, color: color),
+          _buildIcon(color),
           const SizedBox(height: 3),
           AnimatedDefaultTextStyle(
             duration: const Duration(milliseconds: 300),
