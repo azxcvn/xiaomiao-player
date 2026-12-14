@@ -552,7 +552,7 @@ abstract class AppLocalizations {
   /// 帧生成面板：前置条件未满足时的提示
   ///
   /// In zh, this message translates to:
-  /// **'当前未开启 GPU-next + Vulkan，帧生成不会生效。请先到「解码」面板打开这两项。'**
+  /// **'当前未开启 GPU-next + Vulkan，帧生成不会生效。请先到「播放设置 → 解码」打开这两项。'**
   String get playerFrameGenUnsupported;
 
   /// 帧生成面板：生效方式提示
@@ -1806,7 +1806,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPlayerVulkanWarning.
   ///
   /// In zh, this message translates to:
-  /// **'视频输出将优先使用 Vulkan 渲染，新建的上下文不再限定 OpenGL ES。\n\n若设备或驱动不支持，会自动回落 OpenGL，不会黑屏。\n\n注意：普通内核下 MediaCodec 直通只对 OpenGL 生效，开 Vulkan 后「硬解+」会直接走硬解拷贝（不再尝试直通）。\n\n切换后需重启播放器（重开视频）生效。'**
+  /// **'视频输出优先使用 Vulkan 渲染；设备或驱动不支持时自动回落 OpenGL，不会黑屏。\n\n开启后「硬解+」会走硬解拷贝（不再尝试直通）；重开视频后生效。'**
   String get settingsPlayerVulkanWarning;
 
   /// 通用单位：秒
@@ -1910,6 +1910,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'不再提示'**
   String get commonDontAskAgain;
+
+  /// 通用：不再提醒（警告确认弹窗的第三个选项）
+  ///
+  /// In zh, this message translates to:
+  /// **'不再提醒'**
+  String get commonDontRemindAgain;
 
   /// 通用按钮：开启（区别于「确定开启」）
   ///

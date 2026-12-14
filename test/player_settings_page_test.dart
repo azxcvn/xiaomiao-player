@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moumou/pages/settings/player_settings_page.dart';
+import 'package:moumou/services/decode_settings.dart';
 import 'package:moumou/services/player_controls_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +16,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     settings.reset();
+    DecodeSettings.instance.resetForTest();
   });
 
   /// 页面很长，「播放行为」组在下半屏：放大测试视口让整页一次性布局完成，
@@ -180,5 +182,72 @@ void main() {
 
     expect(find.text('开启界面跟随重力旋转'), findsNothing);
     expect(settings.followPhoneRotation, isFalse);
+  });
+
+  testWidgets('GPU-next 开启可选「不再提醒」，之后直接启用', (tester) async {
+    await pumpPage(tester);
+    final tile = find.ancestor(
+      of: find.text('启用 GPU-next'),
+      matching: find.byType(ListTile),
+    );
+    await tester.tap(find.descendant(of: tile, matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('不再提醒'), findsOneWidget);
+    await tester.tap(find.text('不再提醒'));
+    await tester.pumpAndSettle();
+
+    expect(DecodeSettings.instance.gpuNext, isTrue);
+    expect(DecodeSettings.instance.gpuNextWarningDismissed, isTrue);
+
+    // 关闭再开启：不再弹确认
+    await tester.tap(find.descendant(of: tile, matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
+    expect(DecodeSettings.instance.gpuNext, isFalse);
+    await tester.tap(find.descendant(of: tile, matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
+    expect(find.text('不再提醒'), findsNothing);
+    expect(DecodeSettings.instance.gpuNext, isTrue);
+  });
+
+  testWidgets('Vulkan 开启可选「不再提醒」，确认文案已精简', (tester) async {
+    await pumpPage(tester);
+    final gpuTile = find.ancestor(
+      of: find.text('启用 GPU-next'),
+      matching: find.byType(ListTile),
+    );
+    await tester.tap(find.descendant(of: gpuTile, matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('确定启用'));
+    await tester.pumpAndSettle();
+    expect(DecodeSettings.instance.gpuNext, isTrue);
+    expect(DecodeSettings.instance.gpuNextWarningDismissed, isFalse);
+
+    final vkTile = find.ancestor(
+      of: find.text('启用 Vulkan'),
+      matching: find.byType(ListTile),
+    );
+    await tester.tap(find.descendant(of: vkTile, matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('不再提醒'), findsOneWidget);
+    final dialog = find.byType(AlertDialog);
+    expect(
+      find.descendant(
+        of: dialog,
+        matching: find.textContaining('自动回落 OpenGL'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dialog, matching: find.textContaining('硬解+')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('MediaCodec'), findsNothing);
+    await tester.tap(find.text('不再提醒'));
+    await tester.pumpAndSettle();
+
+    expect(DecodeSettings.instance.useVulkan, isTrue);
+    expect(DecodeSettings.instance.vulkanWarningDismissed, isTrue);
   });
 }

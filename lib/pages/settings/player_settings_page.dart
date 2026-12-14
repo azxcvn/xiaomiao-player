@@ -9,6 +9,15 @@ import 'package:moumou/utils/app_dialog.dart';
 import 'package:moumou/widgets/seek_bar_style_preview.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 
+/// 解码开关确认弹窗的结果（null = 取消）。
+enum _DecodeWarningChoice {
+  /// 仅本次启用
+  enable,
+
+  /// 启用并以后不再提醒
+  enableAlways,
+}
+
 /// 播放器设置子页：双击手势、快进/快退时长（固定档位 + 点数值原地自定义）、
 /// 音量/亮度手势灵敏度、长按倍速（倍率滑杆，归「手势」组）、
 /// 自动连播 / 播放完毕自动退出（归「播放行为」组）、
@@ -513,64 +522,94 @@ class PlayerSettingsPage extends StatelessWidget {
     }
   }
 
+  /// 解码开关（GPU-next / Vulkan）的风险确认弹窗。
+  ///
+  /// 返回 null = 取消；[enable] = 仅本次启用；[enableAlways] = 启用并
+  /// 以后不再提醒。
+  Future<_DecodeWarningChoice?> _showDecodeWarningDialog(
+    BuildContext context, {
+    required String title,
+    required String body,
+  }) {
+    return showAppDialog<_DecodeWarningChoice>(
+      context: context,
+      builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx);
+        return AlertDialog(
+          title: Text(title),
+          content: Text(
+            body,
+            style: const TextStyle(fontSize: 14, height: 1.5),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () =>
+                  Navigator.of(ctx).pop(_DecodeWarningChoice.enableAlways),
+              child: Text(l10n.commonDontRemindAgain),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(ctx).pop(_DecodeWarningChoice.enable),
+              child: Text(l10n.commonEnable),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   /// 启用 GPU-next 前的二次确认：超分不可用 + 杜比视界提示。
-  /// 仅开启时弹窗（关闭直接生效）；取消则不写设置。
+  /// 仅开启时弹窗（关闭直接生效）；取消则不写设置；「不再提醒」后直接启用。
   Future<void> _onGpuNextChanged(BuildContext context, bool v) async {
+    final decode = DecodeSettings.instance;
     if (!v) {
-      DecodeSettings.instance.setGpuNext(false);
+      await decode.setGpuNext(false);
       return;
     }
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(ctx).settingsPlayerEnableGpuNext),
-        content: Text(
-          AppLocalizations.of(ctx).settingsPlayerGpuNextWarning,
-          style: const TextStyle(fontSize: 14, height: 1.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(AppLocalizations.of(ctx).commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(AppLocalizations.of(ctx).commonEnable),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) DecodeSettings.instance.setGpuNext(true);
+    await decode.ensureLoaded();
+    if (!context.mounted) return;
+    if (!decode.gpuNextWarningDismissed) {
+      final l10n = AppLocalizations.of(context);
+      final choice = await _showDecodeWarningDialog(
+        context,
+        title: l10n.settingsPlayerEnableGpuNext,
+        body: l10n.settingsPlayerGpuNextWarning,
+      );
+      if (choice == null) return;
+      if (choice == _DecodeWarningChoice.enableAlways) {
+        await decode.setGpuNextWarningDismissed(true);
+      }
+    }
+    await decode.setGpuNext(true);
   }
 
   /// 启用 Vulkan 前的二次确认（说明机制与回落行为）。
-  /// 仅开启时弹窗（关闭直接生效）；取消则不写设置。
+  /// 仅开启时弹窗（关闭直接生效）；取消则不写设置；「不再提醒」后直接启用。
   Future<void> _onVulkanChanged(BuildContext context, bool v) async {
+    final decode = DecodeSettings.instance;
     if (!v) {
-      DecodeSettings.instance.setVulkan(false);
+      await decode.setVulkan(false);
       return;
     }
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(ctx).settingsPlayerEnableVulkan),
-        content: Text(
-          AppLocalizations.of(ctx).settingsPlayerVulkanWarning,
-          style: const TextStyle(fontSize: 14, height: 1.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(AppLocalizations.of(ctx).commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(AppLocalizations.of(ctx).commonEnable),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) DecodeSettings.instance.setVulkan(true);
+    await decode.ensureLoaded();
+    if (!context.mounted) return;
+    if (!decode.vulkanWarningDismissed) {
+      final l10n = AppLocalizations.of(context);
+      final choice = await _showDecodeWarningDialog(
+        context,
+        title: l10n.settingsPlayerEnableVulkan,
+        body: l10n.settingsPlayerVulkanWarning,
+      );
+      if (choice == null) return;
+      if (choice == _DecodeWarningChoice.enableAlways) {
+        await decode.setVulkanWarningDismissed(true);
+      }
+    }
+    await decode.setVulkan(true);
   }
 }
 

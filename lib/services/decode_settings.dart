@@ -68,6 +68,10 @@ class DecodeSettings extends ChangeNotifier {
   static const _keyPreset = 'decode_preset';
   static const _keyGpuNext = 'decode_gpu_next';
   static const _keyVulkan = 'decode_vulkan';
+  static const _keyGpuNextWarningDismissed =
+      'decode_gpu_next_warning_dismissed';
+  static const _keyVulkanWarningDismissed =
+      'decode_vulkan_warning_dismissed';
 
   DecodeMode _mode = DecodeMode.hwPlus;
 
@@ -89,6 +93,16 @@ class DecodeSettings extends ChangeNotifier {
   /// 是否在 gpu-next 下启用 Vulkan 后端（gpu-api=vulkan）。
   /// 仅在 [gpuNext] 开启时生效；默认关闭（gpu-next 走 OpenGL）。
   bool get useVulkan => _vulkan;
+
+  bool _gpuNextWarningDismissed = false;
+
+  /// 启用 GPU-next 的风险提示是否已被「不再提醒」抑制。
+  bool get gpuNextWarningDismissed => _gpuNextWarningDismissed;
+
+  bool _vulkanWarningDismissed = false;
+
+  /// 启用 Vulkan 的风险提示是否已被「不再提醒」抑制。
+  bool get vulkanWarningDismissed => _vulkanWarningDismissed;
 
   /// 从磁盘加载
   Future<void> load() async {
@@ -113,6 +127,10 @@ class DecodeSettings extends ChangeNotifier {
     }
     _gpuNext = prefs.getBool(_keyGpuNext) ?? false;
     _vulkan = prefs.getBool(_keyVulkan) ?? false;
+    _gpuNextWarningDismissed =
+        prefs.getBool(_keyGpuNextWarningDismissed) ?? false;
+    _vulkanWarningDismissed =
+        prefs.getBool(_keyVulkanWarningDismissed) ?? false;
     notifyListeners();
   }
 
@@ -154,5 +172,35 @@ class DecodeSettings extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyVulkan, v);
+  }
+
+  /// 记录是否不再提醒 GPU-next 风险提示
+  Future<void> setGpuNextWarningDismissed(bool v) async {
+    await ensureLoaded();
+    if (_gpuNextWarningDismissed == v) return;
+    _gpuNextWarningDismissed = v;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyGpuNextWarningDismissed, v);
+  }
+
+  /// 记录是否不再提醒 Vulkan 风险提示
+  Future<void> setVulkanWarningDismissed(bool v) async {
+    await ensureLoaded();
+    if (_vulkanWarningDismissed == v) return;
+    _vulkanWarningDismissed = v;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyVulkanWarningDismissed, v);
+  }
+
+  /// 测试用：清掉「已加载」标记与内存值（不改磁盘）
+  @visibleForTesting
+  void resetForTest() {
+    _loadFuture = null;
+    _mode = DecodeMode.hwPlus;
+    _preset = DecodePreset.fast;
+    _gpuNext = false;
+    _vulkan = false;
+    _gpuNextWarningDismissed = false;
+    _vulkanWarningDismissed = false;
   }
 }

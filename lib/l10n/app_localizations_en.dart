@@ -235,7 +235,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerFrameGenUnsupported =>
-      'GPU-next + Vulkan is not enabled, so frame generation will not take effect. Turn both on in the \"Decode\" panel first.';
+      'GPU-next + Vulkan are not enabled, so frame generation will not take effect. Turn both on in \"Playback settings → Decoding\" first.';
 
   @override
   String get playerFrameGenApplyHint =>
@@ -908,7 +908,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPlayerVulkanWarning =>
-      'Video output will prefer Vulkan rendering and new contexts are no longer limited to OpenGL ES.\n\nIf the device or driver does not support it, it falls back to OpenGL automatically with no black screen.\n\nNote: with the standard kernel, the MediaCodec direct path only works with OpenGL, so with Vulkan enabled \'HW+\' goes straight to hardware copy (no direct path attempt).\n\nTakes effect after restarting the player (reopening the video).';
+      'Video output prefers Vulkan; if the device or driver does not support it, it falls back to OpenGL automatically with no black screen.\n\nWith Vulkan enabled, \'HW+\' uses hardware copy instead of direct playback; reopen the video to apply.';
 
   @override
   String get commonSeconds => 's';
@@ -970,6 +970,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonDontAskAgain => 'Don\'t ask again';
+
+  @override
+  String get commonDontRemindAgain => 'Don\'t remind again';
 
   @override
   String get commonTurnOnShort => 'Turn on';

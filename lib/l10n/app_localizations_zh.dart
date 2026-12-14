@@ -235,7 +235,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get playerFrameGenUnsupported =>
-      '当前未开启 GPU-next + Vulkan，帧生成不会生效。请先到「解码」面板打开这两项。';
+      '当前未开启 GPU-next + Vulkan，帧生成不会生效。请先到「播放设置 → 解码」打开这两项。';
 
   @override
   String get playerFrameGenApplyHint => '改动立即写入 mpv；若画面异常，重开视频或关掉帧生成即可恢复。';
@@ -872,7 +872,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPlayerVulkanWarning =>
-      '视频输出将优先使用 Vulkan 渲染，新建的上下文不再限定 OpenGL ES。\n\n若设备或驱动不支持，会自动回落 OpenGL，不会黑屏。\n\n注意：普通内核下 MediaCodec 直通只对 OpenGL 生效，开 Vulkan 后「硬解+」会直接走硬解拷贝（不再尝试直通）。\n\n切换后需重启播放器（重开视频）生效。';
+      '视频输出优先使用 Vulkan 渲染；设备或驱动不支持时自动回落 OpenGL，不会黑屏。\n\n开启后「硬解+」会走硬解拷贝（不再尝试直通）；重开视频后生效。';
 
   @override
   String get commonSeconds => '秒';
@@ -930,6 +930,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commonDontAskAgain => '不再提示';
+
+  @override
+  String get commonDontRemindAgain => '不再提醒';
 
   @override
   String get commonTurnOnShort => '开启';
@@ -5333,7 +5336,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get playerFrameGenUnsupported =>
-      '目前未開啟 GPU-next + Vulkan，影格生成不會生效。請先到「解碼」面板開啟這兩項。';
+      '目前未開啟 GPU-next + Vulkan，影格生成不會生效。請先到「播放設定 → 解碼」開啟這兩項。';
 
   @override
   String get playerFrameGenApplyHint => '變更立即寫入 mpv；若畫面異常，重開影片或關掉影格生成即可恢復。';
@@ -5970,7 +5973,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPlayerVulkanWarning =>
-      '影片輸出將優先使用 Vulkan 渲染，新建的上下文不再限定 OpenGL ES。\n\n若裝置或驅動不支援，會自動回落 OpenGL，不會黑屏。\n\n注意：一般核心下 MediaCodec 直通只對 OpenGL 生效，開 Vulkan 後「硬解+」會直接走硬解複製（不再嘗試直通）。\n\n切換後需重新啟動播放器（重開影片）生效。';
+      '影片輸出優先使用 Vulkan 渲染；裝置或驅動不支援時會自動回落 OpenGL，不會黑屏。\n\n開啟後「硬解+」會走硬解複製（不再嘗試直通）；重開影片後生效。';
 
   @override
   String get commonSeconds => '秒';
@@ -6028,6 +6031,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get commonDontAskAgain => '不再提示';
+
+  @override
+  String get commonDontRemindAgain => '不再提醒';
 
   @override
   String get commonTurnOnShort => '開啟';

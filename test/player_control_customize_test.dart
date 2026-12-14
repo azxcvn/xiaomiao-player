@@ -568,4 +568,19 @@ void main() {
     expect(find.text('按钮大小'), findsNothing);
     expect(find.text('画质增强'), findsOneWidget);
   });
+
+  testWidgets('帧生成横竖屏都可加入控制栏', (tester) async {
+    await tester.pumpWidget(wrap(const PlayerCustomizePanel()));
+    await tester.pumpAndSettle();
+    expect(find.text('帧生成'), findsOneWidget);
+
+    await tester.pumpWidget(wrap(const PortraitEditControlPanel()));
+    await tester.pumpAndSettle();
+    expect(find.text('帧生成'), findsOneWidget);
+  });
+
+  test('帧生成不再限定横屏，按钮大小仍限定横屏', () {
+    expect(PlayerTopAction.frameGen.landscapeOnly, isFalse);
+    expect(PlayerTopAction.buttonSize.landscapeOnly, isTrue);
+  });
 }

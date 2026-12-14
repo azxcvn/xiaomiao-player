@@ -60,6 +60,7 @@ import 'package:moumou/services/frame_gen_settings.dart';
 import 'package:moumou/services/danmaku_network_service.dart';
 import 'package:moumou/services/danmaku_search_store.dart';
 import 'package:moumou/services/device_services.dart';
+import 'package:moumou/services/display_frame_rate_service.dart';
 import 'package:moumou/services/fast_thumbnails.dart';
 import 'package:moumou/services/intro_outro_settings.dart';
 import 'package:moumou/services/intro_outro_tracker.dart';
@@ -1481,7 +1482,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
         body: PlayerFlipPanel(session: _session),
       );
 
-  /// 帧生成面板页（仅横屏入口；这里保证面板类动作查表完整）
+  /// 帧生成面板页（顶栏槽位 / 「更多」动作共用）
   PlayerPanelPage _frameGenPanelPage() => PlayerPanelPage(
         title: AppLocalizations.of(context).playerActionFrameGen,
         body: PlayerFrameGenPanel(onApply: _applyFrameGenValue),
@@ -1514,6 +1515,10 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
           );
         }
       }
+      // 帧率联动：把目标帧率告诉系统（同横屏页）
+      await DisplayFrameRateService.apply(
+        value == '0' ? null : int.tryParse(value),
+      );
       await _logFrameGenDiag(native, '写入后');
       for (final sec in [1, 3, 6]) {
         Future<void>.delayed(Duration(seconds: sec), () async {
@@ -1544,6 +1549,9 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
       ..write(' vsync-ratio=${await read('vsync-ratio')}')
       ..write(' container-fps=${await read('container-fps')}')
       ..write(' video-sync=${await read('video-sync')}')
+      ..write(' dropped=${await read('frame-drop-count')}')
+      ..write(' dec-dropped=${await read('decoder-frame-drop-count')}')
+      ..write(' vf-fps=${await read('estimated-vf-fps')}')
       ..write(' info=${await read('motion-interpolation-info')}');
     debugPrint(buf.toString());
   }
@@ -1704,7 +1712,6 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
       case PlayerTopAction.flip:
         return _flipPanelPage();
       case PlayerTopAction.frameGen:
-        // 仅横屏（列表已过滤），这里只保证 switch 完整
         return _frameGenPanelPage();
       default:
         return null;
