@@ -253,10 +253,10 @@ class SmbTransport {
     if (_port == 139) {
       await _ssn139();
     } else {
-      if (_port == 0) {
+      if (_port <= 0) {
         _port = SmbConstants.DEFAULT_PORT; // 445
       }
-      var socket = await Socket.connect(host, SmbConstants.DEFAULT_PORT,
+      var socket = await Socket.connect(host, _port,
           timeout: Duration(milliseconds: config.soTimeout));
       _socket = socket;
       // ignore: unawaited_futures

@@ -830,7 +830,7 @@ packages:
       path: "third_party/smb_connect"
       relative: true
     source: path
-    version: "0.0.9-mk.2"
+    version: "0.0.9-mk.3"
   source_span:
     dependency: transitive
     description:

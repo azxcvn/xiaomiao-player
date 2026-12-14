@@ -29,9 +29,9 @@
 |---|---|
 | 上游包 | `smb_connect` |
 | 基线版本 | **0.0.9**（pub.dev 发布版） |
-| 本地版本 | **0.0.9-mk.2**（`pubspec.yaml`，后缀用于区分本地魔改版） |
+| 本地版本 | **0.0.9-mk.3**（`pubspec.yaml`，后缀用于区分本地魔改版） |
 | 校验方式 | 与 pub 缓存中的 `smb_connect-0.0.9` 逐文件 diff |
-| 差异规模 | **8 个文件**（`lib/` 下）+ `pubspec.yaml`，约 +120 / −276 行 |
+| 差异规模 | **9 个文件**（`lib/` 下）+ `pubspec.yaml` |
 | 依赖差异 | 上游声明 `mutex: ^3.1.0`，本 fork **已移除**（补丁 1 后不再引用） |
 
 对照物（本机路径，升级时换成本机 pub 缓存里的目标版本）：
@@ -164,6 +164,15 @@
   都返回整个 `count` 长度的缓冲区，到末尾会把**一整块零字节**当数据交出去。
 - `readByte()`：读到末尾返回 `-1`（对齐 `dart:io` 语义），不再恒返回 `0`。
 
+### 补丁 9：自定义 SMB 端口（`smb_transport.dart`、`smb_connect.dart`）
+
+- `SmbTransport._negotiate()` 原来只在 `_port == 0` 时回退默认端口，且
+  `Socket.connect` 仍硬编码 `SmbConstants.DEFAULT_PORT`；现在 `_port <= 0`
+  回退 445，并按 `_port` 实际连接。
+- `SmbConnect.pingConnection()` / `connect()` / `connectAuth()` 增加可选
+  命名参数 `port`（默认 `SmbConstants.DEFAULT_PORT`）并透传给
+  `SmbTransport`；非默认端口连接失败时，错误信息附带 `:$port`。
+
 ## 4. 应用层配套（不在本 fork 内，但依赖本 fork）
 
 | 位置 | 作用 |
@@ -207,8 +216,9 @@
   `pubspec.yaml` 删除。`pubspec.lock` 需 `flutter pub get` 后同步（若没有其它包依赖
   `mutex`，它会从 lock 中消失）。
 - ✅ **本地版本号加后缀**：`0.0.9` → **`0.0.9-mk.1`**（补丁 1~5）→ **`0.0.9-mk.2`**
-  （补丁 6~8），与 `third_party/media_kit_libs_android_video` 的 `1.3.8-mk.1` 命名风格
-  统一，便于排查问题时一眼确认跑的是本地魔改版。
+  （补丁 6~8）→ **`0.0.9-mk.3`**（补丁 9），与
+  `third_party/media_kit_libs_android_video` 的 `1.3.8-mk.1` 命名风格统一，
+  便于排查问题时一眼确认跑的是本地魔改版。
 - ⚠️ **有意不做的两件事（勿当遗漏）**：①**不恢复整份 `_checkStatus`**（0.0.9 里已被
   上游整段注释；全量恢复会改变所有命令的错误语义，本 fork 只把「读路径」的错误暴露出来，
   见补丁 7）；②**解码失败即断开连接**（补丁 6c）而不是尝试重新对齐帧——帧内游标位置
@@ -221,7 +231,7 @@
 > | 本地包 | 版本 | 是否采用后缀 |
 > |---|---|---|
 > | `media_kit_libs_android_video` | `1.3.8-mk.1` | ✅ 已采用 |
-> | `smb_connect` | `0.0.9-mk.2` | ✅ 已采用（本次） |
+> | `smb_connect` | `0.0.9-mk.3` | ✅ 已采用（本次） |
 > | `media_kit` | `1.2.6` | ❌ 未加后缀（如需统一可改为 `1.2.6-mk.1`） |
 >
 > ⚠️ 修改任何 `third_party/` 下 path 依赖的版本号后，需跑一次 `flutter pub get`
