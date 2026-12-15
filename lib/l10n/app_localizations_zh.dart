@@ -1289,6 +1289,41 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAboutAutoCheckUpdateDesc => '启动后自动检查新版本';
 
   @override
+  String get settingsSupportGroup => '支持';
+
+  @override
+  String get settingsSupportCoffee => '请我喝咖啡';
+
+  @override
+  String get settingsSupportCoffeeDesc => '如果您喜欢本应用，可以考虑支持其开发。';
+
+  @override
+  String get settingsSupportDialogNote =>
+      '捐赠完全自愿，是否捐赠都不影响功能开发与 Bug 修复，捐赠者和普通用户一视同仁。';
+
+  @override
+  String get settingsSupportAntiCounterfeitTitle => '防伪提示';
+
+  @override
+  String get settingsSupportAntiCounterfeitDesc =>
+      '支付时请核对头像与二维码中心一致、收款人姓名末位为「黔」；若不符，可能下载到了被二改的版本，请勿付款。';
+
+  @override
+  String get settingsSupportWechat => '微信';
+
+  @override
+  String get settingsSupportAlipay => '支付宝';
+
+  @override
+  String get settingsSupportSave => '保存';
+
+  @override
+  String get settingsSupportSaved => '收款码已保存到相册';
+
+  @override
+  String get settingsSupportClose => '关闭';
+
+  @override
   String get settingsAboutFeedbackSubject => '播放器使用反馈';
 
   @override
@@ -6458,6 +6493,41 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsAboutAutoCheckUpdateDesc => '啟動後自動檢查新版本';
+
+  @override
+  String get settingsSupportGroup => '支援';
+
+  @override
+  String get settingsSupportCoffee => '請我喝咖啡';
+
+  @override
+  String get settingsSupportCoffeeDesc => '如果您喜歡本應用，可以考慮支持其開發。';
+
+  @override
+  String get settingsSupportDialogNote =>
+      '捐贈完全自願，是否捐贈都不影響功能開發與 Bug 修復，捐贈者和一般使用者一視同仁。';
+
+  @override
+  String get settingsSupportAntiCounterfeitTitle => '防偽提示';
+
+  @override
+  String get settingsSupportAntiCounterfeitDesc =>
+      '付款時請核對頭像與二維碼中心一致、收款人姓名末位為「黔」；若不符，可能下載到了被二改的版本，請勿付款。';
+
+  @override
+  String get settingsSupportWechat => '微信';
+
+  @override
+  String get settingsSupportAlipay => '支付寶';
+
+  @override
+  String get settingsSupportSave => '儲存';
+
+  @override
+  String get settingsSupportSaved => '收款碼已儲存到相簿';
+
+  @override
+  String get settingsSupportClose => '關閉';
 
   @override
   String get settingsAboutFeedbackSubject => '播放器使用回饋';

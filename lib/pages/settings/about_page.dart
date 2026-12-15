@@ -13,6 +13,7 @@ import 'package:moumou/services/update/update_settings.dart';
 import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
+import 'package:moumou/widgets/support_donation_dialog.dart';
 import 'package:moumou/widgets/update_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -21,7 +22,8 @@ import 'package:url_launcher/url_launcher.dart';
 ///   提交哈希三枚等宽胶囊）；
 /// - 「信息」组：许可证书、用户协议；
 /// - 「工具」组：缓存管理、错误日志；
-/// - 「更新」组：手动检查更新 + 自动检查更新。
+/// - 「更新」组：手动检查更新 + 自动检查更新；
+/// - 「支持」组：请我喝咖啡（展示微信 / 支付宝收款码，可保存到相册）。
 class AboutPage extends StatefulWidget {
   const AboutPage({super.key});
 
@@ -235,7 +237,7 @@ class _AboutPageState extends State<AboutPage> {
             ),
           ),
           const SizedBox(height: 16),
-          // ── 更新组（最后一位）────────────────────────────
+          // ── 更新组 ──────────────────────────────────────
           SettingsGroupTitle(title: l10n.settingsAboutGroupUpdate),
           ListenableBuilder(
             listenable: UpdateSettings.instance,
@@ -268,6 +270,20 @@ class _AboutPageState extends State<AboutPage> {
                 ),
               );
             },
+          ),
+          const SizedBox(height: 16),
+          // ── 支持组（最后一位）────────────────────────────
+          SettingsGroupTitle(title: l10n.settingsSupportGroup),
+          SettingsCard(
+            child: SettingsSearchAnchor(
+              id: 'about.support',
+              child: SettingsTile(
+                symbol: MaterialSymbol.coffee,
+                title: l10n.settingsSupportCoffee,
+                subtitle: Text(l10n.settingsSupportCoffeeDesc),
+                onTap: () => showSupportDonationDialog(context),
+              ),
+            ),
           ),
           ],
         ),

@@ -2577,6 +2577,72 @@ abstract class AppLocalizations {
   /// **'启动后自动检查新版本'**
   String get settingsAboutAutoCheckUpdateDesc;
 
+  /// 关于页：「支持」分组标题
+  ///
+  /// In zh, this message translates to:
+  /// **'支持'**
+  String get settingsSupportGroup;
+
+  /// 关于页：捐赠入口标题
+  ///
+  /// In zh, this message translates to:
+  /// **'请我喝咖啡'**
+  String get settingsSupportCoffee;
+
+  /// 关于页：捐赠入口副标题
+  ///
+  /// In zh, this message translates to:
+  /// **'如果您喜欢本应用，可以考虑支持其开发。'**
+  String get settingsSupportCoffeeDesc;
+
+  /// 捐赠弹窗：顶部说明
+  ///
+  /// In zh, this message translates to:
+  /// **'捐赠完全自愿，是否捐赠都不影响功能开发与 Bug 修复，捐赠者和普通用户一视同仁。'**
+  String get settingsSupportDialogNote;
+
+  /// 捐赠弹窗：防伪提示标题
+  ///
+  /// In zh, this message translates to:
+  /// **'防伪提示'**
+  String get settingsSupportAntiCounterfeitTitle;
+
+  /// 捐赠弹窗：防伪提示正文
+  ///
+  /// In zh, this message translates to:
+  /// **'支付时请核对头像与二维码中心一致、收款人姓名末位为「黔」；若不符，可能下载到了被二改的版本，请勿付款。'**
+  String get settingsSupportAntiCounterfeitDesc;
+
+  /// 捐赠弹窗：微信收款码标签
+  ///
+  /// In zh, this message translates to:
+  /// **'微信'**
+  String get settingsSupportWechat;
+
+  /// 捐赠弹窗：支付宝收款码标签
+  ///
+  /// In zh, this message translates to:
+  /// **'支付宝'**
+  String get settingsSupportAlipay;
+
+  /// 捐赠弹窗：保存收款码按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get settingsSupportSave;
+
+  /// 捐赠弹窗：收款码保存成功提示
+  ///
+  /// In zh, this message translates to:
+  /// **'收款码已保存到相册'**
+  String get settingsSupportSaved;
+
+  /// 捐赠弹窗：关闭按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭'**
+  String get settingsSupportClose;
+
   /// 关于页：邮件反馈的默认主题
   ///
   /// In zh, this message translates to:

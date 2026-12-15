@@ -692,6 +692,15 @@ List<SettingsSearchItem> buildSettingsSearchItems(AppLocalizations l10n) {
     destination: SettingsSearchDestination.about,
     anchorId: 'about.auto_check_update',
   );
+  add(
+    id: 'about.support',
+    title: l10n.settingsSupportCoffee,
+    subtitle: l10n.settingsSupportCoffeeDesc,
+    keywords: '支持 捐赠 打赏 赞助 请我喝咖啡 收款码 donate sponsor coffee',
+    category: otherCategory,
+    destination: SettingsSearchDestination.about,
+    anchorId: 'about.support',
+  );
 
   return items;
 }

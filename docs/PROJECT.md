@@ -239,6 +239,7 @@ lib/
 │   ├── language_picker_dialog.dart # 首启语言选择弹窗（隐私同意后弹一次；三项 简体中文 / 繁體中文 / English，默认简体中文，标题随界面语言）
 │   ├── privacy_policy_dialog.dart # 首次启动隐私门禁弹窗（长文正文按语言取 lib/l10n/legal.dart）
 │   ├── update_dialog.dart       # 更新弹窗（分包选择 + 下载通道 + 立即更新/稍后提醒/忽略）
+│   ├── support_donation_dialog.dart # 「请我喝咖啡」弹窗（微信 / 支付宝收款码 + 保存到相册）
 │   ├── pin_field.dart           # 4 位数字密码输入框（解锁 / 设密码共用）
 │   ├── file_operations_ui.dart  # 文件管理 UI（动作菜单/重命名/删除确认/传输进度）
 │   ├── folder_actions.dart      # 文件管理动作编排（单选 + 多选，四页面共用）
@@ -341,7 +342,7 @@ lib/
 │   │   ├── player_settings_page.dart # 播放器设置子页
 │   │   ├── media_scan_settings_page.dart # 媒体扫描与过滤设置子页
 │   │   ├── danmaku_server_page.dart # 弹幕服务器设置子页
-│   │   ├── about_page.dart           # 关于页
+│   │   ├── about_page.dart           # 关于页（信息 / 工具 / 更新 / 支持）
 │   │   ├── license_page.dart         # 许可证书页
 │   │   ├── privacy_policy_page.dart  # 用户协议页
 │   │   ├── device_info_page.dart     # 设备硬件与编解码能力检测页
@@ -531,6 +532,7 @@ utils（纯工具）    → 只依赖 models
 - **更新**：`UpdateService.checkForUpdate` 比对本地版本与 GitHub Releases 最新版本；`UpdateSettings` 记录自动检查开关与忽略版本。
 - **隐私**：`PrivacyPolicySettings` 首次启动门禁（倒计时 + 勾选同意）；长文正文按语言分文件，入口是 `lib/l10n/legal.dart` 的 `legalTextsFor`。
 - **设备能力**：原生 `DeviceCapabilities` 探测屏幕 HDR、关键编解码器与系统解码器清单。
+- **支持**：关于页「支持」组的「请我喝咖啡」弹窗并排展示微信 / 支付宝收款码，可逐张保存到相册，并提示核对头像与收款人姓名末位；纯自愿，不解锁任何功能。
 
 ### 5.11 多语言（l10n）
 

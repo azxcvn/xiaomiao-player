@@ -898,6 +898,50 @@
   "@settingsAboutAutoCheckUpdateDesc": {
     "description": "关于页：自动检查更新项副标题"
   },
+  "settingsSupportGroup": "支持",
+  "@settingsSupportGroup": {
+    "description": "关于页：「支持」分组标题"
+  },
+  "settingsSupportCoffee": "请我喝咖啡",
+  "@settingsSupportCoffee": {
+    "description": "关于页：捐赠入口标题"
+  },
+  "settingsSupportCoffeeDesc": "如果您喜欢本应用，可以考虑支持其开发。",
+  "@settingsSupportCoffeeDesc": {
+    "description": "关于页：捐赠入口副标题"
+  },
+  "settingsSupportDialogNote": "捐赠完全自愿，是否捐赠都不影响功能开发与 Bug 修复，捐赠者和普通用户一视同仁。",
+  "@settingsSupportDialogNote": {
+    "description": "捐赠弹窗：顶部说明"
+  },
+  "settingsSupportAntiCounterfeitTitle": "防伪提示",
+  "@settingsSupportAntiCounterfeitTitle": {
+    "description": "捐赠弹窗：防伪提示标题"
+  },
+  "settingsSupportAntiCounterfeitDesc": "支付时请核对头像与二维码中心一致、收款人姓名末位为「黔」；若不符，可能下载到了被二改的版本，请勿付款。",
+  "@settingsSupportAntiCounterfeitDesc": {
+    "description": "捐赠弹窗：防伪提示正文"
+  },
+  "settingsSupportWechat": "微信",
+  "@settingsSupportWechat": {
+    "description": "捐赠弹窗：微信收款码标签"
+  },
+  "settingsSupportAlipay": "支付宝",
+  "@settingsSupportAlipay": {
+    "description": "捐赠弹窗：支付宝收款码标签"
+  },
+  "settingsSupportSave": "保存",
+  "@settingsSupportSave": {
+    "description": "捐赠弹窗：保存收款码按钮"
+  },
+  "settingsSupportSaved": "收款码已保存到相册",
+  "@settingsSupportSaved": {
+    "description": "捐赠弹窗：收款码保存成功提示"
+  },
+  "settingsSupportClose": "关闭",
+  "@settingsSupportClose": {
+    "description": "捐赠弹窗：关闭按钮"
+  },
   "settingsAboutFeedbackSubject": "播放器使用反馈",
   "@settingsAboutFeedbackSubject": {
     "description": "关于页：邮件反馈的默认主题"

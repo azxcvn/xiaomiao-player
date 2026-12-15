@@ -1347,6 +1347,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check for a new version on startup';
 
   @override
+  String get settingsSupportGroup => 'Support';
+
+  @override
+  String get settingsSupportCoffee => 'Buy me a coffee';
+
+  @override
+  String get settingsSupportCoffeeDesc =>
+      'If you enjoy this app, consider supporting its development.';
+
+  @override
+  String get settingsSupportDialogNote =>
+      'Donations are completely voluntary. Whether or not you donate, feature development and bug fixes are unaffected; donors and other users are treated the same.';
+
+  @override
+  String get settingsSupportAntiCounterfeitTitle => 'Authenticity check';
+
+  @override
+  String get settingsSupportAntiCounterfeitDesc =>
+      'When paying, make sure the avatar matches the QR code center and the last character of the payee\'s name is “黔”. If not, you may have a modified copy—do not pay.';
+
+  @override
+  String get settingsSupportWechat => 'WeChat';
+
+  @override
+  String get settingsSupportAlipay => 'Alipay';
+
+  @override
+  String get settingsSupportSave => 'Save';
+
+  @override
+  String get settingsSupportSaved => 'Payment QR code saved to the gallery';
+
+  @override
+  String get settingsSupportClose => 'Close';
+
+  @override
   String get settingsAboutFeedbackSubject => 'Player feedback';
 
   @override
