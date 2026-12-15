@@ -35,8 +35,10 @@ class PlayerRightActions extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         _FixedBackgroundButton(
-          icon: locked ? MaterialSymbol.lock : MaterialSymbol.lockOpen,
-          tooltip: locked ? l10n.playerUnlock : l10n.playerLock,
+          // 这是「锁定」动作，固定用上锁图标；锁定后由左右解锁按钮接管
+          // （那里才用解锁图标），这里不随状态切换，避免淡出时闪一下图标。
+          icon: MaterialSymbol.lock,
+          tooltip: l10n.playerLock,
           onPressed: onToggleLock,
         ),
       ],
