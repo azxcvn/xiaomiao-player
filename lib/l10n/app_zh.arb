@@ -3550,13 +3550,45 @@
   "@subtitleWyzieDesc": {
     "description": "字幕来源：Wyzie 说明"
   },
-  "subtitleCustomDesc": "自填接口地址，片名会发送到该地址",
+  "subtitleCustomDesc": "可添加多个接口，片名会发送到当前启用的接口",
   "@subtitleCustomDesc": {
     "description": "字幕来源：自定义说明"
   },
-  "subtitleCustomParams": "自定义参数",
-  "@subtitleCustomParams": {
-    "description": "字幕来源：自定义参数分组"
+  "subtitleCustomEndpointSection": "已添加接口",
+  "@subtitleCustomEndpointSection": {
+    "description": "字幕来源：已添加的自定义接口分组"
+  },
+  "subtitleCustomEndpointAdd": "添加接口",
+  "@subtitleCustomEndpointAdd": {
+    "description": "字幕来源：添加自定义接口"
+  },
+  "subtitleCustomEndpointEdit": "编辑接口",
+  "@subtitleCustomEndpointEdit": {
+    "description": "字幕来源：编辑自定义接口"
+  },
+  "subtitleCustomEndpointDelete": "删除接口",
+  "@subtitleCustomEndpointDelete": {
+    "description": "字幕来源：删除自定义接口"
+  },
+  "subtitleCustomEndpointNameLabel": "接口名称",
+  "@subtitleCustomEndpointNameLabel": {
+    "description": "字幕来源：自定义接口名称"
+  },
+  "subtitleCustomEndpointNameHint": "例：我的接口",
+  "@subtitleCustomEndpointNameHint": {
+    "description": "字幕来源：自定义接口名称输入提示"
+  },
+  "subtitleCustomEndpointDefaultName": "自定义接口",
+  "@subtitleCustomEndpointDefaultName": {
+    "description": "字幕来源：旧数据迁移后的默认接口名称"
+  },
+  "subtitleCustomEndpointEmpty": "还没有自定义接口",
+  "@subtitleCustomEndpointEmpty": {
+    "description": "字幕来源：自定义接口列表为空"
+  },
+  "subtitleCustomEndpointEmptyHint": "点击右下角加号添加接口",
+  "@subtitleCustomEndpointEmptyHint": {
+    "description": "字幕来源：空列表时引导点击速拨加号"
   },
   "subtitleWyzieParams": "Wyzie 参数",
   "@subtitleWyzieParams": {
@@ -3585,10 +3617,6 @@
   "subtitleApiEndpoint": "接口地址",
   "@subtitleApiEndpoint": {
     "description": "字幕来源：自定义接口地址"
-  },
-  "subtitleCustomTestHint": "用一个片名试搜一次，看能否解析出字幕",
-  "@subtitleCustomTestHint": {
-    "description": "字幕来源：测试说明"
   },
   "subtitleTesting": "正在测试…",
   "@subtitleTesting": {
@@ -3661,15 +3689,6 @@
   "@subtitlePaidSource": {
     "description": "字幕来源筛选：付费来源分组"
   },
-  "subtitleCustomSourceHelp": "地址里可用 {placeholder} 作为片名占位（不写占位符则把片名拼到末尾）。\n搜索时片名会发送到你填写的地址，请自行确认该服务的条款与可用性；本应用不内置、也不代理任何第三方字幕服务。",
-  "@subtitleCustomSourceHelp": {
-    "description": "字幕来源：自定义地址说明。{placeholder} 是语法记号，调用点传字面量 {name}（ARB 里的裸花括号会被 gen_l10n 当成占位符，ICU 单引号转义不生效 —— 见 06 遗留）",
-    "placeholders": {
-      "placeholder": {
-        "type": "String"
-      }
-    }
-  },
   "subtitlePlaceholderHelp": "用 {placeholder} 占位片名；没有占位符时片名会拼到末尾。",
   "@subtitlePlaceholderHelp": {
     "description": "字幕来源：自定义地址输入说明。{placeholder} 是语法记号，调用点传字面量 {name}",
@@ -3691,11 +3710,20 @@
   "@subtitleTestNameDesc": {
     "description": "字幕来源：测试弹窗说明"
   },
+  "subtitleTestActiveEndpoint": "当前启用的接口：{name}",
+  "@subtitleTestActiveEndpoint": {
+    "description": "字幕来源：测试弹窗里显示的当前启用接口名",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "subtitleSetWyzieKeyFirst": "请先设置 WYZIE API 密钥",
   "@subtitleSetWyzieKeyFirst": {
     "description": "字幕下载：未设密钥"
   },
-  "subtitleSetCustomUrlFirst": "请先设置自定义字幕地址",
+  "subtitleSetCustomUrlFirst": "请先启用一个自定义字幕接口",
   "@subtitleSetCustomUrlFirst": {
     "description": "字幕下载：未设自定义地址"
   },

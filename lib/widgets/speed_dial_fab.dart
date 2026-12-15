@@ -17,10 +17,14 @@ class SpeedDialAction {
   final String label;
   final VoidCallback onTap;
 
+  /// 是否可点（false 时仍显示、但置灰不响应点击）
+  final bool enabled;
+
   const SpeedDialAction({
     required this.icon,
     required this.label,
     required this.onTap,
+    this.enabled = true,
   });
 }
 
@@ -66,6 +70,7 @@ class _SpeedDialFabState extends State<SpeedDialFab>
   }
 
   void _select(SpeedDialAction action) {
+    if (!action.enabled) return;
     _controller.reverse();
     action.onTap();
   }
@@ -121,6 +126,12 @@ class _SpeedDialFabState extends State<SpeedDialFab>
     double t,
   ) {
     final eased = Curves.easeOutBack.transform(t.clamp(0.0, 1.0));
+    final foreground = action.enabled
+        ? scheme.onSurface
+        : scheme.onSurface.withValues(alpha: 0.38);
+    final accent = action.enabled
+        ? scheme.primary
+        : scheme.onSurface.withValues(alpha: 0.38);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Opacity(
@@ -133,7 +144,7 @@ class _SpeedDialFabState extends State<SpeedDialFab>
             borderRadius: BorderRadius.circular(26),
             child: InkWell(
               borderRadius: BorderRadius.circular(26),
-              onTap: () => _select(action),
+              onTap: action.enabled ? () => _select(action) : null,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -145,7 +156,7 @@ class _SpeedDialFabState extends State<SpeedDialFab>
                     MaterialSymbolIcon(
                       action.icon,
                       size: 20,
-                      color: scheme.primary,
+                      color: accent,
                     ),
                     const SizedBox(width: 8),
                     Text(
@@ -153,7 +164,7 @@ class _SpeedDialFabState extends State<SpeedDialFab>
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: scheme.onSurface,
+                        color: foreground,
                       ),
                     ),
                   ],

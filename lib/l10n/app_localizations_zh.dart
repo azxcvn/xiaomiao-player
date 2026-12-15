@@ -3339,10 +3339,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subtitleWyzieDesc => '经 sub.wyzie.io 搜索，需要 API 密钥';
 
   @override
-  String get subtitleCustomDesc => '自填接口地址，片名会发送到该地址';
+  String get subtitleCustomDesc => '可添加多个接口，片名会发送到当前启用的接口';
 
   @override
-  String get subtitleCustomParams => '自定义参数';
+  String get subtitleCustomEndpointSection => '已添加接口';
+
+  @override
+  String get subtitleCustomEndpointAdd => '添加接口';
+
+  @override
+  String get subtitleCustomEndpointEdit => '编辑接口';
+
+  @override
+  String get subtitleCustomEndpointDelete => '删除接口';
+
+  @override
+  String get subtitleCustomEndpointNameLabel => '接口名称';
+
+  @override
+  String get subtitleCustomEndpointNameHint => '例：我的接口';
+
+  @override
+  String get subtitleCustomEndpointDefaultName => '自定义接口';
+
+  @override
+  String get subtitleCustomEndpointEmpty => '还没有自定义接口';
+
+  @override
+  String get subtitleCustomEndpointEmptyHint => '点击右下角加号添加接口';
 
   @override
   String get subtitleWyzieParams => 'Wyzie 参数';
@@ -3364,9 +3388,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get subtitleApiEndpoint => '接口地址';
-
-  @override
-  String get subtitleCustomTestHint => '用一个片名试搜一次，看能否解析出字幕';
 
   @override
   String get subtitleTesting => '正在测试…';
@@ -3422,11 +3443,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subtitlePaidSource => '付费来源';
 
   @override
-  String subtitleCustomSourceHelp(String placeholder) {
-    return '地址里可用 $placeholder 作为片名占位（不写占位符则把片名拼到末尾）。\n搜索时片名会发送到你填写的地址，请自行确认该服务的条款与可用性；本应用不内置、也不代理任何第三方字幕服务。';
-  }
-
-  @override
   String subtitlePlaceholderHelp(String placeholder) {
     return '用 $placeholder 占位片名；没有占位符时片名会拼到末尾。';
   }
@@ -3441,10 +3457,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subtitleTestNameDesc => '用这个片名请求一次，看能否解析出字幕。';
 
   @override
+  String subtitleTestActiveEndpoint(String name) {
+    return '当前启用的接口：$name';
+  }
+
+  @override
   String get subtitleSetWyzieKeyFirst => '请先设置 WYZIE API 密钥';
 
   @override
-  String get subtitleSetCustomUrlFirst => '请先设置自定义字幕地址';
+  String get subtitleSetCustomUrlFirst => '请先启用一个自定义字幕接口';
 
   @override
   String subtitleDownloadedCount(int count) {
@@ -8489,10 +8510,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get subtitleWyzieDesc => '經 sub.wyzie.io 搜尋，需要 API 金鑰';
 
   @override
-  String get subtitleCustomDesc => '自填介面網址，片名會傳送到該網址';
+  String get subtitleCustomDesc => '可新增多個介面，片名會傳送到目前啟用的介面';
 
   @override
-  String get subtitleCustomParams => '自訂參數';
+  String get subtitleCustomEndpointSection => '已新增介面';
+
+  @override
+  String get subtitleCustomEndpointAdd => '新增介面';
+
+  @override
+  String get subtitleCustomEndpointEdit => '編輯介面';
+
+  @override
+  String get subtitleCustomEndpointDelete => '刪除介面';
+
+  @override
+  String get subtitleCustomEndpointNameLabel => '介面名稱';
+
+  @override
+  String get subtitleCustomEndpointNameHint => '例：我的介面';
+
+  @override
+  String get subtitleCustomEndpointDefaultName => '自訂介面';
+
+  @override
+  String get subtitleCustomEndpointEmpty => '還沒有自訂介面';
+
+  @override
+  String get subtitleCustomEndpointEmptyHint => '點擊右下角加號新增介面';
 
   @override
   String get subtitleWyzieParams => 'Wyzie 參數';
@@ -8514,9 +8559,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get subtitleApiEndpoint => '介面網址';
-
-  @override
-  String get subtitleCustomTestHint => '用一個片名試搜一次，看能否解析出字幕';
 
   @override
   String get subtitleTesting => '正在測試…';
@@ -8572,11 +8614,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get subtitlePaidSource => '付費來源';
 
   @override
-  String subtitleCustomSourceHelp(String placeholder) {
-    return '網址裡可用 $placeholder 作為片名佔位（不寫佔位符則把片名拼到末尾）。\n搜尋時片名會傳送到你填寫的網址，請自行確認該服務的條款與可用性；本應用程式不內建、也不代理任何第三方字幕服務。';
-  }
-
-  @override
   String subtitlePlaceholderHelp(String placeholder) {
     return '用 $placeholder 佔位片名；沒有佔位符時片名會拼到末尾。';
   }
@@ -8591,10 +8628,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get subtitleTestNameDesc => '用這個片名請求一次，看能否解析出字幕。';
 
   @override
+  String subtitleTestActiveEndpoint(String name) {
+    return '目前啟用的介面：$name';
+  }
+
+  @override
   String get subtitleSetWyzieKeyFirst => '請先設定 WYZIE API 金鑰';
 
   @override
-  String get subtitleSetCustomUrlFirst => '請先設定自訂字幕位址';
+  String get subtitleSetCustomUrlFirst => '請先啟用一個自訂字幕介面';
 
   @override
   String subtitleDownloadedCount(int count) {

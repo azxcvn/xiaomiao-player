@@ -6174,14 +6174,62 @@ abstract class AppLocalizations {
   /// 字幕来源：自定义说明
   ///
   /// In zh, this message translates to:
-  /// **'自填接口地址，片名会发送到该地址'**
+  /// **'可添加多个接口，片名会发送到当前启用的接口'**
   String get subtitleCustomDesc;
 
-  /// 字幕来源：自定义参数分组
+  /// 字幕来源：已添加的自定义接口分组
   ///
   /// In zh, this message translates to:
-  /// **'自定义参数'**
-  String get subtitleCustomParams;
+  /// **'已添加接口'**
+  String get subtitleCustomEndpointSection;
+
+  /// 字幕来源：添加自定义接口
+  ///
+  /// In zh, this message translates to:
+  /// **'添加接口'**
+  String get subtitleCustomEndpointAdd;
+
+  /// 字幕来源：编辑自定义接口
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑接口'**
+  String get subtitleCustomEndpointEdit;
+
+  /// 字幕来源：删除自定义接口
+  ///
+  /// In zh, this message translates to:
+  /// **'删除接口'**
+  String get subtitleCustomEndpointDelete;
+
+  /// 字幕来源：自定义接口名称
+  ///
+  /// In zh, this message translates to:
+  /// **'接口名称'**
+  String get subtitleCustomEndpointNameLabel;
+
+  /// 字幕来源：自定义接口名称输入提示
+  ///
+  /// In zh, this message translates to:
+  /// **'例：我的接口'**
+  String get subtitleCustomEndpointNameHint;
+
+  /// 字幕来源：旧数据迁移后的默认接口名称
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义接口'**
+  String get subtitleCustomEndpointDefaultName;
+
+  /// 字幕来源：自定义接口列表为空
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有自定义接口'**
+  String get subtitleCustomEndpointEmpty;
+
+  /// 字幕来源：空列表时引导点击速拨加号
+  ///
+  /// In zh, this message translates to:
+  /// **'点击右下角加号添加接口'**
+  String get subtitleCustomEndpointEmptyHint;
 
   /// 字幕来源：Wyzie 参数分组
   ///
@@ -6224,12 +6272,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'接口地址'**
   String get subtitleApiEndpoint;
-
-  /// 字幕来源：测试说明
-  ///
-  /// In zh, this message translates to:
-  /// **'用一个片名试搜一次，看能否解析出字幕'**
-  String get subtitleCustomTestHint;
 
   /// 字幕来源：测试中
   ///
@@ -6315,12 +6357,6 @@ abstract class AppLocalizations {
   /// **'付费来源'**
   String get subtitlePaidSource;
 
-  /// 字幕来源：自定义地址说明。{placeholder} 是语法记号，调用点传字面量 {name}（ARB 里的裸花括号会被 gen_l10n 当成占位符，ICU 单引号转义不生效 —— 见 06 遗留）
-  ///
-  /// In zh, this message translates to:
-  /// **'地址里可用 {placeholder} 作为片名占位（不写占位符则把片名拼到末尾）。\n搜索时片名会发送到你填写的地址，请自行确认该服务的条款与可用性；本应用不内置、也不代理任何第三方字幕服务。'**
-  String subtitleCustomSourceHelp(String placeholder);
-
   /// 字幕来源：自定义地址输入说明。{placeholder} 是语法记号，调用点传字面量 {name}
   ///
   /// In zh, this message translates to:
@@ -6345,6 +6381,12 @@ abstract class AppLocalizations {
   /// **'用这个片名请求一次，看能否解析出字幕。'**
   String get subtitleTestNameDesc;
 
+  /// 字幕来源：测试弹窗里显示的当前启用接口名
+  ///
+  /// In zh, this message translates to:
+  /// **'当前启用的接口：{name}'**
+  String subtitleTestActiveEndpoint(String name);
+
   /// 字幕下载：未设密钥
   ///
   /// In zh, this message translates to:
@@ -6354,7 +6396,7 @@ abstract class AppLocalizations {
   /// 字幕下载：未设自定义地址
   ///
   /// In zh, this message translates to:
-  /// **'请先设置自定义字幕地址'**
+  /// **'请先启用一个自定义字幕接口'**
   String get subtitleSetCustomUrlFirst;
 
   /// 字幕下载：全部成功提示

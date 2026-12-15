@@ -3499,10 +3499,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subtitleCustomDesc =>
-      'Use your own endpoint; titles are sent to that address';
+      'Add multiple endpoints; titles are sent to the active one';
 
   @override
-  String get subtitleCustomParams => 'Custom parameters';
+  String get subtitleCustomEndpointSection => 'Added endpoints';
+
+  @override
+  String get subtitleCustomEndpointAdd => 'Add endpoint';
+
+  @override
+  String get subtitleCustomEndpointEdit => 'Edit endpoint';
+
+  @override
+  String get subtitleCustomEndpointDelete => 'Delete endpoint';
+
+  @override
+  String get subtitleCustomEndpointNameLabel => 'Endpoint name';
+
+  @override
+  String get subtitleCustomEndpointNameHint => 'e.g. My endpoint';
+
+  @override
+  String get subtitleCustomEndpointDefaultName => 'Custom endpoint';
+
+  @override
+  String get subtitleCustomEndpointEmpty => 'No custom endpoints yet';
+
+  @override
+  String get subtitleCustomEndpointEmptyHint =>
+      'Tap the + button at the bottom right to add one';
 
   @override
   String get subtitleWyzieParams => 'Wyzie parameters';
@@ -3524,10 +3549,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subtitleApiEndpoint => 'Endpoint';
-
-  @override
-  String get subtitleCustomTestHint =>
-      'Try one title to see whether subtitles can be found';
 
   @override
   String get subtitleTesting => 'Testing…';
@@ -3584,11 +3605,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subtitlePaidSource => 'Paid sources';
 
   @override
-  String subtitleCustomSourceHelp(String placeholder) {
-    return 'You can use $placeholder in the URL as a title placeholder (without a placeholder the title is appended to the end).\nTitles are sent to the address you enter, so check that service\'s terms and availability yourself; this app neither bundles nor proxies any third-party subtitle service.';
-  }
-
-  @override
   String subtitlePlaceholderHelp(String placeholder) {
     return 'Use $placeholder as the title placeholder; without it the title is appended to the end.';
   }
@@ -3604,11 +3620,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Requests once with this title to see whether subtitles can be found.';
 
   @override
+  String subtitleTestActiveEndpoint(String name) {
+    return 'Active endpoint: $name';
+  }
+
+  @override
   String get subtitleSetWyzieKeyFirst => 'Set the WYZIE API key first';
 
   @override
   String get subtitleSetCustomUrlFirst =>
-      'Set the custom subtitle endpoint first';
+      'Enable a custom subtitle endpoint first';
 
   @override
   String subtitleDownloadedCount(int count) {

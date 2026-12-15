@@ -87,4 +87,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('最近播放'), findsNothing);
   });
+
+  testWidgets('禁用项仍显示但不可点', (tester) async {
+    var tapped = false;
+    await pump(tester, [
+      SpeedDialAction(
+        icon: MaterialSymbol.networkCheck,
+        label: '测试连接',
+        enabled: false,
+        onTap: () => tapped = true,
+      ),
+    ]);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('测试连接'), findsOneWidget);
+
+    await tester.tap(find.text('测试连接'));
+    await tester.pumpAndSettle();
+    expect(tapped, isFalse);
+    expect(find.text('测试连接'), findsOneWidget, reason: '点禁用项不收起菜单');
+  });
 }

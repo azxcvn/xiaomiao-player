@@ -24,7 +24,8 @@ import 'package:moumou/widgets/settings_ui.dart';
 ///
 /// **来源可切**（[SubtitleSourceSettings] 单选，二选一）：
 /// - `Wyzie`：经 sub.wyzie.io 搜索（需 API 密钥，原有链路）；
-/// - `自定义地址`：请求用户自填的地址模板，响应自动嗅探解析
+/// - `自定义地址`：请求用户保存的接口列表中当前启用的那条，支持多个接口
+///   （同一时间只启用一个），响应自动嗅探解析
 ///   （见 `utils/custom_subtitle_parser.dart`）。
 /// 两条链路都**独立直下**（不进 B 站 DownloadManager），结果统一为
 /// [SubtitleEntry]。

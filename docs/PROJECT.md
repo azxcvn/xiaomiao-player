@@ -97,6 +97,7 @@ lib/
 │   ├── device_decoder.dart    # 设备解码器条目模型（能力详情页用）
 │   ├── wyzie_models.dart      # Wyzie 字幕 API 数据模型
 │   ├── subtitle_entry.dart    # 在线字幕通用条目模型（Wyzie / 自定义源共用）
+│   ├── custom_subtitle_source.dart # 自定义字幕接口配置（名称 + 地址模板）
 │   ├── player_diagnostics.dart # 播放诊断快照模型
 │   ├── bili_playlist.dart     # 番剧播放列表模型（整季剧集 + 按 epId 定位当前集）
 │   ├── subtitle_dir.dart      # 字幕目录条目 + 排序纯函数（目录恒在前）
@@ -205,7 +206,7 @@ lib/
 │   │   ├── wyzie_settings.dart  # 字幕下载设置（密钥/来源/语言/格式/编码）
 │   │   └── wyzie_api.dart       # Wyzie 字幕 API 客户端（搜索 / 下载）
 │   ├── subtitle/                # 在线字幕来源域
-│   │   ├── subtitle_source_settings.dart # 来源单选（Wyzie / 自定义地址）+ 自定义地址模板
+│   │   ├── subtitle_source_settings.dart # 来源单选（Wyzie / 自定义地址）+ 自定义接口列表（开关互斥、可全关）
 │   │   └── custom_subtitle_api.dart      # 自定义地址客户端（通用 GET + 自动嗅探解析）
 │   └── ...                    # 其余服务模块
 ├── widgets/                   # 可复用 UI 组件（跨页面）
@@ -227,7 +228,7 @@ lib/
 │   ├── raw_thumb_image.dart   # RGBA 帧直渲组件（帧切换保持上一帧无缝）
 │   ├── capsule_nav_bar.dart   # 悬浮胶囊导航
 │   ├── main_scaffold.dart     # 主壳（PageView + 悬浮胶囊）
-│   ├── speed_dial_fab.dart    # 首页速拨（最近播放/打开链接/哔哩番剧/网络存储）
+│   ├── speed_dial_fab.dart    # 悬浮速拨按钮（主页入口 + 字幕设置页的添加/测试）
 │   ├── bili_cover_card.dart   # 番剧封面卡片（索引/推荐/时间表共用）
 │   ├── bili_cover_image.dart  # 哔哩哔哩封面图（磁盘缓存 → 下载 → 按显示尺寸解码）
 │   ├── bili_episode_tile.dart # 番剧单集磁贴（内联选集/全屏选集页共用）
@@ -349,9 +350,9 @@ lib/
 │   │   └── cache_management_page.dart# 缓存管理页
 │   ├── subtitle/
 │   │   ├── subtitle_download_page.dart # 影视字幕下载页
-│   │   ├── subtitle_settings_page.dart # 字幕设置子页
+│   │   ├── subtitle_settings_page.dart # 字幕设置子页（自定义接口管理 + 右下角速拨）
 │   │   └── views/
-│   │       └── subtitle_settings_section.dart # 字幕设置区（密钥/来源/语言/格式/编码）
+│   │       └── subtitle_settings_section.dart # 字幕设置区（密钥/来源/接口卡片/语言/格式/编码）
 │   └── vault/
 │       ├── vault_gate_page.dart # 安全文件夹门禁（设密码 / 解锁 / 忘记密码找回）
 │       ├── vault_page.dart      # 安全文件夹列表（播放 / 还原 / 永久删除 / 重置）
@@ -479,7 +480,7 @@ utils（纯工具）    → 只依赖 models
 - **控制器**：`SubtitleService` 单选模型，同步 `track-list` / `sid`，支持增删轨道、写入样式、切轨钉回与失效清理。
 - **中文优先**：默认开启；仅当该视频没有手动选过字幕、也没有外挂字幕时，把默认轨换成中文优先的那条（判定在 `utils/subtitle_language.dart`）。用户选择与「关闭字幕」永不被改。
 - **样式与字体**：`SubtitleSettings` 管理延迟 / 大小 / 位置 / 颜色 / 描边 / 背景框 / 内嵌样式覆盖 / 自定义字体；自定义字体走 libass，字体目录在播放器构造期注入。
-- **影视字幕下载**：两种来源（单选互斥）——`Wyzie`（需 API 密钥）与「自定义字幕地址」（`{name}` 占位，响应由 `custom_subtitle_parser` 嗅探常见列表键与字段名）；结果统一为 `SubtitleEntry`，按关键词搜索、勾选批量下载。仓库不内置任何第三方字幕地址或密钥。
+- **影视字幕下载**：两种来源（单选互斥）——`Wyzie`（需 API 密钥）与「自定义字幕地址」（可保存多个接口，每个有名称与地址模板，开关互斥、同一时间最多启用一个且可全部关闭；`{name}` 占位，响应由 `custom_subtitle_parser` 嗅探常见列表键与字段名）；结果统一为 `SubtitleEntry`，按关键词搜索、勾选批量下载。仓库不内置任何第三方字幕地址或密钥。
 
 ### 5.4 弹幕
 

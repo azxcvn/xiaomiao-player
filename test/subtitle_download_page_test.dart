@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:moumou/models/subtitle_entry.dart';
 import 'package:moumou/models/wyzie_models.dart';
 import 'package:moumou/pages/subtitle/subtitle_download_page.dart';
+import 'package:moumou/pages/subtitle/subtitle_settings_page.dart';
 import 'package:moumou/services/download/download_settings.dart';
 import 'package:moumou/services/subtitle/custom_subtitle_api.dart';
 import 'package:moumou/services/subtitle/subtitle_source_settings.dart';
@@ -166,6 +167,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Finder endpointCard(String name) => find.ancestor(
+        of: find.text(name),
+        matching: find.byType(Card),
+      );
+
+  Finder endpointSwitch(String name) => find.descendant(
+        of: endpointCard(name),
+        matching: find.byType(Switch),
+      );
+
+  Future<void> openFabMenu(WidgetTester tester) async {
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openAddDialog(WidgetTester tester) async {
+    await openFabMenu(tester);
+    await tester.tap(find.text('添加接口'));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('初始态：字幕下载设置入口 + 关键词输入 + 确定按钮 + 目录栏', (tester) async {
     await pumpPage(tester);
 
@@ -191,7 +213,7 @@ void main() {
     expect(find.text('首选编码'), findsOneWidget);
   });
 
-  testWidgets('切到自定义来源：隐藏 Wyzie 五项，显示地址与测试连接', (tester) async {
+  testWidgets('切到自定义来源：显示空状态提示与速拨加号，Wyzie 参数隐藏', (tester) async {
     await pumpPage(tester);
     await openSettings(tester);
 
@@ -200,27 +222,42 @@ void main() {
 
     expect(SubtitleSourceSettings.instance.kind, SubtitleSourceKind.custom);
     expect(find.text('WYZIE API 密钥'), findsNothing, reason: '互斥：非当前来源的参数不显示');
-    expect(find.text('接口地址'), findsOneWidget);
-    expect(find.text('未设置'), findsOneWidget);
+    expect(find.text('自定义参数'), findsNothing);
+    expect(find.text('添加接口'), findsNothing, reason: '操作收进右下角加号菜单');
+    expect(find.text('测试连接'), findsNothing);
+    expect(find.text('还没有自定义接口'), findsOneWidget);
+    expect(find.text('点击右下角加号添加接口'), findsOneWidget);
+    expect(find.text('已添加接口'), findsNothing);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.textContaining('每个接口地址里都可用'), findsNothing);
+
+    // 加号菜单：添加接口始终可用；没有启用接口时测试连接置灰
+    await openFabMenu(tester);
+    expect(find.text('添加接口'), findsOneWidget);
     expect(find.text('测试连接'), findsOneWidget);
+    await tester.tap(find.text('测试连接'), warnIfMissed: false);
+    await tester.pump();
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
 
     // 切回 Wyzie
     await tester.tap(find.text('Wyzie 字幕服务'));
     await tester.pumpAndSettle();
     expect(SubtitleSourceSettings.instance.kind, SubtitleSourceKind.wyzie);
     expect(find.text('WYZIE API 密钥'), findsOneWidget);
-    expect(find.text('接口地址'), findsNothing);
+    expect(find.text('还没有自定义接口'), findsNothing);
+    expect(find.byType(FloatingActionButton), findsNothing);
   });
 
-  testWidgets('自定义来源：地址弹窗保存后摘要显示地址', (tester) async {
+  testWidgets('自定义接口：添加弹窗保存后列表显示名称与地址', (tester) async {
     SharedPreferences.setMockInitialValues({});
     SubtitleSourceSettings.instance.resetForTest();
     await SubtitleSourceSettings.instance.setKind(SubtitleSourceKind.custom);
     await pumpPage(tester);
     await openSettings(tester);
 
-    await tester.tap(find.text('接口地址'));
-    await tester.pumpAndSettle();
+    await openAddDialog(tester);
     // 弹窗内带「如何自定义接口地址」教程入口（点了用外部浏览器打开；测试环境
     // 无处理者 → 静默降级，不得崩）
     expect(find.text('如何自定义接口地址'), findsOneWidget);
@@ -228,13 +265,99 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
 
-    await tester.enterText(
+    final fields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(fields.at(0), '我的接口');
+    await tester.enterText(fields.at(1), 'https://example.com/sub?name={name}');
+    await tester.pump();
+    await tester.tap(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.byType(TextField),
+        matching: find.text('添加'),
       ),
+    );
+    await tester.pumpAndSettle();
+
+    final added = SubtitleSourceSettings.instance.customSources.single;
+    expect(added.name, '我的接口');
+    expect(added.urlTemplate, 'https://example.com/sub?name={name}');
+    expect(SubtitleSourceSettings.instance.activeCustomId, added.id);
+    expect(find.text('我的接口'), findsOneWidget);
+    expect(find.text('https://example.com/sub?name={name}'), findsOneWidget);
+    expect(find.text('已添加接口'), findsOneWidget);
+    expect(find.text('还没有自定义接口'), findsNothing);
+    expect(find.text('点击右下角加号添加接口'), findsNothing);
+    expect(find.text('添加接口'), findsNothing, reason: '菜单已收起，页面不再有添加按钮行');
+    expect(tester.widget<Switch>(endpointSwitch('我的接口')).value, isTrue);
+    expect(
+      SubtitleSourceSettings.instance.customUrlTemplate,
       'https://example.com/sub?name={name}',
     );
+  });
+
+  testWidgets('自定义接口：开关互斥启用（可全关），支持编辑名称地址与删除', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    SubtitleSourceSettings.instance.resetForTest();
+    final source = SubtitleSourceSettings.instance;
+    await source.setKind(SubtitleSourceKind.custom);
+    await source.addCustomSource(
+      name: '接口 A',
+      urlTemplate: 'https://a.test/sub?name={name}',
+    );
+    final a = source.customSources.single;
+    await source.addCustomSource(
+      name: '接口 B',
+      urlTemplate: 'https://b.test/sub?name={name}',
+    );
+    final b = source.customSources.last;
+    expect(source.activeCustomId, b.id);
+
+    await pumpPage(tester);
+    await openSettings(tester);
+    expect(find.text('接口 A'), findsOneWidget);
+    expect(find.text('接口 B'), findsOneWidget);
+    expect(find.text('已添加接口'), findsOneWidget);
+    expect(tester.widget<Switch>(endpointSwitch('接口 A')).value, isFalse);
+    expect(tester.widget<Switch>(endpointSwitch('接口 B')).value, isTrue);
+
+    // 打开 A → B 自动关闭
+    await tester.tap(endpointSwitch('接口 A'));
+    await tester.pumpAndSettle();
+    expect(source.activeCustomId, a.id);
+    expect(tester.widget<Switch>(endpointSwitch('接口 A')).value, isTrue);
+    expect(tester.widget<Switch>(endpointSwitch('接口 B')).value, isFalse);
+
+    // 关闭 A → 允许全部关闭
+    await tester.tap(endpointSwitch('接口 A'));
+    await tester.pumpAndSettle();
+    expect(source.activeCustomId, isNull);
+    expect(tester.widget<Switch>(endpointSwitch('接口 A')).value, isFalse);
+    expect(tester.widget<Switch>(endpointSwitch('接口 B')).value, isFalse);
+
+    // 再打开 A，方便验证编辑启用项 / 删除启用项
+    await tester.tap(endpointSwitch('接口 A'));
+    await tester.pumpAndSettle();
+    expect(source.activeCustomId, a.id);
+
+    // 编辑 A 的名称与地址
+    await tester.tap(
+      find.descendant(
+        of: endpointCard('接口 A'),
+        matching: find.byTooltip('更多操作'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('编辑'));
+    await tester.pumpAndSettle();
+    expect(find.text('编辑接口'), findsOneWidget);
+    final fields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(fields.at(0), '接口 A2');
+    await tester.enterText(fields.at(1), 'https://a2.test/sub?name={name}');
     await tester.tap(
       find.descendant(
         of: find.byType(AlertDialog),
@@ -243,11 +366,105 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(source.customSources.first.id, a.id);
+    expect(source.customSources.first.name, '接口 A2');
     expect(
-      SubtitleSourceSettings.instance.customUrlTemplate,
-      'https://example.com/sub?name={name}',
+      source.customSources.first.urlTemplate,
+      'https://a2.test/sub?name={name}',
     );
-    expect(find.text('接口地址'), findsOneWidget);
+    expect(source.activeCustomId, a.id, reason: '编辑启用项不改变启用状态');
+    expect(find.text('接口 A2'), findsOneWidget);
+
+    // 删除启用项 A2 → 不自动启用剩余的 B（允许全部关闭）
+    await tester.tap(
+      find.descendant(
+        of: endpointCard('接口 A2'),
+        matching: find.byTooltip('更多操作'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('删除'));
+    await tester.pumpAndSettle();
+    expect(find.text('删除接口'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('删除'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(source.customSources.map((e) => e.id), [b.id]);
+    expect(source.activeCustomId, isNull);
+    expect(find.text('接口 A2'), findsNothing);
+    expect(find.text('接口 B'), findsOneWidget);
+    expect(tester.widget<Switch>(endpointSwitch('接口 B')).value, isFalse);
+  });
+
+  testWidgets('自定义接口：加号菜单测试连接只测当前启用接口，弹窗带接口名', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    SubtitleSourceSettings.instance.resetForTest();
+    final source = SubtitleSourceSettings.instance;
+    await source.setKind(SubtitleSourceKind.custom);
+    await source.addCustomSource(
+      name: '接口 A',
+      urlTemplate: 'https://a.test/sub?name={name}',
+    );
+    final a = source.customSources.single;
+    await source.addCustomSource(
+      name: '接口 B',
+      urlTemplate: 'https://b.test/sub?name={name}',
+    );
+    await source.setCustomSourceEnabled(a.id, true);
+
+    final custom = _FakeCustomApi();
+    await tester.pumpWidget(MaterialApp(
+      locale: kTestLocaleZh,
+      localizationsDelegates: kTestLocalizationDelegates,
+      supportedLocales: kTestSupportedLocales,
+      home: SubtitleSettingsPage(customApi: custom),
+    ));
+    await tester.pumpAndSettle();
+
+    await openFabMenu(tester);
+    await tester.tap(find.text('测试连接'));
+    await tester.pumpAndSettle();
+    expect(find.text('当前启用的接口：接口 A'), findsOneWidget);
+
+    final dialog = find.byType(AlertDialog);
+    await tester.enterText(
+      find.descendant(of: dialog, matching: find.byType(TextField)),
+      '查询片名',
+    );
+    await tester.tap(
+      find.descendant(of: dialog, matching: find.text('测试')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(custom.queries, ['查询片名']);
+    expect(custom.templates, ['https://a.test/sub?name={name}']);
+  });
+
+  testWidgets('自定义接口：窄屏下长名称与长地址不溢出', (tester) async {
+    tester.view.physicalSize = const Size(340, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    SubtitleSourceSettings.instance.resetForTest();
+    await SubtitleSourceSettings.instance.setKind(SubtitleSourceKind.custom);
+    await SubtitleSourceSettings.instance.addCustomSource(
+      name: '一个特别特别长的自定义字幕接口名称用来测试窄屏布局',
+      urlTemplate:
+          'https://example.com/a/very/long/subtitle/endpoint/path?title={name}&format=srt',
+    );
+    await pumpPage(tester);
+    await openSettings(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('一个特别特别长的自定义字幕接口名称'), findsOneWidget);
   });
 
   testWidgets('自定义来源未填地址点确定 → toast 提示填地址（不再提示密钥）', (tester) async {
@@ -260,14 +477,22 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('请先设置自定义字幕地址'), findsOneWidget);
+    expect(find.text('请先启用一个自定义字幕接口'), findsOneWidget);
   });
 
   testWidgets('自定义来源搜索：走自定义 API 并渲染结果', (tester) async {
     SubtitleSourceSettings.instance.resetForTest();
     await SubtitleSourceSettings.instance.setKind(SubtitleSourceKind.custom);
-    await SubtitleSourceSettings.instance
-        .setCustomUrlTemplate('https://example.com/s?name={name}');
+    await SubtitleSourceSettings.instance.addCustomSource(
+      name: '接口 A',
+      urlTemplate: 'https://example.com/s?name={name}',
+    );
+    final a = SubtitleSourceSettings.instance.customSources.single;
+    await SubtitleSourceSettings.instance.addCustomSource(
+      name: '接口 B',
+      urlTemplate: 'https://example.com/other?name={name}',
+    );
+    await SubtitleSourceSettings.instance.setCustomSourceEnabled(a.id, true);
     final custom = _FakeCustomApi();
     final written = <String>[];
     final dir = await prepareForSearch(
