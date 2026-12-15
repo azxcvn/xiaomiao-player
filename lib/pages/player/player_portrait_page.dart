@@ -2696,7 +2696,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
                                   ? const SizedBox.shrink()
                                   : Padding(
                                       padding: const EdgeInsets.only(
-                                        left: kPlayerLeftInset,
+                                        left: kPlayerTrackLeftInset,
                                         bottom: 8,
                                       ),
                                       child: ChapterSkipChip(
@@ -2821,7 +2821,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
                   ),
                 // 右侧操作（截图 / 锁定，从右侧滑入；与横屏同款灰黑圆角按钮）
                 Positioned(
-                  right: 12,
+                  right: kPlayerTrackRightInset,
                   top: 0,
                   bottom: 0,
                   child: IgnorePointer(
@@ -2847,7 +2847,9 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(left: 12),
+                        padding: const EdgeInsets.only(
+                          left: kPlayerTrackLeftInset,
+                        ),
                         child: _PortraitUnlockButton(onTap: _unlock),
                       ),
                     ),
@@ -2858,7 +2860,9 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: Padding(
-                        padding: const EdgeInsets.only(right: 12),
+                        padding: const EdgeInsets.only(
+                          right: kPlayerTrackRightInset,
+                        ),
                         child: _PortraitUnlockButton(onTap: _unlock),
                       ),
                     ),

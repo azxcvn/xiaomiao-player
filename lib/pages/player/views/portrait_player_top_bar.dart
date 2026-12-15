@@ -57,7 +57,12 @@ class PortraitPlayerTopBar extends StatelessWidget {
       top: false,
       child: Padding(
         // top 留出空间，远离状态栏/刘海；顶部信息行已单独占一行
-        padding: const EdgeInsets.fromLTRB(kPlayerLeftInset, 4, 4, 4),
+        padding: const EdgeInsets.fromLTRB(
+          kPlayerLeftInset,
+          4,
+          kPlayerLeftInset,
+          4,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

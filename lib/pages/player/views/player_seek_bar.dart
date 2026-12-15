@@ -14,7 +14,8 @@ import 'package:moumou/services/player_controls_settings.dart';
 /// - 拖动/点击判定受 Slider 内部 padding 与手势竞技场影响，体验不稳定。
 ///
 /// 本实现直接绘制轨道与拇指，手势自管（点击轨道即跳转、拖动跟手），
-/// 轨道起点精确落在 [kPlayerLeftInset]、右缘留 20 与底栏对齐。
+/// 轨道起点精确落在 [kPlayerTrackLeftInset]、右缘留 [PlayerSeekBar.rightInset]
+/// 与右侧控制层基准对齐。
 ///
 /// 绘制具体长什么样由 [SeekBarStyle] 决定（经典 / 分段块 / 胶囊，见
 /// `player_seek_bar_painter.dart`）：**手势与命中换算与样式无关**，
@@ -66,8 +67,8 @@ class PlayerSeekBar extends StatefulWidget {
   /// 进度条默认高度（含可点击热区）
   static const double barHeight = 40;
 
-  /// 右缘间距（与底栏按钮行右缘对齐）
-  static const double rightInset = 20;
+  /// 右缘间距（与右侧控制层的可见边缘基准对齐）
+  static const double rightInset = kPlayerTrackRightInset;
 
   @override
   State<PlayerSeekBar> createState() => _PlayerSeekBarState();

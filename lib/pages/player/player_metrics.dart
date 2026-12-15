@@ -18,6 +18,16 @@ const double kPlayerLeftInset = 20;
 /// 三处若各写各的数字就会再次漂移（体检报告 P1-6 的原始症状）。
 const double kPlayerTrackLeftInset = 28;
 
+/// 右侧可见内容基准：与左侧轨道级基准 [kPlayerTrackLeftInset] 对称。
+///
+/// 进度条右端、右侧截图/锁定按钮、锁定态解锁按钮的可见边缘都落在这条
+/// 线上，整个悬浮控制层左右留白一致。
+const double kPlayerTrackRightInset = 28;
+
+/// 底栏右侧行内边距：图标按钮 44dp 触摸盒内的圆底只占 36dp（内缩 4dp），
+/// 行内边距取 28 - 4 = 24，使最右侧按钮的圆底右缘落在 28 基准线。
+const double kPlayerBottomRowRightInset = 24;
+
 /// 竖屏底栏操作行左内边距：38 宽「下一集」盒内 26 号图标居中，
 /// 22 + (38 - 26) / 2 = [kPlayerTrackLeftInset]（见上）。
 const double kPlayerNextRowLeftPadding = 22;

@@ -88,6 +88,7 @@ void main() {
         )
         .painter! as PlayerSeekBarPainter;
     expect(painter.trackLeft, kPlayerTrackLeftInset);
+    expect(PlayerSeekBar.rightInset, kPlayerTrackLeftInset);
     expect(
       seekRect.width - painter.trackLeft - painter.trackWidth,
       PlayerSeekBar.rightInset,

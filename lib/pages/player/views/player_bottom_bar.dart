@@ -155,7 +155,12 @@ class PlayerBottomBar extends StatelessWidget {
             ),
             Padding(
               // 左缘与进度条开端对齐（kPlayerLeftInset），右缘留 20
-              padding: const EdgeInsets.fromLTRB(kPlayerLeftInset, 0, 20, 8),
+              padding: const EdgeInsets.fromLTRB(
+                kPlayerLeftInset,
+                0,
+                kPlayerBottomRowRightInset,
+                8,
+              ),
               child: Row(
                 children: [
                   // 下一集（无兄弟视频时置灰）；48dp 触摸目标与原 IconButton 一致，

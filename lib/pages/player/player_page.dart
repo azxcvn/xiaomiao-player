@@ -4020,7 +4020,7 @@ class _PlayerPageState extends State<PlayerPage>
                                   ? const SizedBox.shrink()
                                   : Padding(
                                       padding: const EdgeInsets.only(
-                                        left: 28,
+                                        left: kPlayerTrackLeftInset,
                                         bottom: 8,
                                       ),
                                       child: ChapterSkipChip(
@@ -4123,7 +4123,9 @@ class _PlayerPageState extends State<PlayerPage>
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: Padding(
-                        padding: const EdgeInsets.only(right: 12),
+                        padding: const EdgeInsets.only(
+                          right: kPlayerTrackRightInset,
+                        ),
                         child: PlayerRightActions(
                           locked: _locked,
                           onScreenshot: _takeScreenshot,
@@ -4156,7 +4158,9 @@ class _PlayerPageState extends State<PlayerPage>
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(left: 12),
+                        padding: const EdgeInsets.only(
+                          left: kPlayerTrackLeftInset,
+                        ),
                         child: _UnlockButton(onTap: _unlock),
                       ),
                     ),
@@ -4167,7 +4171,9 @@ class _PlayerPageState extends State<PlayerPage>
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: Padding(
-                        padding: const EdgeInsets.only(right: 12),
+                        padding: const EdgeInsets.only(
+                          right: kPlayerTrackRightInset,
+                        ),
                         child: _UnlockButton(onTap: _unlock),
                       ),
                     ),

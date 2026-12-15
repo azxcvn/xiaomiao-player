@@ -91,7 +91,7 @@ class PlayerTopBar extends StatelessWidget {
             ),
             // 固定「更多」按钮（竖三点，更符合直觉），距右缘留间距
             Padding(
-              padding: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.only(right: kPlayerLeftInset),
               child: _TopIconButton(
                 symbol: MaterialSymbol.moreVert,
                 tooltip: l10n.commonMore,

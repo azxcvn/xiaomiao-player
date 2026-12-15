@@ -150,6 +150,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('顶栏左右两端留白对称（横屏 / 竖屏）', (tester) async {
+    await tester.pumpWidget(wrap(topBar()));
+    final back = tester.getRect(arrowBackIcon());
+    final more = tester.getRect(symbolIcon(MaterialSymbol.moreVert));
+    expect(back.left, closeTo(800 - more.right, 0.01));
+
+    await tester.pumpWidget(wrap(
+      PortraitPlayerTopBar(
+        title: '标题',
+        onBack: () {},
+        onMore: () {},
+        onActionTap: (_) {},
+      ),
+    ));
+    final pBack = tester.getRect(arrowBackIcon());
+    final pMore = tester.getRect(symbolIcon(MaterialSymbol.moreVert));
+    expect(pBack.left, closeTo(800 - pMore.right, 0.01));
+  });
+
   testWidgets('竖屏顶栏：按钮背景开关不改按钮尺寸与间距', (tester) async {
     final s = PlayerControlsSettings.instance;
     Widget bar() => PortraitPlayerTopBar(

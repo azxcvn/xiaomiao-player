@@ -178,7 +178,7 @@ class PortraitPlayerBottomBar extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(
                 kPlayerNextRowLeftPadding,
                 0,
-                20,
+                kPlayerBottomRowRightInset,
                 10,
               ),
               child: Row(
