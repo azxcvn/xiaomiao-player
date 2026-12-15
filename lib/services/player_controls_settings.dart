@@ -72,6 +72,11 @@ class PlayerControlsSettings extends ChangeNotifier {
   // 章节功能：进度条章节标记（默认开启，工作.md 章节功能）
   static const _keyShowChapterProgress =
       'player_controls_show_chapter_progress';
+  // 书签功能：主进度条上的书签标记（默认开启）
+  static const _keyShowBookmarkMarkers =
+      'player_controls_show_bookmark_markers';
+  static const _keyBookmarkStepSeconds =
+      'player_controls_bookmark_step_seconds';
   // 进度条样式：classic / segmented / capsule（见 models/seek_bar_style.dart）
   static const _keySeekBarStyle = 'player_controls_seek_bar_style';
 
@@ -80,6 +85,10 @@ class PlayerControlsSettings extends ChangeNotifier {
 
   /// 「更多」面板中可启用的动作数量上限
   static const int maxTopActions = 5;
+
+  /// 书签面板快进/快退步长可选档位（秒）
+  static const List<int> bookmarkStepOptions = [1, 3, 5];
+  static const int defaultBookmarkStepSeconds = 3;
 
   /// 快进/快退时长上限（秒）
   static const int maxSeekSeconds = 600;
@@ -235,6 +244,12 @@ class PlayerControlsSettings extends ChangeNotifier {
   /// 显示章节进度条（默认开启）：进度条上标记章节节点、显示当前章节名称
   bool _showChapterProgress = true;
 
+  /// 显示书签标记（默认开启）：主进度条上画书签旗标；与章节开关互相独立
+  bool _showBookmarkMarkers = true;
+
+  /// 书签面板快进/快退步长（秒，默认 3）：1 / 3 / 5
+  int _bookmarkStepSeconds = defaultBookmarkStepSeconds;
+
   /// 进度条样式（默认经典）：播放页横竖屏共用，设置页可选经典/分段块/胶囊
   SeekBarStyle _seekBarStyle = SeekBarStyle.classic;
 
@@ -273,6 +288,8 @@ class PlayerControlsSettings extends ChangeNotifier {
   bool get showTopNetSpeed => _showTopNetSpeed;
   bool get showTopNetType => _showTopNetType;
   bool get showChapterProgress => _showChapterProgress;
+  bool get showBookmarkMarkers => _showBookmarkMarkers;
+  int get bookmarkStepSeconds => _bookmarkStepSeconds;
   SeekBarStyle get seekBarStyle => _seekBarStyle;
 
   /// 启动时加载（main.dart 调用）
@@ -289,6 +306,11 @@ class PlayerControlsSettings extends ChangeNotifier {
     }
     _showProgressLine = prefs.getBool(_keyProgressLine) ?? false;
     _showChapterProgress = prefs.getBool(_keyShowChapterProgress) ?? true;
+    _showBookmarkMarkers = prefs.getBool(_keyShowBookmarkMarkers) ?? true;
+    final bookmarkStep = prefs.getInt(_keyBookmarkStepSeconds);
+    _bookmarkStepSeconds = bookmarkStepOptions.contains(bookmarkStep)
+        ? bookmarkStep!
+        : defaultBookmarkStepSeconds;
     _seekBarStyle = SeekBarStyle.fromStorage(prefs.getString(_keySeekBarStyle));
     // 记忆倍速默认关闭（用户显式开启后才记住上次倍速）
     _rememberSpeed = prefs.getBool(_keyRememberSpeed) ?? false;
@@ -406,6 +428,27 @@ class PlayerControlsSettings extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyShowChapterProgress, v);
+  }
+
+  /// 显示书签标记开关（默认开启）：只控制主进度条上的旗标，不影响书签数据
+  Future<void> setShowBookmarkMarkers(bool v) async {
+    await ensureLoaded();
+    if (_showBookmarkMarkers == v) return;
+    _showBookmarkMarkers = v;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyShowBookmarkMarkers, v);
+  }
+
+  /// 书签面板快进/快退步长：只接受 1 / 3 / 5 秒档位
+  Future<void> setBookmarkStepSeconds(int v) async {
+    if (!bookmarkStepOptions.contains(v)) return;
+    await ensureLoaded();
+    if (_bookmarkStepSeconds == v) return;
+    _bookmarkStepSeconds = v;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_keyBookmarkStepSeconds, v);
   }
 
   /// 进度条样式（默认经典）：横竖屏播放页立即生效（组件每次 build 读这里）
@@ -860,6 +903,8 @@ class PlayerControlsSettings extends ChangeNotifier {
     _showTopNetSpeed = true;
     _showTopNetType = true;
     _showChapterProgress = true;
+    _showBookmarkMarkers = true;
+    _bookmarkStepSeconds = defaultBookmarkStepSeconds;
     _seekBarStyle = SeekBarStyle.classic;
     notifyListeners();
   }

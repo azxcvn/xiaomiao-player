@@ -118,6 +118,9 @@ class PlayerPanel extends StatefulWidget {
   final List<PlayerPanelPage> pages;
   final VoidCallback onClose;
 
+  /// 透明皮肤（书签面板用）：底色只留很浅的一层、不遮住画面
+  final bool transparent;
+
   /// 是否启用进出场/页内切换动画（工作.md 第 7 点：关闭「启用播放界面
   /// 动画」后为 false，面板直接出现/消失、二级页直接切换）
   final bool animate;
@@ -127,6 +130,7 @@ class PlayerPanel extends StatefulWidget {
     required this.pages,
     required this.onClose,
     this.animate = true,
+    this.transparent = false,
   });
 
   @override
@@ -161,6 +165,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
   /// 面板底色（未让位）与让位后的底色：让位时**完全透明**（0%），
   /// 只留清晰的内容部件（如拖动中的滑杆）
   static const Color _panelColor = Color(0xE61C1C1E);
+  static const Color _panelColorTransparent = Color(0x591C1C1E);
   static const Color _panelColorDimmed = Color(0x001C1C1E);
 
   @override
@@ -168,6 +173,8 @@ class _PlayerPanelState extends State<PlayerPanel> {
     // 横屏下不超过 340dp；小屏按 72% 宽收缩
     final width = (MediaQuery.sizeOf(context).width * 0.72).clamp(0.0, 340.0);
     final page = _pages.last;
+    final baseColor =
+        widget.transparent ? _panelColorTransparent : _panelColor;
     // 「让位」：面板底色变淡 + 标题行/内容各自淡出，但内容里显式保留的部件
     // （如拖动中的滑杆）始终满不透明度 —— 全局 AnimatedOpacity 会把滑杆
     // 一起淡掉，做不到「只留滑杆清晰」，所以底色与内容分开处理。
@@ -177,8 +184,8 @@ class _PlayerPanelState extends State<PlayerPanel> {
         alignment: Alignment.centerRight,
         child: TweenAnimationBuilder<Color?>(
           tween: ColorTween(
-            begin: _panelColor,
-            end: dimmed ? _panelColorDimmed : _panelColor,
+            begin: baseColor,
+            end: dimmed ? _panelColorDimmed : baseColor,
           ),
           duration: Duration(milliseconds: widget.animate ? 160 : 0),
           // ⚠️ Material 必须在 Align/SizedBox **之内**：否则它的底色按整屏
@@ -187,7 +194,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
             width: width,
             height: double.infinity,
             child: Material(
-              color: color ?? _panelColor,
+              color: color ?? baseColor,
               borderRadius: const BorderRadius.horizontal(
                 left: Radius.circular(20),
               ),
@@ -287,6 +294,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
               child: panelHeaderTitle(
                 text: page.title,
                 marquee: page.marqueeTitle,
+                shadow: widget.transparent,
               ),
             ),
             IconButton(
@@ -336,11 +344,18 @@ class PlayerPanelDimFade extends StatelessWidget {
 ///   装得下等同普通静态标题（见 [MarqueeText] 的溢出判断）。
 ///
 /// 样式与两个外壳原来的标题完全一致。
-Widget panelHeaderTitle({required String text, bool marquee = false}) {
-  const style = TextStyle(
+Widget panelHeaderTitle({
+  required String text,
+  bool marquee = false,
+  bool shadow = false,
+}) {
+  final style = TextStyle(
     color: Colors.white,
     fontSize: 16,
     fontWeight: FontWeight.w600,
+    shadows: shadow
+        ? const [Shadow(color: Colors.black54, blurRadius: 6)]
+        : null,
   );
   if (!marquee) {
     return Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
@@ -359,13 +374,15 @@ Future<void> showPlayerPanel(
   BuildContext context, {
   required List<PlayerPanelPage> pages,
   bool? animate,
+  bool transparent = false,
 }) {
   final withAnimation = animate ?? PlayerControlsSettings.instance.playerAnimations;
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black.withValues(alpha: 0.35),
+    barrierColor:
+        transparent ? Colors.transparent : Colors.black.withValues(alpha: 0.35),
     transitionDuration: withAnimation
         ? const Duration(milliseconds: 220)
         : Duration.zero,
@@ -374,6 +391,7 @@ Future<void> showPlayerPanel(
     pageBuilder: (context, animation, secondaryAnimation) => PlayerPanel(
       pages: pages,
       animate: withAnimation,
+      transparent: transparent,
       onClose: () => Navigator.of(context).pop(),
     ),
     transitionBuilder: (context, animation, secondaryAnimation, child) {

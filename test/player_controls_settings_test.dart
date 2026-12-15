@@ -39,6 +39,10 @@ void main() {
     expect(s.showThumbnailPreview, isTrue);
     // 显示章节进度条默认开启（工作.md 章节功能）
     expect(s.showChapterProgress, isTrue);
+    // 主进度条书签标记默认开启（独立于章节显示开关）
+    expect(s.showBookmarkMarkers, isTrue);
+    // 书签面板快进/快退步长默认 3 秒
+    expect(s.bookmarkStepSeconds, 3);
     // 「已观看」进度阈值默认 95%
     expect(s.watchThreshold, 0.95);
     // 自动连播 / 播放完毕自动退出默认开启，循环播放默认关闭
@@ -348,6 +352,42 @@ void main() {
     await s.addTopAction(PlayerTopAction.aspect);
     await s.load();
     expect(s.topActions, [PlayerTopAction.subtitle, PlayerTopAction.aspect]);
+  });
+
+  test('书签标记开关：默认开启、独立于章节开关、可持久化', () async {
+    final s = PlayerControlsSettings.instance;
+    await s.setShowChapterProgress(false);
+    expect(s.showBookmarkMarkers, isTrue);
+
+    await s.setShowBookmarkMarkers(false);
+    expect(s.showBookmarkMarkers, isFalse);
+    await s.setShowChapterProgress(true);
+    expect(s.showBookmarkMarkers, isFalse);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('player_controls_show_bookmark_markers'), isFalse);
+    await s.load();
+    expect(s.showBookmarkMarkers, isFalse);
+
+    s.reset();
+    expect(s.showBookmarkMarkers, isTrue);
+  });
+
+  test('书签步长：默认 3 秒、只接受 1/3/5、可持久化', () async {
+    final s = PlayerControlsSettings.instance;
+    await s.setBookmarkStepSeconds(5);
+    expect(s.bookmarkStepSeconds, 5);
+
+    await s.setBookmarkStepSeconds(2); // 非法档位忽略
+    expect(s.bookmarkStepSeconds, 5);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt('player_controls_bookmark_step_seconds'), 5);
+    await s.load();
+    expect(s.bookmarkStepSeconds, 5);
+
+    s.reset();
+    expect(s.bookmarkStepSeconds, 3);
   });
 
   test('快进时长设置并持久化', () async {

@@ -53,7 +53,7 @@ enum PlayerVideoFit {
 /// [implemented] 为 false 的动作是占位入口（音频均衡器/解码之外的未接入项），
 /// 顶栏点击提示「功能即将上线」，待后续接入具体功能。
 /// [implemented] 为 true 的动作：字幕、音频、比例、画中画、听视频、循环播放、
-/// 章节、片头片尾、弹幕（已接入）。
+/// 章节、书签、片头片尾、弹幕（已接入）。
 ///
 /// 注意：倍速（speed）**不在**顶栏动作之列 —— 倍速按钮固定于播放页
 /// 底栏（超分辨率按钮左侧），不支持在顶栏控制栏增加或删除。
@@ -70,7 +70,9 @@ enum PlayerTopAction {
   // 解码：已接入（方案 A，四档 hwdec），点击呼出解码面板
   decode('decode', MaterialSymbol.memory, true),
   // 章节：已接入（工作.md 章节功能），点击呼出章节列表（无章节时提示）
-  chapter('chapter', MaterialSymbol.bookmarks, true),
+  chapter('chapter', MaterialSymbol.toc, true),
+  // 书签：已接入，点击呼出书签面板
+  bookmark('bookmark', MaterialSymbol.bookmarks, true),
   // 投屏：已接入（工作.md 投屏 P0），点击弹设备选择（仅本地文件可投）
   cast('cast', MaterialSymbol.cast, true),
   // v2 新增：pip/listen 已实现（implemented=true）

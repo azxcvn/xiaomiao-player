@@ -477,6 +477,12 @@ abstract class AppLocalizations {
   /// **'章节'**
   String get playerActionChapter;
 
+  /// No description provided for @playerActionBookmark.
+  ///
+  /// In zh, this message translates to:
+  /// **'书签'**
+  String get playerActionBookmark;
+
   /// No description provided for @playerActionCast.
   ///
   /// In zh, this message translates to:
@@ -1538,6 +1544,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'进度条标记章节并显示章节名'**
   String get settingsPlayerChapterProgressBarDesc;
+
+  /// No description provided for @settingsPlayerBookmarkMarkers.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示书签标记'**
+  String get settingsPlayerBookmarkMarkers;
+
+  /// No description provided for @settingsPlayerBookmarkMarkersDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'在主进度条上书签位置显示旗标'**
+  String get settingsPlayerBookmarkMarkersDesc;
 
   /// No description provided for @settingsPlayerGroupChapterBar.
   ///
@@ -4244,6 +4262,54 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'当前视频无章节信息'**
   String get playerNoChapters;
+
+  /// 播放器书签：默认名称（时间为已格式化的时长文本）
+  ///
+  /// In zh, this message translates to:
+  /// **'书签位于 {time}'**
+  String playerBookmarkAtTime(String time);
+
+  /// 播放器书签面板：添加按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'添加'**
+  String get playerBookmarkAdd;
+
+  /// 播放器书签面板：空态
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有书签'**
+  String get playerBookmarkEmpty;
+
+  /// 播放器书签面板：空态提示
+  ///
+  /// In zh, this message translates to:
+  /// **'拖动进度条选好画面，再点「添加」'**
+  String get playerBookmarkEmptyHint;
+
+  /// 播放器书签：重命名弹窗的名称标签
+  ///
+  /// In zh, this message translates to:
+  /// **'书签名称'**
+  String get playerBookmarkNameLabel;
+
+  /// 播放器书签：重命名弹窗的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'留空则使用默认名称'**
+  String get playerBookmarkNameHint;
+
+  /// 播放器书签：快进快退步长按钮/菜单文案
+  ///
+  /// In zh, this message translates to:
+  /// **'{seconds} 秒'**
+  String playerBookmarkStepSeconds(int seconds);
+
+  /// 播放器书签：步长选择按钮提示
+  ///
+  /// In zh, this message translates to:
+  /// **'设置快进快退秒数'**
+  String get playerBookmarkStepSetting;
 
   /// 播放器章节面板：章节总数
   ///

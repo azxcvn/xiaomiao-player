@@ -137,6 +137,7 @@ enum MaterialSymbol {
   taskAlt('task_alt'),
   terminal('terminal'),
   timer('timer'),
+  toc('toc'),
   touchApp('touch_app'),
   translate('translate'),
   tune('tune'),

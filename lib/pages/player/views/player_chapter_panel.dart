@@ -15,7 +15,7 @@ import 'package:moumou/widgets/player_panel.dart';
 /// - 当前章节以主题色高亮（主题色底 + 描边 + 主题色文字加粗 + 播放指示）；
 /// - 面板内 ListenableBuilder 监听 [ChapterTracker]：播放中章节推进时
 ///   高亮实时跟随（与播放列表面板同款「面板局部状态」思路）；
-/// - 点击列表项 → [onSelect] 回调（播放页 seek），随后面板自行关闭。
+/// - 点击列表项 → [onSelect] 回调（播放页 seek），面板保持打开，方便连续切换。
 class PlayerChapterPanel extends StatelessWidget {
   /// 章节状态源（当前章节下标 + 章节列表，实时跟随）
   final ChapterTracker tracker;
@@ -34,9 +34,8 @@ class PlayerChapterPanel extends StatelessWidget {
     this.onPushSubPage,
   });
 
-  void _handleSelect(BuildContext context, ChapterInfo chapter) {
+  void _handleSelect(ChapterInfo chapter) {
     onSelect(chapter);
-    Navigator.of(context).pop();
   }
 
   /// 打开「章节跳段」二级页（优先用页面注入的导航器就地切换）。
@@ -115,7 +114,7 @@ class PlayerChapterPanel extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 6),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),
-                      onTap: () => _handleSelect(context, chapter),
+                      onTap: () => _handleSelect(chapter),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
                         height: 52,

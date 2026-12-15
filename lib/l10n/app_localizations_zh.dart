@@ -198,6 +198,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playerActionChapter => '章节';
 
   @override
+  String get playerActionBookmark => '书签';
+
+  @override
   String get playerActionCast => '投屏';
 
   @override
@@ -733,6 +736,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPlayerChapterProgressBarDesc => '进度条标记章节并显示章节名';
+
+  @override
+  String get settingsPlayerBookmarkMarkers => '显示书签标记';
+
+  @override
+  String get settingsPlayerBookmarkMarkersDesc => '在主进度条上书签位置显示旗标';
 
   @override
   String get settingsPlayerGroupChapterBar => '章节进度条';
@@ -2204,6 +2213,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get playerNoChapters => '当前视频无章节信息';
+
+  @override
+  String playerBookmarkAtTime(String time) {
+    return '书签位于 $time';
+  }
+
+  @override
+  String get playerBookmarkAdd => '添加';
+
+  @override
+  String get playerBookmarkEmpty => '还没有书签';
+
+  @override
+  String get playerBookmarkEmptyHint => '拖动进度条选好画面，再点「添加」';
+
+  @override
+  String get playerBookmarkNameLabel => '书签名称';
+
+  @override
+  String get playerBookmarkNameHint => '留空则使用默认名称';
+
+  @override
+  String playerBookmarkStepSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get playerBookmarkStepSetting => '设置快进快退秒数';
 
   @override
   String playerChapterCount(int count) {
@@ -5311,6 +5348,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get playerActionChapter => '章節';
 
   @override
+  String get playerActionBookmark => '書籤';
+
+  @override
   String get playerActionCast => '投放';
 
   @override
@@ -5846,6 +5886,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPlayerChapterProgressBarDesc => '進度條標記章節並顯示章節名';
+
+  @override
+  String get settingsPlayerBookmarkMarkers => '顯示書籤標記';
+
+  @override
+  String get settingsPlayerBookmarkMarkersDesc => '在主進度條上書籤位置顯示旗標';
 
   @override
   String get settingsPlayerGroupChapterBar => '章節進度條';
@@ -7317,6 +7363,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get playerNoChapters => '當前影片無章節資訊';
+
+  @override
+  String playerBookmarkAtTime(String time) {
+    return '書籤位於 $time';
+  }
+
+  @override
+  String get playerBookmarkAdd => '新增';
+
+  @override
+  String get playerBookmarkEmpty => '還沒有書籤';
+
+  @override
+  String get playerBookmarkEmptyHint => '拖動進度條選好畫面，再點「新增」';
+
+  @override
+  String get playerBookmarkNameLabel => '書籤名稱';
+
+  @override
+  String get playerBookmarkNameHint => '留空則使用預設名稱';
+
+  @override
+  String playerBookmarkStepSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get playerBookmarkStepSetting => '設定快轉倒轉秒數';
 
   @override
   String playerChapterCount(int count) {

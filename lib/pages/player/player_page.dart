@@ -9,6 +9,7 @@ import 'package:moumou/l10n/error_texts.dart';
 import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/models/player_action.dart';
 import 'package:moumou/models/playlist_sort.dart';
+import 'package:moumou/models/bookmark_entry.dart';
 import 'package:moumou/models/bili_media.dart';
 import 'package:moumou/models/bili_playlist.dart';
 import 'package:moumou/models/chapter_info.dart';
@@ -25,6 +26,7 @@ import 'package:moumou/pages/player/views/equalizer_panel.dart';
 import 'package:moumou/pages/player/views/player_ab_loop_panel.dart';
 import 'package:moumou/pages/player/views/player_action_grid.dart';
 import 'package:moumou/pages/player/views/player_bili_playlist_panel.dart';
+import 'package:moumou/pages/player/views/player_bookmark_panel.dart';
 import 'package:moumou/pages/player/views/player_bottom_bar.dart';
 import 'package:moumou/pages/player/views/player_button_size_panel.dart';
 import 'package:moumou/pages/player/views/player_chapter_bar.dart';
@@ -60,6 +62,7 @@ import 'package:moumou/pages/player/views/player_top_bar.dart';
 import 'package:moumou/pages/player/views/player_zoom_restore_chip.dart';
 import 'package:moumou/pages/player/views/subtitle_panel.dart';
 import 'package:moumou/services/audio_service.dart';
+import 'package:moumou/services/bookmark_service.dart';
 import 'package:moumou/services/chapter_tracker.dart';
 import 'package:moumou/services/danmaku_service.dart';
 import 'package:moumou/services/danmaku_network_service.dart';
@@ -189,6 +192,8 @@ class _PlayerPageState extends State<PlayerPage>
   late String _path;
   late String _title;
   bool _controlsVisible = true;
+  /// 书签面板打开期间：控制层保持隐藏（透明面板下不叠控制条）
+  bool _bookmarkPanelOpen = false;
 
   /// 下一次「暂停」事件不呼出控制层（双击暂停专用，一次性）：
   /// 用户双击只是想暂停，控制条不该跟着弹出来（用户反馈）。
@@ -205,6 +210,8 @@ class _PlayerPageState extends State<PlayerPage>
   BiliMedia? _biliMedia;
   Timer? _hideTimer;
   bool _playing = false;
+  /// 播放状态通知器（书签面板底部的播放/暂停按钮及暂停拖动预览用）
+  final ValueNotifier<bool> _playingNotifier = ValueNotifier(false);
   bool _buffering = false;
 
   // ── 播放位置/时长（risk_audit #1）────────────────────────
@@ -252,6 +259,7 @@ class _PlayerPageState extends State<PlayerPage>
     _danmakuController,
     _playlistNotifier,
     _biliSort,
+    BookmarkService.instance,
   ]);
 
   /// 章节状态跟踪器（工作.md 章节功能）：读取章节与跳过片段、跟踪当前
@@ -459,6 +467,13 @@ class _PlayerPageState extends State<PlayerPage>
   /// 网络存储播放用**远端路径**（媒体路径是回环 URL，token 每次都换，
   /// 不能当身份），本地播放与媒体路径一致。见 [playlistKeyOf]。
   String get _playlistKey => playlistKeyOf(_path, _networkSource);
+
+  /// 书签存储键：本地用路径、网络用远端路径、B 站用 cid（都是切集稳定的标识）
+  String get _bookmarkMediaKey {
+    final cid = _biliMedia?.cid;
+    if (cid != null && cid > 0) return 'bili:$cid';
+    return _playlistKey;
+  }
 
   /// 本页自己注册的网络回流地址（网络列表切集时注册的那条），退出时释放。
   /// 入口（网络浏览页）注册的首条流不在这里——那条由浏览页自己释放。
@@ -762,6 +777,7 @@ class _PlayerPageState extends State<PlayerPage>
     //   历史做法是一上来先锁横屏、等 open 完成（0.5–1s）才发现视频是竖屏，
     //   用户会看到「先横屏再转竖屏」的一次多余旋转（用户反馈）。
     _followPhoneRotation = _shouldFollowPhoneOrientation;
+    unawaited(BookmarkService.instance.ensureLoaded());
     unawaited(_applyInitialOrientation());
     _enterFullscreen();
     // 系统「自动旋转」可能在 App 存活期间被改过（通知栏快捷开关不触发
@@ -778,6 +794,7 @@ class _PlayerPageState extends State<PlayerPage>
     _subs.add(
       _player.stream.playing.listen((p) {
         if (!mounted) return;
+        _playingNotifier.value = p;
         setState(() {
           _playing = p;
           // 双击暂停：这次不呼出控制层（见 [_suppressControlsOnNextPause]）；
@@ -792,10 +809,11 @@ class _PlayerPageState extends State<PlayerPage>
                 completed: _player.state.completed,
                 atEnd: isNearPlaybackEnd(_position, _duration),
                 suppressed: suppress,
-              ) &&
-              !p &&
-              !_locked &&
-              !_exiting) {
+            ) &&
+            !p &&
+            !_locked &&
+            !_exiting &&
+            !_bookmarkPanelOpen) {
             _controlsVisible = true;
             _controlsController.forward();
           }
@@ -1501,7 +1519,7 @@ class _PlayerPageState extends State<PlayerPage>
           _controlsController.reverse();
         }
       case AppLifecycleState.resumed:
-        if (mounted && !_locked && !_controlsVisible) {
+        if (mounted && !_locked && !_controlsVisible && !_bookmarkPanelOpen) {
           setState(() => _controlsVisible = true);
           _controlsController.forward();
         }
@@ -1537,7 +1555,7 @@ class _PlayerPageState extends State<PlayerPage>
   /// 播完引起的暂停在 [shouldRevealControlsOnPause] 里一律不呼出；自动暂停
   /// 停在结尾是唯一例外——它确实停在末尾，用户需要看到中央播放键。
   void _revealControls() {
-    if (!mounted || _locked || _exiting) return;
+    if (!mounted || _locked || _exiting || _bookmarkPanelOpen) return;
     setState(() => _controlsVisible = true);
     _controlsController.forward();
   }
@@ -2552,6 +2570,8 @@ class _PlayerPageState extends State<PlayerPage>
         _openLoopPanel();
       case PlayerTopAction.chapter:
         _openChapterPanel();
+      case PlayerTopAction.bookmark:
+        _openBookmarkPanel();
       case PlayerTopAction.introOutro:
         _openIntroOutroPanel();
       case PlayerTopAction.cast:
@@ -2642,6 +2662,10 @@ class _PlayerPageState extends State<PlayerPage>
         // 动作类：先关「更多」面板再弹投屏设备选择（§4.5 不叠加弹窗）
         Navigator.of(panelContext).pop();
         _openCast();
+      case PlayerTopAction.bookmark:
+        // 书签页需要透明皮肤看画面：先关「更多」面板，再单独打开透明面板
+        Navigator.of(panelContext).pop();
+        unawaited(_openBookmarkPanel());
       case PlayerTopAction.diagnostics:
         break; // 已在上方 _panelPageFor 分支处理
       case PlayerTopAction.buttonSize:
@@ -2675,6 +2699,55 @@ class _PlayerPageState extends State<PlayerPage>
   Future<void> _openChapterPanel() async {
     _hideTimer?.cancel();
     await showPlayerPanel(context, pages: [_chapterPanelPage()]);
+    _resetHideTimer();
+  }
+
+  /// 书签面板页（透明皮肤，点击书签只跳转不关闭）
+  PlayerPanelPage _bookmarkPanelPage() => PlayerPanelPage(
+        title: AppLocalizations.of(context).playerActionBookmark,
+        body: PlayerBookmarkPanel(
+          mediaKey: _bookmarkMediaKey,
+          positionListenable: _positionNotifier,
+          durationListenable: _durationNotifier,
+          playingListenable: _playingNotifier,
+          chapterTracker: _chapterTracker,
+          onSeekPreview: (target) => _player.seek(target),
+          onSeekEnd: (target) => _player.seek(target),
+          onTogglePlay: () => unawaited(_togglePlay()),
+        ),
+      );
+
+  /// 打开书签面板（透明皮肤，不遮挡画面）
+  Future<void> _openBookmarkPanel() async {
+    _hideTimer?.cancel();
+    _bookmarkPanelOpen = true;
+    if (_controlsVisible) {
+      setState(() => _controlsVisible = false);
+      _controlsController.reverse();
+    }
+    try {
+      await BookmarkService.instance.ensureLoaded();
+      if (!mounted) return;
+      await showPlayerPanel(
+        context,
+        pages: [_bookmarkPanelPage()],
+        transparent: true,
+      );
+    } finally {
+      _bookmarkPanelOpen = false;
+      if (mounted) {
+        if (!_locked) {
+          setState(() => _controlsVisible = true);
+          _controlsController.forward();
+        }
+        _resetHideTimer();
+      }
+    }
+  }
+
+  /// 点击主进度条上的书签旗标：跳到书签位置（不改变播放/暂停状态）
+  void _seekToBookmark(BookmarkEntry bookmark) {
+    unawaited(_player.seek(Duration(milliseconds: bookmark.timeMs)));
     _resetHideTimer();
   }
 
@@ -3775,6 +3848,7 @@ class _PlayerPageState extends State<PlayerPage>
     _session.dispose();
     _positionNotifier.dispose();
     _durationNotifier.dispose();
+    _playingNotifier.dispose();
     _dragPositionNotifier.dispose();
     _playlistNotifier.dispose();
     _playlistSort.dispose();
@@ -4097,6 +4171,11 @@ class _PlayerPageState extends State<PlayerPage>
                                     ? _chapterTracker.chapters
                                     : const [],
                                 skipSegments: _chapterTracker.skipSegments,
+                                bookmarks: _settings.showBookmarkMarkers
+                                    ? BookmarkService.instance
+                                        .bookmarksFor(_bookmarkMediaKey)
+                                    : const [],
+                                onBookmarkTap: _seekToBookmark,
                                 currentChapterName:
                                     _settings.showChapterProgress
                                         ? _chapterTracker.currentChapterTitle

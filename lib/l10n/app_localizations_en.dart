@@ -198,6 +198,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerActionChapter => 'Chapters';
 
   @override
+  String get playerActionBookmark => 'Bookmarks';
+
+  @override
   String get playerActionCast => 'Cast';
 
   @override
@@ -751,6 +754,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPlayerChapterProgressBarDesc =>
       'Mark chapters on the progress bar and show chapter names';
+
+  @override
+  String get settingsPlayerBookmarkMarkers => 'Show bookmark markers';
+
+  @override
+  String get settingsPlayerBookmarkMarkersDesc =>
+      'Show bookmark flags on the main progress bar';
 
   @override
   String get settingsPlayerGroupChapterBar => 'Chapter progress bar';
@@ -2296,6 +2306,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerNoChapters => 'This video has no chapter info';
+
+  @override
+  String playerBookmarkAtTime(String time) {
+    return 'Bookmark at $time';
+  }
+
+  @override
+  String get playerBookmarkAdd => 'Add';
+
+  @override
+  String get playerBookmarkEmpty => 'No bookmarks yet';
+
+  @override
+  String get playerBookmarkEmptyHint =>
+      'Drag the progress bar to pick a frame, then tap Add';
+
+  @override
+  String get playerBookmarkNameLabel => 'Bookmark name';
+
+  @override
+  String get playerBookmarkNameHint => 'Leave empty for the default name';
+
+  @override
+  String playerBookmarkStepSeconds(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String get playerBookmarkStepSetting => 'Set seek step';
 
   @override
   String playerChapterCount(int count) {

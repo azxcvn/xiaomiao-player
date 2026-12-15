@@ -12,6 +12,7 @@ import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/models/audio_track.dart';
 import 'package:moumou/models/bili_playlist.dart';
 import 'package:moumou/models/bilibili_user.dart';
+import 'package:moumou/models/bookmark_entry.dart';
 import 'package:moumou/models/chapter_info.dart';
 import 'package:moumou/models/danmaku_color_mode.dart';
 import 'package:moumou/models/danmaku_font_mode.dart';
@@ -36,6 +37,7 @@ import 'package:moumou/theme/theme_controller.dart';
 import 'package:moumou/utils/chapter_utils.dart';
 import 'package:moumou/utils/danmaku_episode.dart';
 import 'package:moumou/utils/danmaku_timeline.dart';
+import 'package:moumou/utils/formatters.dart';
 import 'package:moumou/utils/network_sort.dart';
 import 'package:moumou/utils/player_diagnostics.dart';
 import 'package:moumou/utils/retry_policy.dart';
@@ -163,6 +165,7 @@ String playerTopActionLabel(AppLocalizations l10n, PlayerTopAction action) =>
       PlayerTopAction.aspect => l10n.playerActionAspect,
       PlayerTopAction.decode => l10n.playerActionDecode,
       PlayerTopAction.chapter => l10n.playerActionChapter,
+      PlayerTopAction.bookmark => l10n.playerActionBookmark,
       PlayerTopAction.cast => l10n.playerActionCast,
       PlayerTopAction.pip => l10n.playerActionPip,
       PlayerTopAction.listen => l10n.playerActionListen,
@@ -176,6 +179,13 @@ String playerTopActionLabel(AppLocalizations l10n, PlayerTopAction action) =>
       PlayerTopAction.flip => l10n.playerActionFlip,
       PlayerTopAction.frameGen => l10n.playerActionFrameGen,
     };
+
+/// 书签展示名：自定义标题优先，空标题回退「书签位于 mm:ss」
+String bookmarkDisplayTitle(AppLocalizations l10n, BookmarkEntry bookmark) {
+  final title = bookmark.title.trim();
+  if (title.isNotEmpty) return title;
+  return l10n.playerBookmarkAtTime(formatDuration(bookmark.timeMs));
+}
 
 // ── 首页排序 / 字段（ViewSettings）──────────────────────────────
 

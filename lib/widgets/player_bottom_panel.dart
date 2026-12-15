@@ -76,6 +76,9 @@ class PlayerBottomPanel extends StatefulWidget {
   final List<PlayerPanelPage> pages;
   final VoidCallback onClose;
 
+  /// 透明皮肤（书签面板用）：底色只留很浅的一层、不遮住画面
+  final bool transparent;
+
   /// 面板高度占屏幕比例（竖屏下避免盖满画面）
   final double heightFactor;
 
@@ -88,6 +91,7 @@ class PlayerBottomPanel extends StatefulWidget {
     required this.onClose,
     this.heightFactor = 0.42,
     this.animate = true,
+    this.transparent = false,
   });
 
   @override
@@ -97,6 +101,7 @@ class PlayerBottomPanel extends StatefulWidget {
 class _PlayerBottomPanelState extends State<PlayerBottomPanel> {
   /// 面板底色（未让位）与让位后的底色：让位时完全透明（0%）
   static const Color _panelColor = Color(0xFF1C1C1E);
+  static const Color _panelColorTransparent = Color(0x591C1C1E);
   static const Color _panelColorDimmed = Color(0x001C1C1E);
 
   // 保持同一 List 引用（导航器持有它）；外层重建时同步内容
@@ -127,18 +132,20 @@ class _PlayerBottomPanelState extends State<PlayerBottomPanel> {
   Widget build(BuildContext context) {
     final page = _pages.last;
     final panelHeight = MediaQuery.sizeOf(context).height * widget.heightFactor;
+    final baseColor =
+        widget.transparent ? _panelColorTransparent : _panelColor;
     // 「让位」：面板底色变淡 + 内容由页面自己按 PlayerPanelDim 淡出
     // （与横屏 PlayerPanel 同款；全局 AnimatedOpacity 会把滑杆一起淡掉）
     return ValueListenableBuilder<bool>(
       valueListenable: _dimmed,
       builder: (context, dimmed, _) => TweenAnimationBuilder<Color?>(
         tween: ColorTween(
-          begin: _panelColor,
-          end: dimmed ? _panelColorDimmed : _panelColor,
+          begin: baseColor,
+          end: dimmed ? _panelColorDimmed : baseColor,
         ),
         duration: Duration(milliseconds: widget.animate ? 160 : 0),
         builder: (context, color, child) => Material(
-          color: color ?? _panelColor,
+          color: color ?? baseColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           clipBehavior: Clip.antiAlias,
           child: child,
@@ -254,6 +261,7 @@ class _PlayerBottomPanelState extends State<PlayerBottomPanel> {
               child: panelHeaderTitle(
                 text: page.title,
                 marquee: page.marqueeTitle,
+                shadow: widget.transparent,
               ),
             ),
             IconButton(
@@ -282,13 +290,15 @@ Future<void> showPlayerBottomPanel(
   required List<PlayerPanelPage> pages,
   double heightFactor = 0.42,
   bool? animate,
+  bool transparent = false,
 }) {
   final withAnimation = animate ?? PlayerControlsSettings.instance.playerAnimations;
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    barrierColor:
+        transparent ? Colors.transparent : Colors.black.withValues(alpha: 0.45),
     transitionDuration: withAnimation
         ? const Duration(milliseconds: 260)
         : Duration.zero,
@@ -300,6 +310,7 @@ Future<void> showPlayerBottomPanel(
         pages: pages,
         heightFactor: heightFactor,
         animate: withAnimation,
+        transparent: transparent,
         onClose: () => Navigator.of(context).pop(),
       ),
     ),

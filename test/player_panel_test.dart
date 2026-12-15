@@ -24,6 +24,11 @@ void main() {
     for (final a in PlayerTopAction.values) {
       expect(a.icon, isNotNull);
     }
+    expect(
+      PlayerTopAction.bookmark.icon,
+      isNot(PlayerTopAction.chapter.icon),
+      reason: '书签与章节各用各的图标',
+    );
     expect(Icons.tune, isNotNull);
     expect(Icons.restart_alt, isNotNull);
     expect(Icons.more_horiz, isNotNull);

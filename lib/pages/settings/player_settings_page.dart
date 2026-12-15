@@ -269,12 +269,25 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.chapter_progress',
                       child: SettingsTile(
-                        symbol: MaterialSymbol.bookmarks,
+                        symbol: MaterialSymbol.toc,
                         title: l10n.settingsPlayerChapterProgressBar,
                         subtitle: Text(l10n.settingsPlayerChapterProgressBarDesc),
                         trailing: Switch(
                           value: settings.showChapterProgress,
                           onChanged: (v) => settings.setShowChapterProgress(v),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    SettingsSearchAnchor(
+                      id: 'player.bookmark_markers',
+                      child: SettingsTile(
+                        symbol: MaterialSymbol.bookmarks,
+                        title: l10n.settingsPlayerBookmarkMarkers,
+                        subtitle: Text(l10n.settingsPlayerBookmarkMarkersDesc),
+                        trailing: Switch(
+                          value: settings.showBookmarkMarkers,
+                          onChanged: (v) => settings.setShowBookmarkMarkers(v),
                         ),
                       ),
                     ),

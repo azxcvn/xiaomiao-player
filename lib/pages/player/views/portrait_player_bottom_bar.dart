@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
+import 'package:moumou/models/bookmark_entry.dart';
 import 'package:moumou/models/chapter_info.dart';
 import 'package:moumou/pages/player/player_metrics.dart';
 import 'package:moumou/pages/player/views/player_chapter_bar.dart';
@@ -50,6 +51,12 @@ class PortraitPlayerBottomBar extends StatelessWidget {
   final List<ChapterInfo> chapters;
   final List<SkipSegment> skipSegments;
 
+  /// 书签（主进度条旗标；显示开关关闭时传空）
+  final List<BookmarkEntry> bookmarks;
+
+  /// 点击书签旗标跳转
+  final ValueChanged<BookmarkEntry>? onBookmarkTap;
+
   /// 当前章节名称（无章节/开关关闭时为 null，不显示章节名行）
   final String? currentChapterName;
 
@@ -85,6 +92,8 @@ class PortraitPlayerBottomBar extends StatelessWidget {
     this.showListButtonBackground = false,
     this.chapters = const [],
     this.skipSegments = const [],
+    this.bookmarks = const [],
+    this.onBookmarkTap,
     this.currentChapterName,
     this.onChapterTap,
     required this.danmakuOn,
@@ -165,6 +174,8 @@ class PortraitPlayerBottomBar extends StatelessWidget {
               onChangeEnd: onSeekEnd,
               chapters: chapters,
               skipSegments: skipSegments,
+              bookmarks: bookmarks,
+              onBookmarkTap: onBookmarkTap,
               // 与横屏底栏同一几何（B4/P1-6：原先用组件默认 height/trackLeftInset
               // 40/20，两页对齐基准不同）：height 24 让轨道贴近下方控制行，
               // trackLeftInset 让轨道左端与「下一集」图标左缘同一 x

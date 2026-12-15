@@ -96,6 +96,7 @@
   "playerActionAspect": "比例",
   "playerActionDecode": "解码",
   "playerActionChapter": "章节",
+  "playerActionBookmark": "书签",
   "playerActionCast": "投屏",
   "playerActionPip": "画中画",
   "playerActionListen": "听视频",
@@ -430,6 +431,8 @@
   "settingsPlayerPersistentProgressBarDesc": "隐藏控制层后底部显示细线",
   "settingsPlayerChapterProgressBar": "显示章节进度条",
   "settingsPlayerChapterProgressBarDesc": "进度条标记章节并显示章节名",
+  "settingsPlayerBookmarkMarkers": "显示书签标记",
+  "settingsPlayerBookmarkMarkersDesc": "在主进度条上书签位置显示旗标",
   "settingsPlayerGroupChapterBar": "章节进度条",
   "settingsPlayerSeekBarStyleClassic": "经典",
   "settingsPlayerSeekBarStyleClassicDesc": "一道细线，静静向前",
@@ -2051,6 +2054,48 @@
   "playerNoChapters": "当前视频无章节信息",
   "@playerNoChapters": {
     "description": "播放器章节面板：空态"
+  },
+  "playerBookmarkAtTime": "书签位于 {time}",
+  "@playerBookmarkAtTime": {
+    "description": "播放器书签：默认名称（时间为已格式化的时长文本）",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "playerBookmarkAdd": "添加",
+  "@playerBookmarkAdd": {
+    "description": "播放器书签面板：添加按钮"
+  },
+  "playerBookmarkEmpty": "还没有书签",
+  "@playerBookmarkEmpty": {
+    "description": "播放器书签面板：空态"
+  },
+  "playerBookmarkEmptyHint": "拖动进度条选好画面，再点「添加」",
+  "@playerBookmarkEmptyHint": {
+    "description": "播放器书签面板：空态提示"
+  },
+  "playerBookmarkNameLabel": "书签名称",
+  "@playerBookmarkNameLabel": {
+    "description": "播放器书签：重命名弹窗的名称标签"
+  },
+  "playerBookmarkNameHint": "留空则使用默认名称",
+  "@playerBookmarkNameHint": {
+    "description": "播放器书签：重命名弹窗的提示"
+  },
+  "playerBookmarkStepSeconds": "{seconds} 秒",
+  "@playerBookmarkStepSeconds": {
+    "description": "播放器书签：快进快退步长按钮/菜单文案",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "playerBookmarkStepSetting": "设置快进快退秒数",
+  "@playerBookmarkStepSetting": {
+    "description": "播放器书签：步长选择按钮提示"
   },
   "playerChapterCount": "{count, plural, other{共 {count} 章}}",
   "@playerChapterCount": {

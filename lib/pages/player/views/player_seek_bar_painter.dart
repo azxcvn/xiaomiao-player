@@ -2,8 +2,50 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:moumou/models/bookmark_entry.dart';
 import 'package:moumou/models/chapter_info.dart';
 import 'package:moumou/models/seek_bar_style.dart';
+
+/// 书签旗标中心距小于此值（dp）时合并成一个带数量角标的标记（点开再选）。
+const double kBookmarkMarkerMergeDistance = 10;
+
+/// 书签标记的点击半径（dp）
+const double kBookmarkMarkerHitRadius = 12;
+
+/// 合并后的书签标记组：标记画在 [x]，组内按时间升序
+class BookmarkMarkerGroup {
+  final double x;
+  final List<BookmarkEntry> bookmarks;
+
+  const BookmarkMarkerGroup(this.x, this.bookmarks);
+}
+
+/// 把书签按轨道比例布局，接近的合并成一组（点击时再展开选择）。
+///
+/// 只负责几何：时间落在时长内的书签才画；不修改传入列表。
+List<BookmarkMarkerGroup> layoutBookmarkMarkers({
+  required List<BookmarkEntry> bookmarks,
+  required double durationMs,
+  required double trackLeft,
+  required double trackWidth,
+}) {
+  if (bookmarks.isEmpty || durationMs <= 0 || trackWidth <= 0) {
+    return const [];
+  }
+  final sorted = [...bookmarks]..sort((a, b) => a.timeMs.compareTo(b.timeMs));
+  final groups = <BookmarkMarkerGroup>[];
+  for (final bookmark in sorted) {
+    if (bookmark.timeMs < 0 || bookmark.timeMs > durationMs) continue;
+    final x = trackLeft + trackWidth * (bookmark.timeMs / durationMs).clamp(0.0, 1.0);
+    if (groups.isNotEmpty &&
+        x - groups.last.x <= kBookmarkMarkerMergeDistance) {
+      groups.last.bookmarks.add(bookmark);
+    } else {
+      groups.add(BookmarkMarkerGroup(x, [bookmark]));
+    }
+  }
+  return groups;
+}
 
 /// 播放器进度条的绘制层（三种样式）。
 ///
@@ -29,6 +71,8 @@ class PlayerSeekBarPainter extends CustomPainter {
     required this.durationMs,
     required this.chapters,
     required this.skipSegments,
+    this.bookmarks = const [],
+    this.bookmarkLaneHeight = 0,
     required this.trackLeft,
     required this.trackWidth,
     required this.scheme,
@@ -45,6 +89,10 @@ class PlayerSeekBarPainter extends CustomPainter {
 
   final List<ChapterInfo> chapters;
   final List<SkipSegment> skipSegments;
+  final List<BookmarkEntry> bookmarks;
+
+  /// 为书签旗标额外留出的顶部高度（由 [PlayerSeekBarPainter.bookmarkLaneHeightFor] 算）
+  final double bookmarkLaneHeight;
 
   /// 轨道左端 x（相对组件左缘）
   final double trackLeft;
@@ -64,13 +112,41 @@ class PlayerSeekBarPainter extends CustomPainter {
   static const double _segmentedRadius = 3;
   static const double _capsuleHeight = 11;
 
+  /// 旗标离组件顶部的最小距离 / 旗标本体高度 / 旗标底边离轨道顶部的空隙
+  static const double _bookmarkFlagTopMargin = 1.5;
+  static const double _bookmarkFlagHeight = 8;
+  static const double _bookmarkMarkerGap = 4;
+
+  /// 旗标层的最小额外高度：保证最厚的胶囊轨上方也放得下旗标。
+  ///
+  /// 轨道本身在剩余区域居中，因此不改变轨道下方控制行的相对位置。
+  static double bookmarkLaneHeightFor(double barHeight) {
+    const needed = _bookmarkFlagTopMargin +
+        _bookmarkFlagHeight +
+        _bookmarkMarkerGap +
+        _capsuleHeight / 2;
+    final lane = needed - barHeight / 2;
+    return lane > 0 ? lane : 0;
+  }
+
+  /// 当前样式的轨道半高（点击命中区用）
+  static double trackHalfHeight(SeekBarStyle style) => switch (style) {
+        SeekBarStyle.classic => _classicHeight / 2,
+        SeekBarStyle.segmented => _segmentedHeight / 2,
+        SeekBarStyle.capsule => _capsuleHeight / 2,
+      };
+
   /// 分段块的最小可画宽度（dp）：再窄就不留缝，否则一屏几十章会碎成马赛克
   static const double _minBlockWidth = 4;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (trackWidth <= 0 || size.height <= 0) return;
-    final cy = size.height / 2;
+    // 有书签时顶部留出旗标层；轨道在剩余区域居中，下方控制行的距离不变
+    final lane = bookmarks.isEmpty
+        ? 0.0
+        : math.min(bookmarkLaneHeight, size.height);
+    final cy = lane + (size.height - lane) / 2;
     final left = trackLeft;
     final right = trackLeft + trackWidth;
     final fraction = _fraction;
@@ -87,6 +163,7 @@ class PlayerSeekBarPainter extends CustomPainter {
       case SeekBarStyle.capsule:
         _paintCapsule(canvas, cy, left, right, fraction);
     }
+    _paintBookmarkMarkers(canvas, cy);
   }
 
   double get _fraction =>
@@ -208,6 +285,82 @@ class PlayerSeekBarPainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
     );
     canvas.drawCircle(Offset(px, cy), 6, Paint()..color = scheme.primary);
+  }
+
+  // ── 书签旗标（三种样式共用，位于轨道上方）──────────────
+  double _trackTopFor(double cy) => switch (style) {
+        SeekBarStyle.classic => cy - _classicHeight / 2,
+        SeekBarStyle.segmented => cy - _segmentedHeight / 2,
+        SeekBarStyle.capsule => cy - _capsuleHeight / 2,
+      };
+
+  void _paintBookmarkMarkers(Canvas canvas, double cy) {
+    if (bookmarks.isEmpty) return;
+    final groups = layoutBookmarkMarkers(
+      bookmarks: bookmarks,
+      durationMs: durationMs,
+      trackLeft: trackLeft,
+      trackWidth: trackWidth,
+    );
+    final trackTop = _trackTopFor(cy);
+    // 旗标贴近轨道上方留 4dp；三种样式都按自己的轨道顶高度定位。
+    final top = math.max(
+      _bookmarkFlagTopMargin,
+      trackTop - _bookmarkMarkerGap - _bookmarkFlagHeight,
+    );
+    final bottom = top + _bookmarkFlagHeight;
+    final notchY = bottom - 2.0;
+    final fill = Paint()..color = scheme.primary;
+    final outline = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = Colors.white.withValues(alpha: 0.9);
+
+    for (final group in groups) {
+      final x = group.x;
+      final path = Path()
+        ..moveTo(x - 4, top + 1.5)
+        ..quadraticBezierTo(x - 4, top, x - 2.5, top)
+        ..lineTo(x + 2.5, top)
+        ..quadraticBezierTo(x + 4, top, x + 4, top + 1.5)
+        ..lineTo(x + 4, bottom)
+        ..lineTo(x, notchY)
+        ..lineTo(x - 4, bottom)
+        ..close();
+      canvas.drawPath(path, fill);
+      canvas.drawPath(path, outline);
+
+      if (group.bookmarks.length > 1) {
+        final center = Offset(x + 4.4, top + 4.6);
+        canvas.drawCircle(
+          center,
+          4.5,
+          Paint()..color = Colors.white.withValues(alpha: 0.95),
+        );
+        final text = group.bookmarks.length > 9
+            ? '9+'
+            : '${group.bookmarks.length}';
+        final painter = TextPainter(
+          text: TextSpan(
+            text: text,
+            style: TextStyle(
+              color: scheme.primary,
+              fontSize: text.length > 1 ? 6 : 7,
+              fontWeight: FontWeight.w800,
+              height: 1,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        painter.paint(
+          canvas,
+          Offset(
+            center.dx - painter.width / 2,
+            center.dy - painter.height / 2,
+          ),
+        );
+      }
+    }
   }
 
   // ── 分段块 ──────────────────────────────────────────────
@@ -393,9 +546,11 @@ class PlayerSeekBarPainter extends CustomPainter {
       oldDelegate.durationMs != durationMs ||
       oldDelegate.trackLeft != trackLeft ||
       oldDelegate.trackWidth != trackWidth ||
+      oldDelegate.bookmarkLaneHeight != bookmarkLaneHeight ||
       oldDelegate.interacting != interacting ||
       oldDelegate.scheme != scheme ||
       !listEquals(oldDelegate.chapters, chapters) ||
+      !listEquals(oldDelegate.bookmarks, bookmarks) ||
       !listEquals(oldDelegate.skipSegments, skipSegments);
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
+import 'package:moumou/models/bookmark_entry.dart';
 import 'package:moumou/models/chapter_info.dart';
 import 'package:moumou/pages/player/player_metrics.dart';
 import 'package:moumou/pages/player/views/player_chapter_bar.dart';
@@ -55,6 +56,12 @@ class PlayerBottomBar extends StatelessWidget {
   final List<ChapterInfo> chapters;
   final List<SkipSegment> skipSegments;
 
+  /// 书签（主进度条旗标；显示开关关闭时传空）
+  final List<BookmarkEntry> bookmarks;
+
+  /// 点击书签旗标跳转
+  final ValueChanged<BookmarkEntry>? onBookmarkTap;
+
   /// 当前章节名称（无章节/开关关闭时为 null，不显示章节名行）
   final String? currentChapterName;
 
@@ -90,6 +97,8 @@ class PlayerBottomBar extends StatelessWidget {
     this.showListButtonBackground = false,
     this.chapters = const [],
     this.skipSegments = const [],
+    this.bookmarks = const [],
+    this.onBookmarkTap,
     this.currentChapterName,
     this.onChapterTap,
     required this.danmakuOn,
@@ -150,6 +159,8 @@ class PlayerBottomBar extends StatelessWidget {
               onChangeEnd: onSeekEnd,
               chapters: chapters,
               skipSegments: skipSegments,
+              bookmarks: bookmarks,
+              onBookmarkTap: onBookmarkTap,
               height: 24,
               trackLeftInset: kPlayerTrackLeftInset,
             ),

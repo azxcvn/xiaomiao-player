@@ -13,6 +13,7 @@ import 'package:moumou/pages/settings/settings_page.dart';
 import 'package:moumou/services/app_font_settings.dart';
 import 'package:moumou/services/app_locale_settings.dart';
 import 'package:moumou/services/bilibili/bili_account.dart';
+import 'package:moumou/services/bookmark_service.dart';
 import 'package:moumou/services/crash_log_service.dart';
 import 'package:moumou/services/danmaku_server_settings.dart';
 import 'package:moumou/services/danmaku_settings.dart';
@@ -211,6 +212,8 @@ class _MoumouAppState extends State<MoumouApp> {
     // 两者共享同一 load Future，防止「main 的 load 未完成、播放页已读
     // 空缓存」的竞态（用户反馈：重启后恢复不了进度的根因）
     PlaybackProgressService.instance.ensureLoaded();
+    // 用户书签：同样懒加载；播放页与书签面板读取前共享同一 load Future
+    BookmarkService.instance.ensureLoaded();
     // 用 ensureLoaded 而非 load：setter 侧的 ensureLoaded 与这里共享同一
     // load Future，防止「启动加载未完成、用户已改设置被 load 覆盖」的竞态
     // （risk_audit #9）

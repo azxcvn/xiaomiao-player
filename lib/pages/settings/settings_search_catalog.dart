@@ -384,6 +384,15 @@ List<SettingsSearchItem> buildSettingsSearchItems(AppLocalizations l10n) {
     anchorId: 'player.chapter_progress',
   );
   add(
+    id: 'player.bookmark_markers',
+    title: l10n.settingsPlayerBookmarkMarkers,
+    subtitle: l10n.settingsPlayerBookmarkMarkersDesc,
+    keywords: '播放行为 书签 进度条 标记 bookmark progress',
+    category: playbackCategory,
+    destination: SettingsSearchDestination.playerSettings,
+    anchorId: 'player.bookmark_markers',
+  );
+  add(
     id: 'player.thumbnail_preview',
     title: l10n.settingsPlayerThumbnailPreview,
     subtitle: l10n.settingsPlayerThumbnailPreviewDesc,

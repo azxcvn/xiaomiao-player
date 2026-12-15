@@ -73,6 +73,7 @@ lib/
 │   ├── player_loop.dart       # 循环播放模式枚举（off/列表循环/单集循环）
 │   ├── playlist_sort.dart     # 播放列表排序 + 目录过滤纯函数
 │   ├── chapter_info.dart      # 章节模型（ChapterInfo/SkipSegment/跳过类型枚举）
+│   ├── bookmark_entry.dart    # 书签条目模型（时间点/自定义标题/创建时间）
 │   ├── seek_bar_style.dart    # 进度条样式枚举（经典/分段块/胶囊，存档用字符串键）
 │   ├── playback_history_entry.dart # 播放历史条目模型（路径/标题/是否直链/时间/时长，toJson 容错）
 │   ├── audio_track.dart       # 音轨模型 + 声道枚举 + 格式过滤 / af 滤镜链纯函数
@@ -129,6 +130,7 @@ lib/
 │   ├── player_shader_pipeline.dart     # 着色器链统一出口（超分 → 后处理，避免互相覆盖）
 │   ├── post_process_service.dart       # 后处理：基础调节（mpv 属性）+ 风格化着色器生成与持久化
 │   ├── chapter_tracker.dart   # 章节跟踪器（mpv chapter-list + 当前位置/片段/胶囊窗口 + 跳段）
+│   ├── bookmark_service.dart  # 用户书签（按媒体存取 + 持久化 + 串行写盘）
 │   ├── chapter_skip_settings.dart # 章节跳段设置（六类片段自动跳过 + 自定义关键词）
 │   ├── intro_outro_settings.dart # 片头片尾全局设置（开关/秒数/范围）
 │   ├── intro_outro_tracker.dart  # 片头片尾跟踪器（就绪/已处理状态 + 恢复点感知 + 动作决策）
@@ -287,6 +289,7 @@ lib/
 │   │       ├── player_seek_bar_painter.dart # 进度条三样式绘制（经典/分段块/胶囊，色标随样式）
 │   │       ├── player_chapter_bar.dart    # 章节名行 + 跳过胶囊
 │   │       ├── player_chapter_panel.dart  # 章节列表面板
+│   │       ├── player_bookmark_panel.dart # 书签面板（列表 + 迷你进度条 + 拖动预览 + 添加）
 │   │       ├── player_chapter_skip_panel.dart # 章节跳段设置面板
 │   │       ├── player_intro_outro_panel.dart # 片头片尾设置面板
 │   │       ├── player_loop_panel.dart     # 循环播放面板
