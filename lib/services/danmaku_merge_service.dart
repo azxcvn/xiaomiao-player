@@ -12,6 +12,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:moumou/models/danmaku_entry.dart';
 import 'package:moumou/models/danmaku_merge_file.dart';
+import 'package:moumou/services/background_task_queue.dart';
 import 'package:moumou/services/bilibili/bili_danmaku_service.dart';
 import 'package:moumou/services/danmaku_network_service.dart';
 import 'package:moumou/utils/danmaku_xml.dart';
@@ -83,6 +84,58 @@ String? _readText(String path) {
   }
 }
 
+/// 后台 isolate 入口：读取单个弹幕文件并返回统计（不可读或无有效弹幕返回 null）。
+DanmakuMergeFileStats? readDanmakuMergeFileStats(String path) {
+  final content = _readText(path);
+  if (content == null) return null;
+  final stats = scanDanmakuXmlStats(content);
+  if (stats == null) return null;
+  return DanmakuMergeFileStats(
+    count: stats.count,
+    firstTime: stats.minTime,
+    lastTime: stats.maxTime,
+  );
+}
+
+/// 后台 isolate 入口：读取单个弹幕文件并按时间升序返回全部条目。
+List<DanmakuEntry> readDanmakuMergeEntries(String path) {
+  final content = _readText(path);
+  if (content == null) return const [];
+  return parseDanmakuXml(content);
+}
+
+const _taskStats = 'stats';
+const _taskEntries = 'entries';
+const _taskMerge = 'merge';
+
+/// 优先级：合并最高，预览其次，后台统计最低（会被前台任务抢占并重新排队）。
+const _priorityStats = 0;
+const _priorityEntries = 10;
+const _priorityMerge = 20;
+
+/// 合并功能共用的单通道任务队列（同一时间只跑一个解析 isolate）。
+final BackgroundTaskQueue _mergeTaskQueue = BackgroundTaskQueue(
+  workerMain: _danmakuMergeWorkerMain,
+);
+
+/// isolate 入口：按操作类型分发到具体的解析/合并函数。
+void _danmakuMergeWorkerMain(BackgroundTaskRequest request) {
+  final replyPort = request.replyPort;
+  try {
+    final Object? result = switch (request.operation) {
+      _taskStats => readDanmakuMergeFileStats(request.argument! as String),
+      _taskEntries => readDanmakuMergeEntries(request.argument! as String),
+      _taskMerge => mergeDanmakuXmlFiles(
+          List<String>.from(request.argument! as List),
+        ),
+      _ => throw ArgumentError.value(request.operation, 'operation'),
+    };
+    replyPort.send([0, result]);
+  } catch (e) {
+    replyPort.send([1, '$e']);
+  }
+}
+
 class DanmakuMergeService {
   DanmakuMergeService._();
 
@@ -97,6 +150,52 @@ class DanmakuMergeService {
     String outputDir,
     String fileName,
   )? debugMergeOverride;
+
+  /// 测试注入：覆盖单文件统计读取（避免依赖真实磁盘内容）。
+  @visibleForTesting
+  static Future<DanmakuMergeFileStats?> Function(String path)?
+      debugFileStatsOverride;
+
+  /// 测试注入：覆盖单文件条目读取（避免 widget 测试里起 isolate）。
+  @visibleForTesting
+  static Future<List<DanmakuEntry>> Function(String path)?
+      debugFileEntriesOverride;
+
+  /// 读取单文件统计（条数、首条与末条时间），返回可取消任务句柄。
+  static BackgroundTaskHandle<DanmakuMergeFileStats?> readFileStats(
+    String path,
+  ) {
+    final override = debugFileStatsOverride;
+    if (override != null) {
+      return BackgroundTaskHandle<DanmakuMergeFileStats?>(
+        future: override(path),
+        cancel: () {},
+      );
+    }
+    return _mergeTaskQueue.schedule<DanmakuMergeFileStats?>(
+      operation: _taskStats,
+      argument: path,
+      priority: _priorityStats,
+    );
+  }
+
+  /// 读取单文件全部弹幕条目（按时间升序），返回可取消任务句柄。
+  static BackgroundTaskHandle<List<DanmakuEntry>> readFileEntries(
+    String path,
+  ) {
+    final override = debugFileEntriesOverride;
+    if (override != null) {
+      return BackgroundTaskHandle<List<DanmakuEntry>>(
+        future: override(path),
+        cancel: () {},
+      );
+    }
+    return _mergeTaskQueue.schedule<List<DanmakuEntry>>(
+      operation: _taskEntries,
+      argument: path,
+      priority: _priorityEntries,
+    );
+  }
 
   /// 默认输出文件基名（不含 `.xml`）：首个文件基名加「_合并」。
   static String defaultOutputBaseName(List<DanmakuMergeFileRef> files) {
@@ -173,10 +272,12 @@ class DanmakuMergeService {
     if (files.isEmpty) {
       throw ArgumentError.value(files, 'files', '至少需要一个弹幕文件');
     }
-    final computation = await compute(
-      mergeDanmakuXmlFiles,
-      [for (final file in files) file.path],
+    final task = _mergeTaskQueue.schedule<DanmakuMergeComputation>(
+      operation: _taskMerge,
+      argument: [for (final file in files) file.path],
+      priority: _priorityMerge,
     );
+    final computation = await task.future;
     final failed = computation.failedFile;
     if (failed != null) throw DanmakuMergeException(failed);
 

@@ -5870,11 +5870,11 @@
       }
     }
   },
-  "danmakuMergePickLocal": "从本地选择",
+  "danmakuMergePickLocal": "本地选取",
   "@danmakuMergePickLocal": {
     "description": "弹幕文件合并页：本地选择按钮"
   },
-  "danmakuMergePickCache": "从已缓存选择",
+  "danmakuMergePickCache": "缓存选取",
   "@danmakuMergePickCache": {
     "description": "弹幕文件合并页：缓存选择按钮"
   },
@@ -5894,6 +5894,117 @@
   "danmakuMergeClear": "清空",
   "@danmakuMergeClear": {
     "description": "弹幕文件合并页：清空待合并文件按钮"
+  },
+  "danmakuMergeFileStatsLoading": "读取中…",
+  "@danmakuMergeFileStatsLoading": {
+    "description": "弹幕文件合并页：单文件统计读取中"
+  },
+  "danmakuMergeFileUnreadable": "无法读取",
+  "@danmakuMergeFileUnreadable": {
+    "description": "弹幕文件合并页：单文件无法读取"
+  },
+  "danmakuMergeFileCount": "{count} 条",
+  "@danmakuMergeFileCount": {
+    "description": "弹幕文件合并页：单文件弹幕条数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "danmakuMergeFileLast": "最晚弹幕 {last}",
+  "@danmakuMergeFileLast": {
+    "description": "弹幕文件合并页：单文件最晚一条弹幕时间",
+    "placeholders": {
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "danmakuMergePreviewTitle": "弹幕预览",
+  "@danmakuMergePreviewTitle": {
+    "description": "弹幕文件合并：预览页标题与预览入口提示"
+  },
+  "danmakuMergePreviewLoading": "正在读取弹幕…",
+  "@danmakuMergePreviewLoading": {
+    "description": "弹幕文件合并：预览页读取中"
+  },
+  "danmakuMergePreviewEmpty": "没有可预览的弹幕",
+  "@danmakuMergePreviewEmpty": {
+    "description": "弹幕文件合并：预览页无有效弹幕"
+  },
+  "danmakuMergePreviewStatCount": "总条数",
+  "@danmakuMergePreviewStatCount": {
+    "description": "弹幕文件合并：预览页总条数"
+  },
+  "danmakuMergePreviewStatFirst": "最早",
+  "@danmakuMergePreviewStatFirst": {
+    "description": "弹幕文件合并：预览页最早弹幕时间"
+  },
+  "danmakuMergePreviewStatLast": "最晚",
+  "@danmakuMergePreviewStatLast": {
+    "description": "弹幕文件合并：预览页最晚弹幕时间"
+  },
+  "danmakuMergePreviewSearchHint": "搜索弹幕内容",
+  "@danmakuMergePreviewSearchHint": {
+    "description": "弹幕文件合并：预览页搜索框提示"
+  },
+  "danmakuMergePreviewNoMatch": "没有匹配的弹幕",
+  "@danmakuMergePreviewNoMatch": {
+    "description": "弹幕文件合并：预览页搜索无结果"
+  },
+  "danmakuMergePreviewSortAsc": "时间升序",
+  "@danmakuMergePreviewSortAsc": {
+    "description": "弹幕文件合并：预览页当前为时间升序"
+  },
+  "danmakuMergePreviewSortDesc": "时间降序",
+  "@danmakuMergePreviewSortDesc": {
+    "description": "弹幕文件合并：预览页当前为时间降序"
+  },
+  "danmakuMergePreviewJumpTime": "时间跳转",
+  "@danmakuMergePreviewJumpTime": {
+    "description": "弹幕文件合并：预览页按时间跳转按钮"
+  },
+  "danmakuMergePreviewFromTime": "从 {time} 开始",
+  "@danmakuMergePreviewFromTime": {
+    "description": "弹幕文件合并：预览页当前时间过滤起点",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "danmakuMergePreviewClearTime": "清除时间过滤",
+  "@danmakuMergePreviewClearTime": {
+    "description": "弹幕文件合并：预览页清除时间过滤按钮"
+  },
+  "danmakuMergePreviewBackTop": "返回顶部",
+  "@danmakuMergePreviewBackTop": {
+    "description": "弹幕文件合并：预览页返回顶部按钮"
+  },
+  "danmakuMergeJumpTimeTitle": "按时间跳转",
+  "@danmakuMergeJumpTimeTitle": {
+    "description": "弹幕文件合并：按时间跳转弹窗标题"
+  },
+  "danmakuMergeJumpTimeHour": "时",
+  "@danmakuMergeJumpTimeHour": {
+    "description": "弹幕文件合并：跳转时间输入框（小时）"
+  },
+  "danmakuMergeJumpTimeMinute": "分",
+  "@danmakuMergeJumpTimeMinute": {
+    "description": "弹幕文件合并：跳转时间输入框（分钟）"
+  },
+  "danmakuMergeJumpTimeSecond": "秒",
+  "@danmakuMergeJumpTimeSecond": {
+    "description": "弹幕文件合并：跳转时间输入框（秒）"
+  },
+  "danmakuMergeJumpTimeInvalid": "请输入有效的时、分、秒",
+  "@danmakuMergeJumpTimeInvalid": {
+    "description": "弹幕文件合并：跳转时间输入无效提示"
+  },
+  "danmakuMergeJumpTimeNone": "该时间之后没有弹幕",
+  "@danmakuMergeJumpTimeNone": {
+    "description": "弹幕文件合并：跳转时间之后没有弹幕"
   },
   "danmakuMergeEmpty": "还没有添加弹幕文件",
   "@danmakuMergeEmpty": {
@@ -5931,13 +6042,13 @@
   "@danmakuMergeSourceLocal": {
     "description": "弹幕文件合并：来源标签（本地）"
   },
-  "danmakuMergeSourceNetwork": "网络弹幕缓存",
+  "danmakuMergeSourceNetwork": "网络缓存",
   "@danmakuMergeSourceNetwork": {
-    "description": "弹幕文件合并：来源标签（网络弹幕缓存）"
+    "description": "弹幕文件合并：来源标签（网络缓存）"
   },
-  "danmakuMergeSourceBilibili": "B 站弹幕缓存",
+  "danmakuMergeSourceBilibili": "B 站缓存",
   "@danmakuMergeSourceBilibili": {
-    "description": "弹幕文件合并：来源标签（B 站原声缓存）"
+    "description": "弹幕文件合并：来源标签（B 站缓存）"
   },
   "danmakuMergeDoneTitle": "合并完成",
   "@danmakuMergeDoneTitle": {

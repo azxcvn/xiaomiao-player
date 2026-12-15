@@ -102,6 +102,23 @@ void main() {
     });
   });
 
+  group('scanDanmakuXmlStats', () {
+    test('与解析共用容错规则：条数与最小/最大时间', () {
+      final xml = '<i>'
+          '<d p="30.0,1,25,16777215,0,0,0,0">c</d>'
+          '<d>无 p 属性</d>'
+          '<d p="1.0,1,25,16777215,0,0,0,0">a</d>'
+          '<d p="15.5,1,25,16777215,0,0,0,0">   </d>'
+          '<d p="15.5,1,25,16777215,0,0,0,0">b</d>'
+          '</i>';
+      final stats = scanDanmakuXmlStats(xml)!;
+      expect(stats.count, 3);
+      expect(stats.minTime, 1.0);
+      expect(stats.maxTime, 30.0);
+      expect(scanDanmakuXmlStats('<i></i>'), isNull);
+    });
+  });
+
   group('unescapeXml（单独验证）', () {
     test('无实体直通（不新建字符串路径）', () {
       expect(unescapeXml('plain text'), 'plain text');

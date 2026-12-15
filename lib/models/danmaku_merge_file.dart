@@ -34,3 +34,16 @@ class DanmakuMergeFileRef {
   @override
   int get hashCode => path.hashCode;
 }
+
+/// 单个弹幕文件的统计信息（用于合并页展示与预览页顶部摘要）。
+class DanmakuMergeFileStats {
+  final int count;
+  final double firstTime;
+  final double lastTime;
+
+  const DanmakuMergeFileStats({
+    required this.count,
+    required this.firstTime,
+    required this.lastTime,
+  });
+}

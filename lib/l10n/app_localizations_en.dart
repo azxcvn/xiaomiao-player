@@ -5239,10 +5239,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get danmakuMergePickLocal => 'From local';
+  String get danmakuMergePickLocal => 'Local file';
 
   @override
-  String get danmakuMergePickCache => 'From cache';
+  String get danmakuMergePickCache => 'Cached file';
 
   @override
   String get danmakuMergeOutputDir => 'Output folder';
@@ -5254,6 +5254,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danmakuMergeClear => 'Clear';
+
+  @override
+  String get danmakuMergeFileStatsLoading => 'Loading...';
+
+  @override
+  String get danmakuMergeFileUnreadable => 'Unreadable';
+
+  @override
+  String danmakuMergeFileCount(int count) {
+    return '$count entries';
+  }
+
+  @override
+  String danmakuMergeFileLast(String last) {
+    return 'Latest danmaku $last';
+  }
+
+  @override
+  String get danmakuMergePreviewTitle => 'Danmaku preview';
+
+  @override
+  String get danmakuMergePreviewLoading => 'Loading danmaku...';
+
+  @override
+  String get danmakuMergePreviewEmpty => 'No danmaku to preview';
+
+  @override
+  String get danmakuMergePreviewStatCount => 'Total';
+
+  @override
+  String get danmakuMergePreviewStatFirst => 'First';
+
+  @override
+  String get danmakuMergePreviewStatLast => 'Last';
+
+  @override
+  String get danmakuMergePreviewSearchHint => 'Search danmaku';
+
+  @override
+  String get danmakuMergePreviewNoMatch => 'No matching danmaku';
+
+  @override
+  String get danmakuMergePreviewSortAsc => 'Oldest first';
+
+  @override
+  String get danmakuMergePreviewSortDesc => 'Newest first';
+
+  @override
+  String get danmakuMergePreviewJumpTime => 'Jump to time';
+
+  @override
+  String danmakuMergePreviewFromTime(String time) {
+    return 'From $time';
+  }
+
+  @override
+  String get danmakuMergePreviewClearTime => 'Clear time filter';
+
+  @override
+  String get danmakuMergePreviewBackTop => 'Back to top';
+
+  @override
+  String get danmakuMergeJumpTimeTitle => 'Jump to time';
+
+  @override
+  String get danmakuMergeJumpTimeHour => 'Hour';
+
+  @override
+  String get danmakuMergeJumpTimeMinute => 'Minute';
+
+  @override
+  String get danmakuMergeJumpTimeSecond => 'Second';
+
+  @override
+  String get danmakuMergeJumpTimeInvalid =>
+      'Enter a valid hour, minute, and second';
+
+  @override
+  String get danmakuMergeJumpTimeNone => 'No danmaku at or after that time';
 
   @override
   String get danmakuMergeEmpty => 'No danmaku files added yet';
@@ -5284,10 +5363,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get danmakuMergeSourceLocal => 'Local file';
 
   @override
-  String get danmakuMergeSourceNetwork => 'Network danmaku cache';
+  String get danmakuMergeSourceNetwork => 'Network cache';
 
   @override
-  String get danmakuMergeSourceBilibili => 'Bilibili danmaku cache';
+  String get danmakuMergeSourceBilibili => 'Bilibili cache';
 
   @override
   String get danmakuMergeDoneTitle => 'Merge complete';

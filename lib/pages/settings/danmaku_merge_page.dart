@@ -3,11 +3,16 @@ import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/models/danmaku_merge_file.dart';
 import 'package:moumou/pages/settings/danmaku_merge_cache_picker_page.dart';
 import 'package:moumou/pages/settings/danmaku_merge_local_picker_page.dart';
+import 'package:moumou/pages/settings/danmaku_merge_preview_page.dart';
+import 'package:moumou/services/background_task_queue.dart';
 import 'package:moumou/services/danmaku_merge_service.dart';
 import 'package:moumou/services/download/download_settings.dart';
 import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/utils/formatters.dart';
 import 'package:moumou/widgets/directory_picker_dialog.dart';
 import 'package:moumou/widgets/material_symbol_icon.dart';
+import 'package:moumou/widgets/marquee_text.dart';
+import 'package:moumou/widgets/speed_dial_fab.dart';
 
 /// 弹幕文件合并页。
 ///
@@ -23,6 +28,10 @@ class DanmakuMergePage extends StatefulWidget {
 
 class _DanmakuMergePageState extends State<DanmakuMergePage> {
   final List<DanmakuMergeFileRef> _files = [];
+  final Map<String, DanmakuMergeFileStats?> _stats = {};
+  final Map<String, BackgroundTaskHandle<DanmakuMergeFileStats?>>
+      _statsHandles = {};
+  final Set<String> _statsLoading = {};
   bool _busy = false;
 
   @override
@@ -69,15 +78,76 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
       if (existing.add(file.path)) added.add(file);
     }
     if (added.isEmpty) return;
-    setState(() => _files.addAll(added));
+    setState(() {
+      _files.addAll(added);
+      for (final file in added) {
+        _statsLoading.add(file.path);
+      }
+    });
+    for (final file in added) {
+      _loadStats(file.path);
+    }
+  }
+
+  Future<void> _loadStats(String path) async {
+    final handle = DanmakuMergeService.readFileStats(path);
+    _statsHandles[path] = handle;
+    DanmakuMergeFileStats? stats;
+    try {
+      stats = await handle.future;
+    } on BackgroundTaskCancelled {
+      return;
+    } catch (_) {
+      stats = null;
+    }
+    if (!mounted) return;
+    if (_statsHandles[path] != handle) return;
+    if (!_files.any((file) => file.path == path)) return;
+    _statsHandles.remove(path);
+    setState(() {
+      _statsLoading.remove(path);
+      _stats[path] = stats;
+    });
   }
 
   void _remove(DanmakuMergeFileRef file) {
-    setState(() => _files.remove(file));
+    final handle = _statsHandles.remove(file.path);
+    handle?.cancel();
+    setState(() {
+      _files.remove(file);
+      _stats.remove(file.path);
+      _statsLoading.remove(file.path);
+    });
   }
 
   void _clearFiles() {
-    setState(() => _files.clear());
+    for (final handle in _statsHandles.values) {
+      handle.cancel();
+    }
+    _statsHandles.clear();
+    setState(() {
+      _files.clear();
+      _stats.clear();
+      _statsLoading.clear();
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final handle in _statsHandles.values) {
+      handle.cancel();
+    }
+    _statsHandles.clear();
+    super.dispose();
+  }
+
+  Future<void> _openPreview(DanmakuMergeFileRef file) async {
+    if (_busy) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => DanmakuMergePreviewPage(file: file),
+      ),
+    );
   }
 
   Future<void> _merge() async {
@@ -176,12 +246,128 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
     };
   }
 
-  MaterialSymbol _sourceIcon(DanmakuMergeSource source) {
-    return switch (source) {
-      DanmakuMergeSource.local => MaterialSymbol.folder,
-      DanmakuMergeSource.networkCache => MaterialSymbol.cloud,
-      DanmakuMergeSource.bilibiliCache => MaterialSymbol.videoLibrary,
-    };
+  List<Widget> _buildFileTags(
+    AppLocalizations l10n,
+    DanmakuMergeFileRef file,
+    ColorScheme scheme,
+  ) {
+    final tags = <Widget>[
+      _buildTag(
+        _sourceLabel(l10n, file.source),
+        scheme.secondaryContainer,
+        scheme.onSecondaryContainer,
+      ),
+    ];
+    if (_statsLoading.contains(file.path) || !_stats.containsKey(file.path)) {
+      tags.add(
+        _buildTag(
+          l10n.danmakuMergeFileStatsLoading,
+          scheme.surfaceContainerHighest,
+          scheme.onSurfaceVariant,
+        ),
+      );
+      return tags;
+    }
+    final stats = _stats[file.path];
+    if (stats == null) {
+      tags.add(
+        _buildTag(
+          l10n.danmakuMergeFileUnreadable,
+          scheme.errorContainer,
+          scheme.onErrorContainer,
+        ),
+      );
+      return tags;
+    }
+    tags.add(
+      _buildTag(
+        l10n.danmakuMergeFileCount(stats.count),
+        scheme.surfaceContainerHighest,
+        scheme.onSurfaceVariant,
+      ),
+    );
+    tags.add(
+      _buildTag(
+        l10n.danmakuMergeFileLast(
+          formatDuration((stats.lastTime * 1000).round()),
+        ),
+        scheme.surfaceContainerHighest,
+        scheme.onSurfaceVariant,
+      ),
+    );
+    return tags;
+  }
+
+  Widget _buildTag(String text, Color background, Color foreground) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 11, height: 1.2, color: foreground),
+      ),
+    );
+  }
+
+  Widget _buildFileCard(
+    AppLocalizations l10n,
+    ColorScheme scheme,
+    DanmakuMergeFileRef file,
+  ) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      elevation: 0,
+      color: scheme.surfaceContainerLow,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: InkWell(
+        onTap: _busy ? null : () => _openPreview(file),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              MaterialSymbolIcon(
+                MaterialSymbol.description,
+                size: 24,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MarqueeText(
+                      text: file.name,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: _buildFileTags(l10n, file, scheme),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: _busy ? null : () => _remove(file),
+                tooltip: l10n.danmakuMergeRemove,
+                icon: const MaterialSymbolIcon(MaterialSymbol.close, size: 20),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -190,103 +376,75 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsDanmakuMerge)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+      body: Column(
         children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 280),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _buildPickTile(
-                      l10n.danmakuMergePickLocal,
-                      MaterialSymbol.folder,
-                      _pickLocal,
-                      scheme,
+          _buildOutputDirBar(l10n, scheme),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 96),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.danmakuMergeSelectedTitle(_files.length),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildPickTile(
-                      l10n.danmakuMergePickCache,
-                      MaterialSymbol.download,
-                      _pickCache,
-                      scheme,
+                    if (_files.isNotEmpty)
+                      TextButton(
+                        onPressed: _busy ? null : _clearFiles,
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: const Size(0, 32),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        child: Text(l10n.danmakuMergeClear),
+                      ),
+                  ],
+                ),
+                if (_files.isEmpty)
+                  _buildEmptyState(l10n, scheme)
+                else ...[
+                  const SizedBox(height: 8),
+                  for (final file in _files)
+                    _buildFileCard(l10n, scheme, file),
+                  if (_files.length < 2)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        l10n.danmakuMergeNeedTwo,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
-                  ),
                 ],
-              ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          _buildOutputDirRow(l10n, scheme),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.danmakuMergeSelectedTitle(_files.length),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              if (_files.isNotEmpty)
-                TextButton(
-                  onPressed: _busy ? null : _clearFiles,
-                  child: Text(l10n.danmakuMergeClear),
-                ),
-            ],
+        ],
+      ),
+      floatingActionButton: SpeedDialFab(
+        heroTag: 'danmaku_merge_pick_fab',
+        actions: [
+          SpeedDialAction(
+            icon: MaterialSymbol.folder,
+            label: l10n.danmakuMergePickLocal,
+            enabled: !_busy,
+            onTap: _pickLocal,
           ),
-          if (_files.isEmpty)
-            _buildEmptyState(l10n, scheme)
-          else ...[
-            const SizedBox(height: 8),
-            for (final file in _files)
-              Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                elevation: 0,
-                color: scheme.surfaceContainerLow,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: ListTile(
-                  leading: MaterialSymbolIcon(
-                    _sourceIcon(file.source),
-                    size: 22,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  title: Text(
-                    file.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14),
-                  ),
-                  subtitle: Text(
-                    _sourceLabel(l10n, file.source),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  trailing: IconButton(
-                    onPressed: _busy ? null : () => _remove(file),
-                    tooltip: l10n.danmakuMergeRemove,
-                    icon: const MaterialSymbolIcon(MaterialSymbol.close, size: 20),
-                  ),
-                ),
-              ),
-            if (_files.length < 2)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  l10n.danmakuMergeNeedTwo,
-                  style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-                ),
-              ),
-          ],
+          SpeedDialAction(
+            icon: MaterialSymbol.download,
+            label: l10n.danmakuMergePickCache,
+            enabled: !_busy,
+            onTap: _pickCache,
+          ),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -316,72 +474,49 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
     );
   }
 
-  Widget _buildPickTile(
-    String label,
-    MaterialSymbol icon,
-    VoidCallback onTap,
-    ColorScheme scheme,
-  ) {
-    return Material(
-      color: scheme.secondaryContainer,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: _busy ? null : onTap,
-        child: SizedBox(
-          height: 72,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              MaterialSymbolIcon(
-                icon,
-                size: 24,
-                color: scheme.onSecondaryContainer,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSecondaryContainer,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOutputDirRow(AppLocalizations l10n, ColorScheme scheme) {
+  Widget _buildOutputDirBar(AppLocalizations l10n, ColorScheme scheme) {
     final dirName = DownloadSettings.instance.directoryName;
-    return Row(
-      children: [
-        MaterialSymbolIcon(
-          MaterialSymbol.folder,
-          size: 16,
-          color: scheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: 8),
-        Text(
-          l10n.danmakuMergeOutputDir,
-          style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            dirName.isEmpty ? l10n.downloadNoDir : dirName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+    return Container(
+      width: double.infinity,
+      color: scheme.surfaceContainerLow,
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+      child: Row(
+        children: [
+          MaterialSymbolIcon(
+            MaterialSymbol.folder,
+            size: 20,
+            color: scheme.onSurfaceVariant,
           ),
-        ),
-        TextButton(
-          onPressed: _busy ? null : _pickDir,
-          child: Text(l10n.downloadSetDir),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Text(
+            l10n.danmakuMergeOutputDir,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: scheme.onSurface,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              dirName.isEmpty ? l10n.downloadNoDir : dirName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+            ),
+          ),
+          TextButton(
+            onPressed: _busy ? null : _pickDir,
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: Text(l10n.downloadSetDir),
+          ),
+        ],
+      ),
     );
   }
 

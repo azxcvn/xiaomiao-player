@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moumou/models/danmaku_entry.dart';
 import 'package:moumou/models/danmaku_merge_file.dart';
 import 'package:moumou/pages/settings/danmaku_merge_cache_picker_page.dart';
 import 'package:moumou/pages/settings/danmaku_merge_page.dart';
+import 'package:moumou/pages/settings/danmaku_merge_preview_page.dart';
 import 'package:moumou/pages/settings/settings_page.dart';
 import 'package:moumou/services/danmaku_merge_service.dart';
 import 'package:moumou/services/download/download_settings.dart';
@@ -36,11 +38,16 @@ void main() {
     await DownloadSettings.instance.setDirectory(tmp.path);
     DanmakuMergeService.debugMergeOverride = null;
     DanmakuMergeService.debugCachedFilesOverride = null;
+    DanmakuMergeService.debugFileStatsOverride = (path) async =>
+        const DanmakuMergeFileStats(count: 2, firstTime: 1, lastTime: 10);
+    DanmakuMergeService.debugFileEntriesOverride = null;
   });
 
   tearDown(() {
     DanmakuMergeService.debugMergeOverride = null;
     DanmakuMergeService.debugCachedFilesOverride = null;
+    DanmakuMergeService.debugFileStatsOverride = null;
+    DanmakuMergeService.debugFileEntriesOverride = null;
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   });
 
@@ -113,14 +120,46 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> addTwoLocalFiles(WidgetTester tester) async {
-    await tester.tap(find.text('从本地选择'));
+  Future<void> openPickAction(WidgetTester tester, String label) async {
+    await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> addTwoLocalFiles(WidgetTester tester) async {
+    await openPickAction(tester, '本地选取');
     await tester.tap(find.text('ep1.xml'));
     await tester.pump();
     await tester.tap(find.text('ep2.xml'));
     await tester.pump();
     await tester.tap(find.text('添加（2）'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pumpPreview(
+    WidgetTester tester,
+    List<DanmakuEntry> entries,
+  ) async {
+    DanmakuMergeService.debugFileEntriesOverride = (path) async => entries;
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: kTestLocaleZh,
+        localizationsDelegates: kTestLocalizationDelegates,
+        supportedLocales: kTestSupportedLocales,
+        home: const DanmakuMergePreviewPage(
+          file: DanmakuMergeFileRef(
+            path: '/tmp/preview.xml',
+            name: 'preview.xml',
+            source: DanmakuMergeSource.local,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpAndSettle();
   }
 
@@ -143,8 +182,7 @@ void main() {
     expect(find.text('弹幕文件合并'), findsOneWidget);
     expect(find.text('还没有添加弹幕文件'), findsOneWidget);
 
-    await tester.tap(find.text('从本地选择'));
-    await tester.pumpAndSettle();
+    await openPickAction(tester, '本地选取');
     expect(find.text('选择本地弹幕'), findsOneWidget);
     expect(find.text('ep1.xml'), findsOneWidget);
     expect(find.text('ep2.xml'), findsOneWidget);
@@ -246,8 +284,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('正在查找已缓存的弹幕…'), findsNothing);
-    expect(find.text('网络弹幕缓存'), findsOneWidget);
-    expect(find.text('B 站弹幕缓存'), findsOneWidget);
+    expect(find.text('网络缓存'), findsOneWidget);
+    expect(find.text('B 站缓存'), findsOneWidget);
     expect(find.text('a.xml'), findsOneWidget);
     expect(find.text('2.xml'), findsOneWidget);
 
@@ -270,6 +308,171 @@ void main() {
     expect(find.text('清空'), findsNothing);
   });
 
+  testWidgets('合并页显示条数与最晚弹幕时间，点进预览可按时间排序与搜索', (tester) async {
+    stubDirectoryChannel(tester);
+    DanmakuMergeService.debugFileStatsOverride = (path) async {
+      return path.endsWith('ep1.xml')
+          ? const DanmakuMergeFileStats(
+              count: 3,
+              firstTime: 2,
+              lastTime: 10,
+            )
+          : const DanmakuMergeFileStats(
+              count: 2,
+              firstTime: 1,
+              lastTime: 10,
+            );
+    };
+    DanmakuMergeService.debugFileEntriesOverride = (path) async {
+      if (!path.endsWith('ep1.xml')) return const [];
+      return const [
+        DanmakuEntry(time: 10, mode: 1, color: 0xFFFFFF, text: '后面的弹幕'),
+        DanmakuEntry(time: 2, mode: 1, color: 0xFFFFFF, text: '开播大吉'),
+        DanmakuEntry(time: 5, mode: 1, color: 0xFFFFFF, text: '聊聊剧情'),
+      ];
+    };
+
+    await pumpApp(tester, const DanmakuMergePage());
+    await addTwoLocalFiles(tester);
+    expect(find.text('3 条'), findsOneWidget);
+    expect(find.text('2 条'), findsOneWidget);
+    expect(find.text('最晚弹幕 00:10'), findsNWidgets(2));
+
+    await tester.tap(find.text('ep1.xml'));
+    await tester.pumpAndSettle();
+    expect(find.text('弹幕预览'), findsOneWidget);
+    expect(find.text('总条数'), findsOneWidget);
+    expect(find.text('最早'), findsOneWidget);
+    expect(find.text('最晚'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+
+    final firstY = tester.getTopLeft(find.text('开播大吉')).dy;
+    final middleY = tester.getTopLeft(find.text('聊聊剧情')).dy;
+    final lastY = tester.getTopLeft(find.text('后面的弹幕')).dy;
+    expect(firstY < middleY && middleY < lastY, isTrue);
+
+    await tester.tap(find.text('时间升序'));
+    await tester.pumpAndSettle();
+    expect(find.text('时间降序'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('后面的弹幕')).dy <
+          tester.getTopLeft(find.text('开播大吉')).dy,
+      isTrue,
+    );
+
+    await tester.enterText(find.byType(TextField), '剧情');
+    await tester.pumpAndSettle();
+    expect(find.text('聊聊剧情'), findsOneWidget);
+    expect(find.text('开播大吉'), findsNothing);
+    expect(find.text('后面的弹幕'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), '不存在的弹幕');
+    await tester.pumpAndSettle();
+    expect(find.text('没有匹配的弹幕'), findsOneWidget);
+  });
+
+  testWidgets('点进预览后立刻返回：停留不足 150ms 不启动解析', (tester) async {
+    stubDirectoryChannel(tester);
+    var loadCount = 0;
+    DanmakuMergeService.debugFileEntriesOverride = (path) async {
+      loadCount++;
+      return const [];
+    };
+
+    await pumpApp(tester, const DanmakuMergePage());
+    await addTwoLocalFiles(tester);
+    await tester.tap(find.text('ep1.xml'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('弹幕预览'), findsOneWidget);
+
+    Navigator.of(tester.element(find.text('弹幕预览'))).pop();
+    await tester.pumpAndSettle();
+    expect(loadCount, 0);
+  });
+
+  testWidgets('预览页按时间跳转：从该时间第一条弹幕开始显示', (tester) async {
+    await pumpPreview(tester, const [
+      DanmakuEntry(time: 2, mode: 1, color: 0xFFFFFF, text: '二秒'),
+      DanmakuEntry(time: 5, mode: 1, color: 0xFFFFFF, text: '五秒'),
+      DanmakuEntry(time: 10, mode: 1, color: 0xFFFFFF, text: '十秒'),
+      DanmakuEntry(time: 12, mode: 1, color: 0xFFFFFF, text: '十二秒'),
+    ]);
+
+    await tester.tap(find.text('时间跳转'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('danmakuJumpHour')),
+      '0',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('danmakuJumpMinute')),
+      '0',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('danmakuJumpSecond')),
+      '6',
+    );
+    await tester.tap(find.text('确定'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('从 00:06 开始'), findsOneWidget);
+    expect(find.text('十秒'), findsOneWidget);
+    expect(find.text('十二秒'), findsOneWidget);
+    expect(find.text('二秒'), findsNothing);
+    expect(find.text('五秒'), findsNothing);
+
+    await tester.tap(find.byTooltip('清除时间过滤'));
+    await tester.pumpAndSettle();
+    expect(find.text('从 00:06 开始'), findsNothing);
+    expect(find.text('二秒'), findsOneWidget);
+  });
+
+  testWidgets('预览页按时间跳转：之后没有弹幕时提醒', (tester) async {
+    await pumpPreview(tester, const [
+      DanmakuEntry(time: 2, mode: 1, color: 0xFFFFFF, text: '二秒'),
+      DanmakuEntry(time: 10, mode: 1, color: 0xFFFFFF, text: '十秒'),
+    ]);
+
+    await tester.tap(find.text('时间跳转'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('danmakuJumpHour')),
+      '0',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('danmakuJumpMinute')),
+      '1',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('danmakuJumpSecond')),
+      '0',
+    );
+    await tester.tap(find.text('确定'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('该时间之后没有弹幕'), findsOneWidget);
+    expect(find.text('从 01:00 开始'), findsNothing);
+  });
+
+  testWidgets('预览页滚动后显示返回顶部按钮，点击回到顶部', (tester) async {
+    await pumpPreview(tester, [
+      for (var i = 0; i < 80; i++)
+        DanmakuEntry(time: i.toDouble(), mode: 1, color: 0xFFFFFF, text: '弹幕$i'),
+    ]);
+
+    expect(find.byType(FloatingActionButton), findsNothing);
+    await tester.drag(find.byType(ListView), const Offset(0, -800));
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.text('弹幕0'), findsOneWidget);
+  });
+
   testWidgets('我的 → 弹幕组包含弹幕文件合并入口', (tester) async {
     await pumpApp(tester, SettingsPage(controller: ThemeController()));
     await tester.scrollUntilVisible(find.text('弹幕文件合并'), 300);
@@ -277,7 +480,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('弹幕文件合并'));
     await tester.pumpAndSettle();
-    expect(find.text('从本地选择'), findsOneWidget);
-    expect(find.text('从已缓存选择'), findsOneWidget);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('本地选取'), findsOneWidget);
+    expect(find.text('缓存选取'), findsOneWidget);
   });
 }

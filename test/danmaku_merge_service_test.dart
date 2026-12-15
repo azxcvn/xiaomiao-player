@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moumou/models/danmaku_entry.dart';
 import 'package:moumou/models/danmaku_merge_file.dart';
+import 'package:moumou/services/background_task_queue.dart';
 import 'package:moumou/services/bilibili/bili_danmaku_service.dart';
 import 'package:moumou/services/danmaku_merge_service.dart';
 import 'package:moumou/services/danmaku_network_service.dart';
@@ -142,6 +143,44 @@ void main() {
     expect(
       () => DanmakuMergeService.normalizeOutputFileName('   '),
       throwsFormatException,
+    );
+  });
+
+  test('读取单文件统计与按时间排序的条目', () {
+    final file = File(p.join(tmp.path, 'A.xml'))
+      ..writeAsStringSync(_xml([(3.0, 'A2'), (1.0, 'A1')]));
+    final empty = File(p.join(tmp.path, 'empty.xml'))
+      ..writeAsStringSync('<i></i>');
+
+    final stats = readDanmakuMergeFileStats(file.path);
+    expect(stats!.count, 2);
+    expect(stats.firstTime, 1.0);
+    expect(stats.lastTime, 3.0);
+    final entries = readDanmakuMergeEntries(file.path);
+    expect(entries.map((entry) => entry.text).toList(), ['A1', 'A2']);
+    expect(entries.map((entry) => entry.time).toList(), [1.0, 3.0]);
+
+    expect(readDanmakuMergeFileStats(empty.path), isNull);
+    expect(readDanmakuMergeEntries(empty.path), isEmpty);
+  });
+
+  test('后台任务队列可读取统计/条目，取消后返回取消异常', () async {
+    final file = File(p.join(tmp.path, 'A.xml'))
+      ..writeAsStringSync(_xml([(3.0, 'A2'), (1.0, 'A1')]));
+
+    final stats = await DanmakuMergeService.readFileStats(file.path).future;
+    expect(stats!.count, 2);
+    expect(stats.firstTime, 1.0);
+    expect(stats.lastTime, 3.0);
+
+    final entries = await DanmakuMergeService.readFileEntries(file.path).future;
+    expect(entries.map((entry) => entry.text).toList(), ['A1', 'A2']);
+
+    final canceled = DanmakuMergeService.readFileEntries(file.path);
+    canceled.cancel();
+    await expectLater(
+      canceled.future,
+      throwsA(isA<BackgroundTaskCancelled>()),
     );
   });
 

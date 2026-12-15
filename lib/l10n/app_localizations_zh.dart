@@ -4987,10 +4987,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get danmakuMergePickLocal => '从本地选择';
+  String get danmakuMergePickLocal => '本地选取';
 
   @override
-  String get danmakuMergePickCache => '从已缓存选择';
+  String get danmakuMergePickCache => '缓存选取';
 
   @override
   String get danmakuMergeOutputDir => '输出目录';
@@ -5002,6 +5002,84 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get danmakuMergeClear => '清空';
+
+  @override
+  String get danmakuMergeFileStatsLoading => '读取中…';
+
+  @override
+  String get danmakuMergeFileUnreadable => '无法读取';
+
+  @override
+  String danmakuMergeFileCount(int count) {
+    return '$count 条';
+  }
+
+  @override
+  String danmakuMergeFileLast(String last) {
+    return '最晚弹幕 $last';
+  }
+
+  @override
+  String get danmakuMergePreviewTitle => '弹幕预览';
+
+  @override
+  String get danmakuMergePreviewLoading => '正在读取弹幕…';
+
+  @override
+  String get danmakuMergePreviewEmpty => '没有可预览的弹幕';
+
+  @override
+  String get danmakuMergePreviewStatCount => '总条数';
+
+  @override
+  String get danmakuMergePreviewStatFirst => '最早';
+
+  @override
+  String get danmakuMergePreviewStatLast => '最晚';
+
+  @override
+  String get danmakuMergePreviewSearchHint => '搜索弹幕内容';
+
+  @override
+  String get danmakuMergePreviewNoMatch => '没有匹配的弹幕';
+
+  @override
+  String get danmakuMergePreviewSortAsc => '时间升序';
+
+  @override
+  String get danmakuMergePreviewSortDesc => '时间降序';
+
+  @override
+  String get danmakuMergePreviewJumpTime => '时间跳转';
+
+  @override
+  String danmakuMergePreviewFromTime(String time) {
+    return '从 $time 开始';
+  }
+
+  @override
+  String get danmakuMergePreviewClearTime => '清除时间过滤';
+
+  @override
+  String get danmakuMergePreviewBackTop => '返回顶部';
+
+  @override
+  String get danmakuMergeJumpTimeTitle => '按时间跳转';
+
+  @override
+  String get danmakuMergeJumpTimeHour => '时';
+
+  @override
+  String get danmakuMergeJumpTimeMinute => '分';
+
+  @override
+  String get danmakuMergeJumpTimeSecond => '秒';
+
+  @override
+  String get danmakuMergeJumpTimeInvalid => '请输入有效的时、分、秒';
+
+  @override
+  String get danmakuMergeJumpTimeNone => '该时间之后没有弹幕';
 
   @override
   String get danmakuMergeEmpty => '还没有添加弹幕文件';
@@ -5031,10 +5109,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get danmakuMergeSourceLocal => '本地文件';
 
   @override
-  String get danmakuMergeSourceNetwork => '网络弹幕缓存';
+  String get danmakuMergeSourceNetwork => '网络缓存';
 
   @override
-  String get danmakuMergeSourceBilibili => 'B 站弹幕缓存';
+  String get danmakuMergeSourceBilibili => 'B 站缓存';
 
   @override
   String get danmakuMergeDoneTitle => '合并完成';
@@ -10290,10 +10368,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get danmakuMergePickLocal => '從本機選擇';
+  String get danmakuMergePickLocal => '本機選取';
 
   @override
-  String get danmakuMergePickCache => '從已快取選擇';
+  String get danmakuMergePickCache => '快取選取';
 
   @override
   String get danmakuMergeOutputDir => '輸出目錄';
@@ -10305,6 +10383,84 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get danmakuMergeClear => '清除';
+
+  @override
+  String get danmakuMergeFileStatsLoading => '讀取中…';
+
+  @override
+  String get danmakuMergeFileUnreadable => '無法讀取';
+
+  @override
+  String danmakuMergeFileCount(int count) {
+    return '$count 則';
+  }
+
+  @override
+  String danmakuMergeFileLast(String last) {
+    return '最晚彈幕 $last';
+  }
+
+  @override
+  String get danmakuMergePreviewTitle => '彈幕預覽';
+
+  @override
+  String get danmakuMergePreviewLoading => '正在讀取彈幕…';
+
+  @override
+  String get danmakuMergePreviewEmpty => '沒有可預覽的彈幕';
+
+  @override
+  String get danmakuMergePreviewStatCount => '總數';
+
+  @override
+  String get danmakuMergePreviewStatFirst => '最早';
+
+  @override
+  String get danmakuMergePreviewStatLast => '最晚';
+
+  @override
+  String get danmakuMergePreviewSearchHint => '搜尋彈幕內容';
+
+  @override
+  String get danmakuMergePreviewNoMatch => '沒有符合的彈幕';
+
+  @override
+  String get danmakuMergePreviewSortAsc => '時間升序';
+
+  @override
+  String get danmakuMergePreviewSortDesc => '時間降序';
+
+  @override
+  String get danmakuMergePreviewJumpTime => '時間跳轉';
+
+  @override
+  String danmakuMergePreviewFromTime(String time) {
+    return '從 $time 開始';
+  }
+
+  @override
+  String get danmakuMergePreviewClearTime => '清除時間過濾';
+
+  @override
+  String get danmakuMergePreviewBackTop => '返回頂部';
+
+  @override
+  String get danmakuMergeJumpTimeTitle => '按時間跳轉';
+
+  @override
+  String get danmakuMergeJumpTimeHour => '時';
+
+  @override
+  String get danmakuMergeJumpTimeMinute => '分';
+
+  @override
+  String get danmakuMergeJumpTimeSecond => '秒';
+
+  @override
+  String get danmakuMergeJumpTimeInvalid => '請輸入有效的時、分、秒';
+
+  @override
+  String get danmakuMergeJumpTimeNone => '該時間之後沒有彈幕';
 
   @override
   String get danmakuMergeEmpty => '尚未新增彈幕檔案';
@@ -10334,10 +10490,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get danmakuMergeSourceLocal => '本機檔案';
 
   @override
-  String get danmakuMergeSourceNetwork => '網路彈幕快取';
+  String get danmakuMergeSourceNetwork => '網路快取';
 
   @override
-  String get danmakuMergeSourceBilibili => 'B 站彈幕快取';
+  String get danmakuMergeSourceBilibili => 'B 站快取';
 
   @override
   String get danmakuMergeDoneTitle => '合併完成';

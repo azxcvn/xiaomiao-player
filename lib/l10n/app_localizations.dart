@@ -8893,13 +8893,13 @@ abstract class AppLocalizations {
   /// 弹幕文件合并页：本地选择按钮
   ///
   /// In zh, this message translates to:
-  /// **'从本地选择'**
+  /// **'本地选取'**
   String get danmakuMergePickLocal;
 
   /// 弹幕文件合并页：缓存选择按钮
   ///
   /// In zh, this message translates to:
-  /// **'从已缓存选择'**
+  /// **'缓存选取'**
   String get danmakuMergePickCache;
 
   /// 弹幕文件合并页：输出目录标题
@@ -8919,6 +8919,150 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'清空'**
   String get danmakuMergeClear;
+
+  /// 弹幕文件合并页：单文件统计读取中
+  ///
+  /// In zh, this message translates to:
+  /// **'读取中…'**
+  String get danmakuMergeFileStatsLoading;
+
+  /// 弹幕文件合并页：单文件无法读取
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取'**
+  String get danmakuMergeFileUnreadable;
+
+  /// 弹幕文件合并页：单文件弹幕条数
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 条'**
+  String danmakuMergeFileCount(int count);
+
+  /// 弹幕文件合并页：单文件最晚一条弹幕时间
+  ///
+  /// In zh, this message translates to:
+  /// **'最晚弹幕 {last}'**
+  String danmakuMergeFileLast(String last);
+
+  /// 弹幕文件合并：预览页标题与预览入口提示
+  ///
+  /// In zh, this message translates to:
+  /// **'弹幕预览'**
+  String get danmakuMergePreviewTitle;
+
+  /// 弹幕文件合并：预览页读取中
+  ///
+  /// In zh, this message translates to:
+  /// **'正在读取弹幕…'**
+  String get danmakuMergePreviewLoading;
+
+  /// 弹幕文件合并：预览页无有效弹幕
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可预览的弹幕'**
+  String get danmakuMergePreviewEmpty;
+
+  /// 弹幕文件合并：预览页总条数
+  ///
+  /// In zh, this message translates to:
+  /// **'总条数'**
+  String get danmakuMergePreviewStatCount;
+
+  /// 弹幕文件合并：预览页最早弹幕时间
+  ///
+  /// In zh, this message translates to:
+  /// **'最早'**
+  String get danmakuMergePreviewStatFirst;
+
+  /// 弹幕文件合并：预览页最晚弹幕时间
+  ///
+  /// In zh, this message translates to:
+  /// **'最晚'**
+  String get danmakuMergePreviewStatLast;
+
+  /// 弹幕文件合并：预览页搜索框提示
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索弹幕内容'**
+  String get danmakuMergePreviewSearchHint;
+
+  /// 弹幕文件合并：预览页搜索无结果
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的弹幕'**
+  String get danmakuMergePreviewNoMatch;
+
+  /// 弹幕文件合并：预览页当前为时间升序
+  ///
+  /// In zh, this message translates to:
+  /// **'时间升序'**
+  String get danmakuMergePreviewSortAsc;
+
+  /// 弹幕文件合并：预览页当前为时间降序
+  ///
+  /// In zh, this message translates to:
+  /// **'时间降序'**
+  String get danmakuMergePreviewSortDesc;
+
+  /// 弹幕文件合并：预览页按时间跳转按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'时间跳转'**
+  String get danmakuMergePreviewJumpTime;
+
+  /// 弹幕文件合并：预览页当前时间过滤起点
+  ///
+  /// In zh, this message translates to:
+  /// **'从 {time} 开始'**
+  String danmakuMergePreviewFromTime(String time);
+
+  /// 弹幕文件合并：预览页清除时间过滤按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'清除时间过滤'**
+  String get danmakuMergePreviewClearTime;
+
+  /// 弹幕文件合并：预览页返回顶部按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'返回顶部'**
+  String get danmakuMergePreviewBackTop;
+
+  /// 弹幕文件合并：按时间跳转弹窗标题
+  ///
+  /// In zh, this message translates to:
+  /// **'按时间跳转'**
+  String get danmakuMergeJumpTimeTitle;
+
+  /// 弹幕文件合并：跳转时间输入框（小时）
+  ///
+  /// In zh, this message translates to:
+  /// **'时'**
+  String get danmakuMergeJumpTimeHour;
+
+  /// 弹幕文件合并：跳转时间输入框（分钟）
+  ///
+  /// In zh, this message translates to:
+  /// **'分'**
+  String get danmakuMergeJumpTimeMinute;
+
+  /// 弹幕文件合并：跳转时间输入框（秒）
+  ///
+  /// In zh, this message translates to:
+  /// **'秒'**
+  String get danmakuMergeJumpTimeSecond;
+
+  /// 弹幕文件合并：跳转时间输入无效提示
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入有效的时、分、秒'**
+  String get danmakuMergeJumpTimeInvalid;
+
+  /// 弹幕文件合并：跳转时间之后没有弹幕
+  ///
+  /// In zh, this message translates to:
+  /// **'该时间之后没有弹幕'**
+  String get danmakuMergeJumpTimeNone;
 
   /// 弹幕文件合并页：未选择文件时的空态标题
   ///
@@ -8974,16 +9118,16 @@ abstract class AppLocalizations {
   /// **'本地文件'**
   String get danmakuMergeSourceLocal;
 
-  /// 弹幕文件合并：来源标签（网络弹幕缓存）
+  /// 弹幕文件合并：来源标签（网络缓存）
   ///
   /// In zh, this message translates to:
-  /// **'网络弹幕缓存'**
+  /// **'网络缓存'**
   String get danmakuMergeSourceNetwork;
 
-  /// 弹幕文件合并：来源标签（B 站原声缓存）
+  /// 弹幕文件合并：来源标签（B 站缓存）
   ///
   /// In zh, this message translates to:
-  /// **'B 站弹幕缓存'**
+  /// **'B 站缓存'**
   String get danmakuMergeSourceBilibili;
 
   /// 弹幕文件合并：成功弹窗标题

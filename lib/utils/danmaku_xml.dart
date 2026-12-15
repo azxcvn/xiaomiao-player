@@ -15,6 +15,52 @@ import 'package:moumou/models/danmaku_entry.dart';
 /// 的条目直接丢弃；格式完全不符（非弹幕 XML）返回空列表。
 List<DanmakuEntry> parseDanmakuXml(String content) {
   final entries = <DanmakuEntry>[];
+  _forEachDanmakuXmlEntry(content, (time, mode, color, text) {
+    entries.add(DanmakuEntry(time: time, mode: mode, color: color, text: text));
+  });
+  entries.sort((a, b) => a.time.compareTo(b.time));
+  return entries;
+}
+
+/// 扫描 B站 XML 的统计信息：不构建条目列表、不排序。
+///
+/// 有效条目的判定与 [parseDanmakuXml] 完全一致；没有有效条目返回 null。
+DanmakuXmlStats? scanDanmakuXmlStats(String content) {
+  var count = 0;
+  var minTime = 0.0;
+  var maxTime = 0.0;
+  _forEachDanmakuXmlEntry(content, (time, mode, color, text) {
+    if (count == 0) {
+      minTime = time;
+      maxTime = time;
+    } else {
+      if (time < minTime) minTime = time;
+      if (time > maxTime) maxTime = time;
+    }
+    count++;
+  });
+  if (count == 0) return null;
+  return DanmakuXmlStats(count: count, minTime: minTime, maxTime: maxTime);
+}
+
+/// B站 XML 弹幕扫描统计（条数与最小/最大时间）。
+class DanmakuXmlStats {
+  final int count;
+  final double minTime;
+  final double maxTime;
+
+  const DanmakuXmlStats({
+    required this.count,
+    required this.minTime,
+    required this.maxTime,
+  });
+}
+
+/// 逐条扫描有效的 `<d>` 弹幕条目并回调（供解析与统计共用同一套容错规则）。
+void _forEachDanmakuXmlEntry(
+  String content,
+  void Function(double time, int mode, int color, String text) onEntry,
+) {
   // B站 XML 由工具生成、结构规整：`<d>` 文本内不会出现裸 `<`（会被转义），
   // 用受限正则提取即可；失败条目逐条跳过。
   final tagRegExp = RegExp(r'<d\b([^>]*)>(.*?)</d>', dotAll: true);
@@ -31,15 +77,8 @@ List<DanmakuEntry> parseDanmakuXml(String content) {
     final color = int.tryParse(fields[3]) ?? 0xFFFFFF;
     final text = unescapeXml(match.group(2) ?? '').trim();
     if (text.isEmpty) continue;
-    entries.add(DanmakuEntry(
-      time: time,
-      mode: mode,
-      color: color & 0xFFFFFF,
-      text: text,
-    ));
+    onEntry(time, mode, color & 0xFFFFFF, text);
   }
-  entries.sort((a, b) => a.time.compareTo(b.time));
-  return entries;
 }
 
 /// XML 实体反转义（命名实体 + 数字实体，单趟替换）。
