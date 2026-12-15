@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moumou/pages/player/views/player_bottom_bar.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 import 'l10n_test_helper.dart';
 
@@ -14,6 +15,10 @@ import 'l10n_test_helper.dart';
 /// - 弹幕开关/设置按钮在时间文本右侧同一行（顺序：开关 → 设置），
 ///   开关图标随 danmakuOn 切换。
 void main() {
+  Finder symbolIcon(MaterialSymbol symbol) => find.byWidgetPredicate(
+        (widget) => widget is MaterialSymbolIcon && widget.symbol == symbol,
+      );
+
   Widget buildBar({double width = 800, bool danmakuOn = true}) {
     return MaterialApp(
       locale: kTestLocaleZh,
@@ -53,7 +58,7 @@ void main() {
     await tester.pumpWidget(buildBar());
     expect(tester.takeException(), isNull);
 
-    final switchRect = tester.getRect(find.byIcon(Icons.screen_rotation));
+    final switchRect = tester.getRect(symbolIcon(MaterialSymbol.screenRotation));
     // 最右按钮右缘距屏幕右缘 < 60px（右内边距 20 + 图标宽度）
     expect(
       (800 - switchRect.right).abs() < 60,
@@ -63,8 +68,8 @@ void main() {
 
     // 簇内顺序（左到右）
     final srDx = tester.getTopLeft(find.text('超分辨率')).dx;
-    final listDx = tester.getTopLeft(find.byIcon(Icons.playlist_play)).dx;
-    final speedDx = tester.getTopLeft(find.byIcon(Icons.speed_rounded)).dx;
+    final listDx = tester.getTopLeft(symbolIcon(MaterialSymbol.playlistPlay)).dx;
+    final speedDx = tester.getTopLeft(symbolIcon(MaterialSymbol.speed)).dx;
     final switchDx = switchRect.left;
     expect(srDx < listDx, isTrue);
     expect(listDx < speedDx, isTrue);

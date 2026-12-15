@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:moumou/models/player_action.dart';
 import 'package:moumou/pages/player/views/player_pressable.dart';
 import 'package:moumou/services/player_controls_settings.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 格子最小宽度：低于它就减一列（宁可 3 列大一点，也不挤成 4 列看不清）
 const double _kMinTileWidth = 72;
@@ -38,7 +39,7 @@ const double _kGridCrossSpacing = 6;
 /// [badge] 是右上角角标（自定义页用它显示 ＋）；[highlight] 为主题色描边。
 /// 尺寸由 [PlayerActionGrid] 算好后传入。
 class PlayerActionGridTile extends StatelessWidget {
-  final IconData icon;
+  final MaterialSymbol icon;
   final String label;
   final String? tooltip;
   final Widget? badge;
@@ -85,7 +86,7 @@ class PlayerActionGridTile extends StatelessWidget {
             child: Stack(
               children: [
                 Center(
-                  child: Icon(
+                  child: MaterialSymbolIcon(
                     icon,
                     size: iconSize,
                     color: Colors.white.withValues(alpha: muted ? 0.5 : 1),
@@ -385,7 +386,11 @@ class _PreviewSlot extends StatelessWidget {
               child: AnimatedOpacity(
                 opacity: hidden ? 0 : 1,
                 duration: const Duration(milliseconds: 120),
-                child: Icon(action.icon, color: Colors.white, size: 22),
+                child: MaterialSymbolIcon(
+                  action.icon,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
             ),
           ),
@@ -656,7 +661,7 @@ class PlayerActionFlyAnimationState extends State<PlayerActionFlyAnimation>
                   borderRadius: BorderRadius.circular(size * 0.26),
                 ),
                 child: Center(
-                  child: Icon(
+                  child: MaterialSymbolIcon(
                     action.icon,
                     color: Colors.white,
                     size: size * 0.5,

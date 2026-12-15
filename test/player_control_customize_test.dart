@@ -124,12 +124,16 @@ void main() {
             widget.symbol == MaterialSymbol.arrowBack,
       );
 
+  Finder symbolIcon(MaterialSymbol symbol) => find.byWidgetPredicate(
+        (widget) => widget is MaterialSymbolIcon && widget.symbol == symbol,
+      );
+
   double backIconSize(WidgetTester tester) =>
       tester.widget<MaterialSymbolIcon>(arrowBackIcon()).size!;
 
   /// 顶栏左右两端按钮的横向间距：按钮盒变小时它会明显缩小
   double barSpan(WidgetTester tester) =>
-      tester.getRect(find.byIcon(Icons.more_vert)).right -
+      tester.getRect(symbolIcon(MaterialSymbol.moreVert)).right -
       tester.getRect(arrowBackIcon()).left;
 
   testWidgets('横屏顶栏：按钮背景开关不改按钮尺寸与间距', (tester) async {
@@ -173,14 +177,14 @@ void main() {
     final baseTop = backIconSize(tester);
     await tester.pumpWidget(wrap(bottomBar()));
     final baseBottom =
-        tester.widget<Icon>(find.byIcon(Icons.speed_rounded)).size!;
+        tester.widget<MaterialSymbolIcon>(symbolIcon(MaterialSymbol.speed)).size!;
 
     await s.setButtonScale(1.4);
     await tester.pumpWidget(wrap(topBar()));
     expect(backIconSize(tester), closeTo(baseTop * 1.4, 0.01));
     await tester.pumpWidget(wrap(bottomBar()));
     expect(
-      tester.widget<Icon>(find.byIcon(Icons.speed_rounded)).size!,
+      tester.widget<MaterialSymbolIcon>(symbolIcon(MaterialSymbol.speed)).size!,
       closeTo(baseBottom * 1.4, 0.01),
     );
     expect(tester.takeException(), isNull);
@@ -192,8 +196,8 @@ void main() {
     await s.addTopAction(PlayerTopAction.danmaku);
     await tester.pumpWidget(wrap(topBar()));
     double gap() =>
-        tester.getRect(find.byIcon(Icons.comment_outlined)).left -
-        tester.getRect(find.byIcon(Icons.subtitles_outlined)).right;
+        tester.getRect(symbolIcon(PlayerTopAction.danmaku.icon)).left -
+        tester.getRect(symbolIcon(PlayerTopAction.subtitle.icon)).right;
 
     final baseGap = gap();
     // 默认倍率：48dp 盒 + 22 号图标 → 图标之间 26dp
@@ -212,10 +216,10 @@ void main() {
 
   testWidgets('竖屏底栏：按钮背景开关不改图标尺寸与按钮盒', (tester) async {
     double speedIcon(WidgetTester t) =>
-        t.widget<Icon>(find.byIcon(Icons.speed_rounded)).size!;
+        t.widget<MaterialSymbolIcon>(symbolIcon(MaterialSymbol.speed)).size!;
     double span(WidgetTester t) =>
-        t.getRect(find.byIcon(Icons.screen_rotation)).right -
-        t.getRect(find.byIcon(Icons.playlist_play)).left;
+        t.getRect(symbolIcon(MaterialSymbol.screenRotation)).right -
+        t.getRect(symbolIcon(MaterialSymbol.playlistPlay)).left;
 
     await tester.pumpWidget(wrap(portraitBottomBar()));
     final baseIcon = speedIcon(tester);
@@ -252,8 +256,8 @@ void main() {
     expect(tester.takeException(), isNull);
 
     // 已选两个动作有图标，预览条每个已放置槽位一个「－」角标
-    expect(find.byIcon(PlayerTopAction.subtitle.icon), findsWidgets);
-    expect(find.byIcon(PlayerTopAction.danmaku.icon), findsWidgets);
+    expect(symbolIcon(PlayerTopAction.subtitle.icon), findsWidgets);
+    expect(symbolIcon(PlayerTopAction.danmaku.icon), findsWidgets);
     expect(find.byIcon(Icons.remove), findsNWidgets(2));
 
     await tester.tap(find.byIcon(Icons.remove).first);
@@ -282,7 +286,7 @@ void main() {
       findsNothing,
     );
 
-    final first = find.byIcon(PlayerTopAction.subtitle.icon);
+    final first = symbolIcon(PlayerTopAction.subtitle.icon);
     final gesture = await tester.startGesture(tester.getCenter(first));
     // 长按超过延迟阈值 → 进入拖动；随后小步移动（真实手指轨迹，
     // 一次大跳跃的合成事件落不到相邻槽位上）
@@ -334,7 +338,7 @@ void main() {
 
     // 「字幕」此刻只出现在预览条里（已放置 → 不在可添加网格），
     // 点它的图标即可移除
-    await tester.tap(find.byIcon(PlayerTopAction.subtitle.icon).first);
+    await tester.tap(symbolIcon(PlayerTopAction.subtitle.icon).first);
     await tester.pump();
     expect(s.topActions, isNot(contains(PlayerTopAction.subtitle)));
   });
@@ -378,7 +382,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(IgnorePointer),
-        matching: find.byIcon(PlayerTopAction.danmaku.icon),
+        matching: symbolIcon(PlayerTopAction.danmaku.icon),
       ),
       findsWidgets,
       reason: 'overlay 里应有飞行副本',
@@ -514,7 +518,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PlayerButtonSizePanel), findsOneWidget);
     // 图例已删：面板里不再有示意按钮图标；两个滑杆 = 按钮大小 + 按钮间距
-    expect(find.byIcon(Icons.photo_size_select_large), findsNothing);
+    expect(symbolIcon(MaterialSymbol.photoSizeSelectLarge), findsNothing);
     expect(find.byType(Slider), findsNWidgets(2));
 
     final gesture = await tester.startGesture(

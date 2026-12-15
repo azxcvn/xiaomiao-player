@@ -4,6 +4,7 @@ import 'package:moumou/pages/player/player_metrics.dart';
 import 'package:moumou/pages/player/views/player_seek_bar.dart';
 import 'package:moumou/pages/player/views/player_seek_bar_painter.dart';
 import 'package:moumou/pages/player/views/portrait_player_bottom_bar.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 import 'l10n_test_helper.dart';
 
@@ -19,6 +20,10 @@ import 'l10n_test_helper.dart';
 /// - 弹幕开关/设置按钮在**进度条上方**靠右（与章节名同一行，无章节时
 ///   独占该行），顺序：开关 → 设置（工作.md 弹幕第 5 点）。
 void main() {
+  Finder symbolIcon(MaterialSymbol symbol) => find.byWidgetPredicate(
+        (widget) => widget is MaterialSymbolIcon && widget.symbol == symbol,
+      );
+
   Widget buildBar({String? chapterName, bool danmakuOn = true}) {
     return MaterialApp(
       locale: kTestLocaleZh,
@@ -64,9 +69,9 @@ void main() {
     // 图标盒被 SizedBox(38×40) 撑满，图标本体 26 号居中绘制 →
     // 图标左缘 = 盒左缘 + (盒宽 - 图标尺寸) / 2
     expect(nextRect.left, kPlayerNextRowLeftPadding);
-    final iconRect = tester.getRect(find.byIcon(Icons.skip_next_rounded));
+    final iconRect = tester.getRect(symbolIcon(MaterialSymbol.skipNext));
     final iconSize =
-        tester.widget<Icon>(find.byIcon(Icons.skip_next_rounded)).size!;
+        tester.widget<MaterialSymbolIcon>(symbolIcon(MaterialSymbol.skipNext)).size!;
     expect(
       iconRect.left + (iconRect.width - iconSize) / 2,
       kPlayerTrackLeftInset,
@@ -102,10 +107,10 @@ void main() {
     expect(tester.takeException(), isNull);
 
     final srDx = tester.getTopLeft(find.text('超分辨率')).dx;
-    final listDx = tester.getTopLeft(find.byIcon(Icons.playlist_play)).dx;
-    final speedDx = tester.getTopLeft(find.byIcon(Icons.speed_rounded)).dx;
+    final listDx = tester.getTopLeft(symbolIcon(MaterialSymbol.playlistPlay)).dx;
+    final speedDx = tester.getTopLeft(symbolIcon(MaterialSymbol.speed)).dx;
     final switchDx =
-        tester.getTopLeft(find.byIcon(Icons.screen_rotation)).dx;
+        tester.getTopLeft(symbolIcon(MaterialSymbol.screenRotation)).dx;
 
     expect(srDx < listDx, isTrue);
     expect(listDx < speedDx, isTrue);
@@ -113,7 +118,7 @@ void main() {
     // 全部在同一行（垂直居中于同一 Row，比较中心 y）
     final srCenter = tester.getRect(find.text('超分辨率')).center.dy;
     final switchCenter =
-        tester.getRect(find.byIcon(Icons.screen_rotation)).center.dy;
+        tester.getRect(symbolIcon(MaterialSymbol.screenRotation)).center.dy;
     expect((srCenter - switchCenter).abs() < 1, isTrue);
   });
 

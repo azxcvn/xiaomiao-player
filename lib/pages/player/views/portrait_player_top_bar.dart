@@ -99,7 +99,7 @@ class PortraitPlayerTopBar extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       _PortraitTopIconButton(
-                        icon: Icons.more_vert,
+                        symbol: MaterialSymbol.moreVert,
                         tooltip: l10n.commonMore,
                         showBackground: showBg,
                         onPressed: onMore,
@@ -113,7 +113,7 @@ class PortraitPlayerTopBar extends StatelessWidget {
                       Expanded(
                         child: Center(
                           child: _PortraitTopIconButton(
-                            icon: a.icon,
+                            symbol: a.icon,
                             tooltip: playerTopActionLabel(l10n, a),
                             showBackground: showBg,
                             onPressed: () => onActionTap(a),
@@ -123,7 +123,7 @@ class PortraitPlayerTopBar extends StatelessWidget {
                     Expanded(
                       child: Center(
                         child: _PortraitTopIconButton(
-                          icon: Icons.more_vert,
+                          symbol: MaterialSymbol.moreVert,
                           tooltip: l10n.commonMore,
                           showBackground: showBg,
                           onPressed: onMore,
@@ -147,19 +147,17 @@ class PortraitPlayerTopBar extends StatelessWidget {
 /// 尺寸恒定（竖屏不跟「控制栏按钮大小」走：竖屏顶栏按槽位均分宽度、底栏
 /// 本来就紧，工作.md v3 溢出修复 —— 缩放只对横屏生效）。
 class _PortraitTopIconButton extends StatelessWidget {
-  final IconData? icon;
-  final MaterialSymbol? symbol;
+  final MaterialSymbol symbol;
   final String tooltip;
   final bool showBackground;
   final VoidCallback onPressed;
 
   const _PortraitTopIconButton({
-    this.icon,
-    this.symbol,
+    required this.symbol,
     required this.tooltip,
     required this.showBackground,
     required this.onPressed,
-  }) : assert(icon != null || symbol != null);
+  });
 
   /// 图标边长（无底衬 / 有底衬都一样）
   static const double _iconSize = 22;
@@ -171,11 +169,7 @@ class _PortraitTopIconButton extends StatelessWidget {
   static const double _bgPadding = 6;
 
   Widget _buildIcon(double iconSize) {
-    final s = symbol;
-    if (s != null) {
-      return MaterialSymbolIcon(s, color: Colors.white, size: iconSize);
-    }
-    return Icon(icon, color: Colors.white, size: iconSize);
+    return MaterialSymbolIcon(symbol, color: Colors.white, size: iconSize);
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/models/player_action.dart';
 import 'package:moumou/services/player_controls_settings.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/marquee_text.dart';
 import 'package:moumou/widgets/player_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,7 +20,7 @@ void main() {
     PlayerControlsSettings.instance.reset();
   });
 
-  test('动作图标均为有效 IconData', () {
+  test('动作图标均为有效符号', () {
     for (final a in PlayerTopAction.values) {
       expect(a.icon, isNotNull);
     }
@@ -125,7 +126,7 @@ Widget _buildMockMorePanel() {
           children: [
             for (final a in actions)
               ListTile(
-                leading: Icon(a.icon, color: Colors.white),
+                leading: MaterialSymbolIcon(a.icon, color: Colors.white),
                 title: Text(
                   playerTopActionLabel(l10n, a),
                   style: const TextStyle(color: Colors.white),

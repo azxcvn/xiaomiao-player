@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/pages/player/views/player_pressable.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 播放页右侧竖排操作按钮：截图 + 锁定（对齐 Kazumi 的左侧控制栏布局）。
 ///
@@ -27,14 +28,14 @@ class PlayerRightActions extends StatelessWidget {
         // 截图（锁定后隐藏，避免误触）
         if (!locked) ...[
           _FixedBackgroundButton(
-            icon: Icons.photo_camera_outlined,
+            icon: MaterialSymbol.photoCamera,
             tooltip: l10n.playerScreenshot,
             onPressed: onScreenshot,
           ),
           const SizedBox(height: 12),
         ],
         _FixedBackgroundButton(
-          icon: locked ? Icons.lock_outline : Icons.lock_open,
+          icon: locked ? MaterialSymbol.lock : MaterialSymbol.lockOpen,
           tooltip: locked ? l10n.playerUnlock : l10n.playerLock,
           onPressed: onToggleLock,
         ),
@@ -45,7 +46,7 @@ class PlayerRightActions extends StatelessWidget {
 
 /// 固定灰黑圆角背景的圆形按钮（截图/锁定专用），带按压缩放反馈
 class _FixedBackgroundButton extends StatelessWidget {
-  final IconData icon;
+  final MaterialSymbol icon;
   final String tooltip;
   final VoidCallback onPressed;
 
@@ -68,7 +69,7 @@ class _FixedBackgroundButton extends StatelessWidget {
             color: Colors.black.withValues(alpha: 0.45),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, color: Colors.white, size: 22),
+          child: MaterialSymbolIcon(icon, color: Colors.white, size: 22),
         ),
       ),
     );

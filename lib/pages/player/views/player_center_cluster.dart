@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/pages/player/views/player_play_pause_button.dart';
 import 'package:moumou/pages/player/views/player_pressable.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 中央控制簇：快退 - 播放/暂停 - 快进（对称三键）。
 /// 快进/快退使用双三角图标（fast_rewind / fast_forward），贴住大播放键，
@@ -35,8 +36,8 @@ class PlayerCenterCluster extends StatelessWidget {
             message: l10n.playerSeekBackSeconds(seekSeconds),
             child: Padding(
               padding: const EdgeInsets.all(4),
-              child: const Icon(
-                Icons.fast_rewind_rounded,
+              child: const MaterialSymbolIcon(
+                MaterialSymbol.fastRewind,
                 color: Colors.white,
                 size: 40,
               ),
@@ -52,8 +53,8 @@ class PlayerCenterCluster extends StatelessWidget {
             message: l10n.playerSeekForwardSeconds(seekSeconds),
             child: Padding(
               padding: const EdgeInsets.all(4),
-              child: const Icon(
-                Icons.fast_forward_rounded,
+              child: const MaterialSymbolIcon(
+                MaterialSymbol.fastForward,
                 color: Colors.white,
                 size: 40,
               ),

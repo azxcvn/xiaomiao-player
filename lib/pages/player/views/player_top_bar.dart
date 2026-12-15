@@ -80,7 +80,7 @@ class PlayerTopBar extends StatelessWidget {
                   children: [
                     for (final a in actions)
                       _TopIconButton(
-                        icon: a.icon,
+                        symbol: a.icon,
                         tooltip: playerTopActionLabel(l10n, a),
                         showBackground: showBg,
                         onPressed: () => onActionTap(a),
@@ -93,7 +93,7 @@ class PlayerTopBar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: _TopIconButton(
-                icon: Icons.more_vert,
+                symbol: MaterialSymbol.moreVert,
                 tooltip: l10n.commonMore,
                 showBackground: showBg,
                 onPressed: onMore,
@@ -113,19 +113,17 @@ class PlayerTopBar extends StatelessWidget {
 /// 尺寸由「播放器设置 → 控制栏按钮大小」（[PlayerControlsSettings.buttonScale]）
 /// 统一控制，随设置实时重建。
 class _TopIconButton extends StatelessWidget {
-  final IconData? icon;
-  final MaterialSymbol? symbol;
+  final MaterialSymbol symbol;
   final String tooltip;
   final bool showBackground;
   final VoidCallback onPressed;
 
   const _TopIconButton({
-    this.icon,
-    this.symbol,
+    required this.symbol,
     required this.tooltip,
     required this.showBackground,
     required this.onPressed,
-  }) : assert(icon != null || symbol != null);
+  });
 
   /// 图标基准边长（= 「控制栏按钮大小」1.0 时的原尺寸）
   static const double _baseIconSize = 22;
@@ -141,11 +139,7 @@ class _TopIconButton extends StatelessWidget {
   static const double _minHitSize = 44;
 
   Widget _buildIcon(double iconSize) {
-    final s = symbol;
-    if (s != null) {
-      return MaterialSymbolIcon(s, color: Colors.white, size: iconSize);
-    }
-    return Icon(icon, color: Colors.white, size: iconSize);
+    return MaterialSymbolIcon(symbol, color: Colors.white, size: iconSize);
   }
 
   @override

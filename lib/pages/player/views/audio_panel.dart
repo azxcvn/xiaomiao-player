@@ -8,6 +8,7 @@ import 'package:moumou/pages/player/views/subtitle_file_picker.dart';
 import 'package:moumou/services/audio_service.dart';
 import 'package:moumou/services/audio_settings.dart';
 import 'package:moumou/services/device_services.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/player_option_chip.dart';
 import 'package:moumou/widgets/player_panel.dart';
 
@@ -90,7 +91,7 @@ class PlayerAudioPanel extends StatelessWidget {
             _SectionLabel(l10n.playerExternalAudioTrack),
             ListTile(
               dense: true,
-              leading: const Icon(Icons.file_upload_outlined,
+              leading: const MaterialSymbolIcon(MaterialSymbol.upload,
                   color: Colors.white, size: 22),
               title: Text(
                 l10n.playerImportExternalAudioTrack,

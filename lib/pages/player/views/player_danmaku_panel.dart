@@ -20,6 +20,7 @@ import 'package:moumou/services/device_services.dart';
 import 'package:moumou/services/danmaku_service.dart';
 import 'package:moumou/pages/player/views/subtitle_file_picker.dart';
 import 'package:moumou/utils/danmaku_local_file.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/player_panel.dart';
 
 /// 本地弹幕文件选择服务（对齐 [SubtitleFileService] / AudioFileService 的思路）。
@@ -83,26 +84,26 @@ class PlayerDanmakuPanel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       children: [
         _DanmakuOptionTile(
-          icon: Icons.file_open_outlined,
+          icon: MaterialSymbol.fileOpen,
           label: l10n.playerDanmakuLocal,
           onTap: () => _importLocalDanmaku(context),
         ),
         _DanmakuOptionTile(
-          icon: Icons.cloud_outlined,
+          icon: MaterialSymbol.cloud,
           label: l10n.playerDanmakuNetwork,
           onTap:
               onNetworkTap ??
               () => _toast(context, l10n.playerDanmakuNetworkComingSoon),
         ),
         _DanmakuOptionTile(
-          icon: Icons.auto_fix_high,
+          icon: MaterialSymbol.autoFixHigh,
           label: l10n.playerDanmakuAutoMatch,
           onTap:
               onAutoMatchTap ??
               () => _toast(context, l10n.playerDanmakuAutoMatchComingSoon),
         ),
         _DanmakuOptionTile(
-          icon: Icons.settings_outlined,
+          icon: MaterialSymbol.settings,
           label: l10n.playerDanmakuSettings,
           onTap: onSettingsTap,
         ),
@@ -206,7 +207,7 @@ class PlayerDanmakuPanel extends StatelessWidget {
 
 /// 弹幕二级界面的选项行：图标 + 名称 + 箭头（样式对齐「更多」面板的动作行）。
 class _DanmakuOptionTile extends StatelessWidget {
-  final IconData icon;
+  final MaterialSymbol icon;
   final String label;
   final VoidCallback onTap;
 
@@ -219,7 +220,7 @@ class _DanmakuOptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: Colors.white),
+      leading: MaterialSymbolIcon(icon, color: Colors.white),
       title: Text(
         label,
         style: const TextStyle(color: Colors.white, fontSize: 15),

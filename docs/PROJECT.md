@@ -65,6 +65,7 @@ lib/
 │   ├── legal_zh_hant.dart     # 同上繁體（改中文条款必须同步改这里与 legal_en.dart）
 │   └── legal_en.dart          # 同上英文
 ├── models/                    # 纯数据模型（无逻辑、无依赖）
+│   ├── material_symbol.dart   # Material Symbols（Rounded Filled）图标名枚举
 │   ├── tree_node.dart         # 目录树节点（folder/video）
 │   ├── post_process_preset.dart # 后处理预设（分组 + 三档强度枚举）
 │   ├── video_file.dart        # 视频文件信息 + 来源枚举（本地 / 网络连接）

@@ -10,6 +10,7 @@ import 'package:moumou/services/subtitle_service.dart';
 import 'package:moumou/services/subtitle_settings.dart';
 import 'package:moumou/utils/subtitle_style_properties.dart';
 import 'package:moumou/widgets/color_editor_row.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/player_panel.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 
@@ -127,7 +128,7 @@ class PlayerSubtitlePanel extends StatelessWidget {
             _SectionLabel(l10n.playerExternalSubtitle),
             ListTile(
               dense: true,
-              leading: const Icon(Icons.file_upload_outlined,
+              leading: const MaterialSymbolIcon(MaterialSymbol.upload,
                   color: Colors.white, size: 22),
               title: Text(
                 l10n.playerImportExternalSubtitle,
@@ -139,7 +140,7 @@ class PlayerSubtitlePanel extends StatelessWidget {
             const Divider(height: 1, color: Colors.white12),
             _SectionLabel(l10n.playerSubtitleSettings),
             _SubtitleSettingsEntry(
-              icon: Icons.timer_outlined,
+              icon: MaterialSymbol.timer,
               label: l10n.playerSubtitleDelay,
               onTap: () => _pushSubPage(
                 context,
@@ -148,7 +149,7 @@ class PlayerSubtitlePanel extends StatelessWidget {
               ),
             ),
             _SubtitleSettingsEntry(
-              icon: Icons.format_size,
+              icon: MaterialSymbol.formatSize,
               label: l10n.playerSubtitleStyle,
               onTap: () => _pushSubPage(
                 context,
@@ -157,7 +158,7 @@ class PlayerSubtitlePanel extends StatelessWidget {
               ),
             ),
             _SubtitleSettingsEntry(
-              icon: Icons.vertical_align_center,
+              icon: MaterialSymbol.verticalAlignCenter,
               label: l10n.playerSubtitleMisc,
               onTap: () => _pushSubPage(
                 context,
@@ -166,7 +167,7 @@ class PlayerSubtitlePanel extends StatelessWidget {
               ),
             ),
             _SubtitleSettingsEntry(
-              icon: Icons.font_download_outlined,
+              icon: MaterialSymbol.fontDownload,
               label: l10n.playerSubtitleFont,
               onTap: () => _pushSubPage(
                 context,
@@ -367,7 +368,7 @@ class _SectionLabel extends StatelessWidget {
 
 /// 字幕设置入口行
 class _SubtitleSettingsEntry extends StatelessWidget {
-  final IconData icon;
+  final MaterialSymbol icon;
   final String label;
   final VoidCallback onTap;
 
@@ -380,7 +381,7 @@ class _SubtitleSettingsEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: Colors.white, size: 22),
+      leading: MaterialSymbolIcon(icon, color: Colors.white, size: 22),
       title: Text(
         label,
         style: const TextStyle(color: Colors.white, fontSize: 15),

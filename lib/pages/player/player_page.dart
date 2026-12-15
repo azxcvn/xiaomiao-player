@@ -108,6 +108,7 @@ import 'package:moumou/utils/player_orientation.dart';
 import 'package:moumou/widgets/app_frame.dart';
 import 'package:moumou/widgets/cast_device_dialog.dart';
 import 'package:moumou/widgets/dolby_vision_hint.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/player_panel.dart';
 import 'package:saver_gallery/saver_gallery.dart';
 
@@ -2469,7 +2470,7 @@ class _PlayerPageState extends State<PlayerPage>
                 // 保持列表行样式（带当前清晰度副标题）
                 if (_biliMedia != null)
                   _PanelActionTile(
-                    icon: Icons.hd_outlined,
+                    icon: MaterialSymbol.hd,
                     label: l10n.commonQuality,
                     subtitle: _currentQualityDescription(_biliMedia!),
                     onTap: () => PlayerPanelNavigator.of(panelContext)
@@ -2494,7 +2495,7 @@ class _PlayerPageState extends State<PlayerPage>
                       ),
                     // 自定义控制栏：始终排在网格最后一格
                     PlayerActionGridTile(
-                      icon: Icons.tune,
+                      icon: MaterialSymbol.tune,
                       label: l10n.playerCustomizeControlBar,
                       width: tileWidth,
                       height: tileHeight,
@@ -4483,7 +4484,11 @@ class _UnlockButton extends StatelessWidget {
       child: IconButton(
         constraints: const BoxConstraints.tightFor(width: 40, height: 40),
         padding: EdgeInsets.zero,
-        icon: const Icon(Icons.lock_open, color: Colors.white, size: 22),
+        icon: const MaterialSymbolIcon(
+          MaterialSymbol.lockOpen,
+          color: Colors.white,
+          size: 22,
+        ),
         tooltip: l10n.playerUnlock,
         onPressed: onTap,
       ),
@@ -4492,7 +4497,7 @@ class _UnlockButton extends StatelessWidget {
 }
 
 /// 「更多」面板中的动作行：图标 + 名称 +（副标题）+ 箭头
-class _PanelActionTile extends StatelessWidget {  final IconData icon;
+class _PanelActionTile extends StatelessWidget {  final MaterialSymbol icon;
   final String label;
   final String? subtitle;
   final VoidCallback onTap;
@@ -4507,7 +4512,7 @@ class _PanelActionTile extends StatelessWidget {  final IconData icon;
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: Colors.white),
+      leading: MaterialSymbolIcon(icon, color: Colors.white),
       title: Text(
         label,
         style: const TextStyle(color: Colors.white, fontSize: 15),
@@ -4519,7 +4524,10 @@ class _PanelActionTile extends StatelessWidget {  final IconData icon;
               subtitle!,
               style: const TextStyle(color: Colors.white38, fontSize: 12),
             ),
-      trailing: const Icon(Icons.chevron_right, color: Colors.white54),
+      trailing: const MaterialSymbolIcon(
+        MaterialSymbol.chevronRight,
+        color: Colors.white54,
+      ),
       onTap: onTap,
     );
   }

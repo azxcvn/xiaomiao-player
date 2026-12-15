@@ -6,6 +6,7 @@ import 'package:moumou/pages/player/views/player_chapter_bar.dart';
 import 'package:moumou/pages/player/views/player_danmaku_buttons.dart';
 import 'package:moumou/pages/player/views/player_pressable.dart';
 import 'package:moumou/pages/player/views/player_seek_bar.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 竖屏播放页底栏（v3 布局）：
 /// - **章节名 + 弹幕按钮行**：进度条上方——章节名靠左（点击呼出章节列表，
@@ -191,8 +192,8 @@ class PortraitPlayerBottomBar extends StatelessWidget {
                       child: SizedBox(
                         width: 38,
                         height: 40,
-                        child: Icon(
-                          Icons.skip_next_rounded,
+                        child: MaterialSymbolIcon(
+                          MaterialSymbol.skipNext,
                           size: 26,
                           color: hasNext ? Colors.white : Colors.white38,
                         ),
@@ -235,20 +236,20 @@ class PortraitPlayerBottomBar extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   _PortraitBottomIconButton(
-                    icon: Icons.playlist_play,
+                    icon: MaterialSymbol.playlistPlay,
                     showBackground: showListButtonBackground,
                     tooltip: l10n.playerPlaylist,
                     onTap: onPlaylistTap,
                   ),
                   const SizedBox(width: 6),
                   _PortraitBottomIconButton(
-                    icon: Icons.speed_rounded,
+                    icon: MaterialSymbol.speed,
                     showBackground: showSpeedButtonBackground,
                     onTap: onSpeedTap,
                   ),
                   const SizedBox(width: 6),
                   _PortraitBottomIconButton(
-                    icon: Icons.screen_rotation,
+                    icon: MaterialSymbol.screenRotation,
                     showBackground: showScreenSwitchBackground,
                     tooltip: l10n.playerCastSelectScreen,
                     onTap: onScreenSwitchTap,
@@ -301,7 +302,7 @@ class _PortraitBottomPill extends StatelessWidget {
 /// 竖屏不跟「控制栏按钮大小 / 按钮间距」走：这两行本来就紧
 /// （v3 溢出修复），参数固定。
 class _PortraitBottomIconButton extends StatelessWidget {
-  final IconData icon;
+  final MaterialSymbol icon;
   final bool showBackground;
   final VoidCallback onTap;
   final String? tooltip;
@@ -340,10 +341,18 @@ class _PortraitBottomIconButton extends StatelessWidget {
                 ),
                 // Center：不让圆底的 tight 约束把 Icon 渲染盒撑到圆底大小
                 child: Center(
-                  child: Icon(icon, size: _iconSize, color: Colors.white),
+                  child: MaterialSymbolIcon(
+                    icon,
+                    size: _iconSize,
+                    color: Colors.white,
+                  ),
                 ),
               )
-            : Icon(icon, size: _iconSize, color: Colors.white),
+            : MaterialSymbolIcon(
+                icon,
+                size: _iconSize,
+                color: Colors.white,
+              ),
       ),
     );
     final child = tooltip == null

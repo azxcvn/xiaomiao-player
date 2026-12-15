@@ -86,6 +86,7 @@ import 'package:moumou/utils/player_orientation.dart';
 import 'package:moumou/widgets/app_frame.dart';
 import 'package:moumou/widgets/cast_device_dialog.dart';
 import 'package:moumou/widgets/dolby_vision_hint.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/player_bottom_panel.dart';
 import 'package:moumou/widgets/player_panel.dart';
 import 'package:saver_gallery/saver_gallery.dart';
@@ -1656,7 +1657,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
                       ),
                     // 自定义控制栏：排在网格最后一格
                     PlayerActionGridTile(
-                      icon: Icons.tune,
+                      icon: MaterialSymbol.tune,
                       label: l10n.playerCustomizeControlBar,
                       width: tileWidth,
                       height: tileHeight,
@@ -3100,7 +3101,11 @@ class _PortraitUnlockButton extends StatelessWidget {
       child: IconButton(
         constraints: const BoxConstraints.tightFor(width: 40, height: 40),
         padding: EdgeInsets.zero,
-        icon: const Icon(Icons.lock_open, color: Colors.white, size: 22),
+        icon: const MaterialSymbolIcon(
+          MaterialSymbol.lockOpen,
+          color: Colors.white,
+          size: 22,
+        ),
         tooltip: l10n.playerUnlock,
         onPressed: onTap,
       ),

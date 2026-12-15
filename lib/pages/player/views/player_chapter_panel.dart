@@ -4,6 +4,7 @@ import 'package:moumou/models/chapter_info.dart';
 import 'package:moumou/pages/player/views/player_chapter_skip_panel.dart';
 import 'package:moumou/services/chapter_tracker.dart';
 import 'package:moumou/utils/formatters.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/player_panel.dart';
 
 /// 章节列表面板内容（横屏经 [showPlayerPanel] 右侧滑入，竖屏经
@@ -62,7 +63,10 @@ class PlayerChapterPanel extends StatelessWidget {
       children: [
         // 顶部固定：章节跳段入口（始终可进入，不受有无章节影响）
         ListTile(
-          leading: const Icon(Icons.fast_forward_outlined, color: Colors.white),
+          leading: const MaterialSymbolIcon(
+            MaterialSymbol.fastForward,
+            color: Colors.white,
+          ),
           title: Text(
             l10n.playerChapterPanelTitle,
             style: const TextStyle(color: Colors.white, fontSize: 15),

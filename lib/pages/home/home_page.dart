@@ -395,12 +395,12 @@ class _HomePageState extends State<HomePage>
           )
         else
           IconButton(
-            icon: const Icon(Icons.search),
+            icon: const MaterialSymbolIcon(MaterialSymbol.search),
             tooltip: l10n.commonSearch,
             onPressed: _toggleSearch,
           ),
         IconButton(
-          icon: const Icon(Icons.sort),
+          icon: const MaterialSymbolIcon(MaterialSymbol.sort),
           tooltip: l10n.homeSortAndView,
           onPressed: _showViewOptions,
         ),

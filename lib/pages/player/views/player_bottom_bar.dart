@@ -7,6 +7,7 @@ import 'package:moumou/pages/player/views/player_danmaku_buttons.dart';
 import 'package:moumou/pages/player/views/player_pressable.dart';
 import 'package:moumou/pages/player/views/player_seek_bar.dart';
 import 'package:moumou/services/player_controls_settings.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 底栏：全宽进度条 + 下一集 + 时间 + 弹幕开关/设置 + 右下角按钮组
 /// （超分辨率/列表/倍速/选择屏幕）。
@@ -165,8 +166,8 @@ class PlayerBottomBar extends StatelessWidget {
                       message: l10n.playerNextEpisode,
                       child: Padding(
                         padding: EdgeInsets.all(8 * buttonScale),
-                        child: Icon(
-                          Icons.skip_next_rounded,
+                        child: MaterialSymbolIcon(
+                          MaterialSymbol.skipNext,
                           size: 32 * buttonScale,
                           color: hasNext ? Colors.white : Colors.white38,
                         ),
@@ -241,20 +242,20 @@ class PlayerBottomBar extends StatelessWidget {
                   ),
                   SizedBox(width: gap),
                   _BottomIconButton(
-                    icon: Icons.playlist_play,
+                    icon: MaterialSymbol.playlistPlay,
                     showBackground: showListButtonBackground,
                     tooltip: l10n.playerPlaylist,
                     onTap: onPlaylistTap,
                   ),
                   SizedBox(width: gap),
                   _BottomIconButton(
-                    icon: Icons.speed_rounded,
+                    icon: MaterialSymbol.speed,
                     showBackground: showSpeedButtonBackground,
                     onTap: onSpeedTap,
                   ),
                   SizedBox(width: gap),
                   _BottomIconButton(
-                    icon: Icons.screen_rotation,
+                    icon: MaterialSymbol.screenRotation,
                     showBackground: showScreenSwitchBackground,
                     tooltip: l10n.playerCastSelectScreen,
                     onTap: onScreenSwitchTap,
@@ -306,7 +307,7 @@ class _BottomPill extends StatelessWidget {
 /// 尺寸由「播放器设置 → 控制栏按钮大小」（[PlayerControlsSettings.buttonScale]）
 /// 统一控制：图标基准 22、外内边距基准 8（原尺寸 22 + 8×2 = 38dp 触摸盒）。
 class _BottomIconButton extends StatelessWidget {
-  final IconData icon;
+  final MaterialSymbol icon;
   final bool showBackground;
   final VoidCallback onTap;
   final String? tooltip;
@@ -354,10 +355,18 @@ class _BottomIconButton extends StatelessWidget {
                 ),
                 // Center：不让圆底的 tight 约束把 Icon 渲染盒撑大
                 child: Center(
-                  child: Icon(icon, size: iconSize, color: Colors.white),
+                  child: MaterialSymbolIcon(
+                    icon,
+                    size: iconSize,
+                    color: Colors.white,
+                  ),
                 ),
               )
-            : Icon(icon, size: iconSize, color: Colors.white),
+            : MaterialSymbolIcon(
+                icon,
+                size: iconSize,
+                color: Colors.white,
+              ),
       ),
     );
     final child = tooltip == null
