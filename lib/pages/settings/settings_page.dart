@@ -8,6 +8,7 @@ import 'package:moumou/pages/bilibili/bili_video_download_page.dart';
 import 'package:moumou/pages/download/download_manager_page.dart';
 import 'package:moumou/pages/settings/about_page.dart';
 import 'package:moumou/pages/settings/appearance_page.dart';
+import 'package:moumou/pages/settings/danmaku_merge_page.dart';
 import 'package:moumou/pages/settings/danmaku_server_page.dart';
 import 'package:moumou/pages/settings/device_info_page.dart';
 import 'package:moumou/pages/settings/media_scan_settings_page.dart';
@@ -224,20 +225,37 @@ class SettingsPage extends StatelessWidget {
                   ],
                 ),
               ),
-              // ── 弹幕（工作.md 第 6 点：弹幕服务器管理）────────
+              // ── 弹幕（弹幕服务器管理 + 弹幕文件合并）──────
               SettingsGroupTitle(title: l10n.commonDanmaku),
               SettingsCard(
-                child: SettingsTile(
-                  symbol: MaterialSymbol.dns,
-                  title: l10n.settingsDanmakuServer,
-                  subtitle: Text(l10n.settingsDanmakuServerDesc),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const DanmakuServerPage(),
-                      ),
-                    );
-                  },
+                child: Column(
+                  children: [
+                    SettingsTile(
+                      symbol: MaterialSymbol.dns,
+                      title: l10n.settingsDanmakuServer,
+                      subtitle: Text(l10n.settingsDanmakuServerDesc),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const DanmakuServerPage(),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1),
+                    SettingsTile(
+                      symbol: MaterialSymbol.merge,
+                      title: l10n.settingsDanmakuMerge,
+                      subtitle: Text(l10n.settingsDanmakuMergeDesc),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const DanmakuMergePage(),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
               // ── 语言（用户已拍板：位置在「弹幕」组下方、「下载」组上方）──

@@ -640,6 +640,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Network danmaku servers and per-episode auto match';
 
   @override
+  String get settingsDanmakuMerge => 'Merge danmaku files';
+
+  @override
+  String get settingsDanmakuMergeDesc =>
+      'Merge multiple XML danmaku files into one';
+
+  @override
   String get settingsDanmakuDownloadDesc => 'Bilibili danmaku download';
 
   @override
@@ -5230,6 +5237,86 @@ class AppLocalizationsEn extends AppLocalizations {
   String danmakuServerAutoMatchBlockedDetail(String name) {
     return 'Cannot enable \"Auto-match danmaku on episode change\" while the \"$name\" server is enabled; disable that server first';
   }
+
+  @override
+  String get danmakuMergePickLocal => 'From local';
+
+  @override
+  String get danmakuMergePickCache => 'From cache';
+
+  @override
+  String get danmakuMergeOutputDir => 'Output folder';
+
+  @override
+  String danmakuMergeSelectedTitle(int count) {
+    return 'Files to merge ($count)';
+  }
+
+  @override
+  String get danmakuMergeEmpty => 'No danmaku files added yet';
+
+  @override
+  String get danmakuMergeNeedTwo => 'Select at least two XML danmaku files';
+
+  @override
+  String get danmakuMergeAction => 'Merge and export';
+
+  @override
+  String get danmakuMergeMerging => 'Merging...';
+
+  @override
+  String get danmakuMergeRemove => 'Remove';
+
+  @override
+  String get danmakuMergeSourceLocal => 'Local file';
+
+  @override
+  String get danmakuMergeSourceNetwork => 'Network danmaku cache';
+
+  @override
+  String get danmakuMergeSourceBilibili => 'Bilibili danmaku cache';
+
+  @override
+  String get danmakuMergeDoneTitle => 'Merge complete';
+
+  @override
+  String danmakuMergeDoneCount(int count) {
+    return 'Merged $count danmaku entries';
+  }
+
+  @override
+  String danmakuMergeFailedWith(String error) {
+    return 'Merge failed: $error';
+  }
+
+  @override
+  String danmakuMergeInvalidFile(String name) {
+    return 'Cannot read danmaku file “$name” or it has no usable entries';
+  }
+
+  @override
+  String get danmakuMergeLocalTitle => 'Select local danmaku';
+
+  @override
+  String get danmakuMergeLocalEmpty => 'No XML danmaku files in this folder';
+
+  @override
+  String danmakuMergeAddSelected(int count) {
+    return 'Add ($count)';
+  }
+
+  @override
+  String get danmakuMergeCacheTitle => 'Select cached danmaku';
+
+  @override
+  String get danmakuMergeCacheLoading => 'Looking for cached danmaku...';
+
+  @override
+  String get danmakuMergeCacheEmpty => 'No cached danmaku yet';
+
+  @override
+  String get danmakuMergeCacheEmptyHint =>
+      'After auto match or a network danmaku search, danmaku will be cached here';
 
   @override
   String get danmakuSearchNoResult =>

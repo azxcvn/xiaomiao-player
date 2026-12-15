@@ -369,6 +369,14 @@
   "settingsMediaScanDesc": "扫描规则与文件夹过滤",
   "settingsDanmakuServer": "弹幕服务器",
   "settingsDanmakuServerDesc": "网络弹幕服务器与切集自动匹配",
+  "settingsDanmakuMerge": "弹幕文件合并",
+  "@settingsDanmakuMerge": {
+    "description": "设置页：弹幕文件合并入口标题"
+  },
+  "settingsDanmakuMergeDesc": "合并多个 XML 弹幕文件",
+  "@settingsDanmakuMergeDesc": {
+    "description": "设置页：弹幕文件合并入口副标题"
+  },
   "settingsDanmakuDownloadDesc": "B 站弹幕下载",
   "settingsVideoDownloadDesc": "B 站视频下载",
   "settingsSubtitleDownloadDesc": "影视字幕下载",
@@ -5861,6 +5869,123 @@
         "type": "String"
       }
     }
+  },
+  "danmakuMergePickLocal": "从本地选择",
+  "@danmakuMergePickLocal": {
+    "description": "弹幕文件合并页：本地选择按钮"
+  },
+  "danmakuMergePickCache": "从已缓存选择",
+  "@danmakuMergePickCache": {
+    "description": "弹幕文件合并页：缓存选择按钮"
+  },
+  "danmakuMergeOutputDir": "输出目录",
+  "@danmakuMergeOutputDir": {
+    "description": "弹幕文件合并页：输出目录标题"
+  },
+  "danmakuMergeSelectedTitle": "待合并文件（{count}）",
+  "@danmakuMergeSelectedTitle": {
+    "description": "弹幕文件合并页：已选文件列表标题",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "danmakuMergeEmpty": "还没有添加弹幕文件",
+  "@danmakuMergeEmpty": {
+    "description": "弹幕文件合并页：未选择文件时的空态标题"
+  },
+  "danmakuMergeNeedTwo": "至少选择两个 XML 弹幕文件",
+  "@danmakuMergeNeedTwo": {
+    "description": "弹幕文件合并页：文件不足两个时的提示"
+  },
+  "danmakuMergeAction": "合并并输出",
+  "@danmakuMergeAction": {
+    "description": "弹幕文件合并页：合并按钮"
+  },
+  "danmakuMergeMerging": "正在合并...",
+  "@danmakuMergeMerging": {
+    "description": "弹幕文件合并页：合并中按钮"
+  },
+  "danmakuMergeRemove": "移除",
+  "@danmakuMergeRemove": {
+    "description": "弹幕文件合并页：从待合并列表移除文件"
+  },
+  "danmakuMergeSourceLocal": "本地文件",
+  "@danmakuMergeSourceLocal": {
+    "description": "弹幕文件合并：来源标签（本地）"
+  },
+  "danmakuMergeSourceNetwork": "网络弹幕缓存",
+  "@danmakuMergeSourceNetwork": {
+    "description": "弹幕文件合并：来源标签（网络弹幕缓存）"
+  },
+  "danmakuMergeSourceBilibili": "B 站弹幕缓存",
+  "@danmakuMergeSourceBilibili": {
+    "description": "弹幕文件合并：来源标签（B 站原声缓存）"
+  },
+  "danmakuMergeDoneTitle": "合并完成",
+  "@danmakuMergeDoneTitle": {
+    "description": "弹幕文件合并：成功弹窗标题"
+  },
+  "danmakuMergeDoneCount": "共合并 {count} 条弹幕",
+  "@danmakuMergeDoneCount": {
+    "description": "弹幕文件合并：成功弹窗条数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "danmakuMergeFailedWith": "合并失败：{error}",
+  "@danmakuMergeFailedWith": {
+    "description": "弹幕文件合并：失败提示（带原因）",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "danmakuMergeInvalidFile": "弹幕文件「{name}」无法读取或没有可用的弹幕",
+  "@danmakuMergeInvalidFile": {
+    "description": "弹幕文件合并：选中文件不可用",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "danmakuMergeLocalTitle": "选择本地弹幕",
+  "@danmakuMergeLocalTitle": {
+    "description": "弹幕文件合并：本地选择页标题"
+  },
+  "danmakuMergeLocalEmpty": "当前目录没有 XML 弹幕文件",
+  "@danmakuMergeLocalEmpty": {
+    "description": "弹幕文件合并：本地目录无 XML 文件"
+  },
+  "danmakuMergeAddSelected": "添加（{count}）",
+  "@danmakuMergeAddSelected": {
+    "description": "弹幕文件合并：选择页确认按钮（带选中数）",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "danmakuMergeCacheTitle": "选择已缓存弹幕",
+  "@danmakuMergeCacheTitle": {
+    "description": "弹幕文件合并：缓存选择页标题"
+  },
+  "danmakuMergeCacheLoading": "正在查找已缓存的弹幕…",
+  "@danmakuMergeCacheLoading": {
+    "description": "弹幕文件合并：查找缓存中的提示"
+  },
+  "danmakuMergeCacheEmpty": "还没有已缓存的弹幕",
+  "@danmakuMergeCacheEmpty": {
+    "description": "弹幕文件合并：缓存列表空态标题"
+  },
+  "danmakuMergeCacheEmptyHint": "使用自动匹配或网络弹幕搜索后，弹幕会缓存到这里",
+  "@danmakuMergeCacheEmptyHint": {
+    "description": "弹幕文件合并：缓存列表空态提示"
   },
   "danmakuSearchNoResult": "未找到相关番剧，请尝试其他关键词",
   "@danmakuSearchNoResult": {

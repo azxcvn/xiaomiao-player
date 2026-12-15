@@ -1,0 +1,168 @@
+/// 弹幕文件合并服务：列举已缓存弹幕、读取多个 B站 XML、合并并输出新 XML。
+///
+/// 合并与来源无关：本地文件与两类缓存文件都只落成 [DanmakuMergeFileRef.path]，
+/// 后面的读取、解析、排序、序列化共用同一条流水线。
+///
+/// 第一版范围：按各文件原有时间直接拼接，不做时间偏移、不做文本去重；
+/// 输出复用现有 B站 XML 序列化 [danmakuEntriesToBiliXml]。
+library;
+
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:moumou/models/danmaku_entry.dart';
+import 'package:moumou/models/danmaku_merge_file.dart';
+import 'package:moumou/services/bilibili/bili_danmaku_service.dart';
+import 'package:moumou/services/danmaku_network_service.dart';
+import 'package:moumou/utils/danmaku_xml.dart';
+import 'package:moumou/utils/file_ops.dart';
+import 'package:moumou/utils/natural_compare.dart';
+import 'package:path/path.dart' as p;
+
+/// 合并失败时携带的文件名（读取失败或读不出任何有效弹幕）。
+class DanmakuMergeException implements Exception {
+  final String fileName;
+
+  const DanmakuMergeException(this.fileName);
+
+  @override
+  String toString() => 'DanmakuMergeException($fileName)';
+}
+
+/// 合并输出结果。
+class DanmakuMergeResult {
+  final String outputPath;
+  final int count;
+
+  const DanmakuMergeResult({required this.outputPath, required this.count});
+}
+
+/// 后台 isolate 的合并产物；[failedFile] 非空表示该文件读取/解析失败。
+class DanmakuMergeComputation {
+  final String? xml;
+  final int count;
+  final String? failedFile;
+
+  const DanmakuMergeComputation({this.xml, this.count = 0, this.failedFile});
+}
+
+/// 读取并合并多个 B站 XML 文件（后台 isolate 入口，也可直接单测）。
+///
+/// 每个文件都必须至少读出 1 条有效弹幕；只要有文件读不出来或没有有效弹幕，
+/// 整体不生成输出，避免悄悄吞掉用户选中的文件。
+DanmakuMergeComputation mergeDanmakuXmlFiles(List<String> paths) {
+  final entries = <DanmakuEntry>[];
+  for (final path in paths) {
+    final name = p.basename(path);
+    final content = _readText(path);
+    if (content == null) {
+      return DanmakuMergeComputation(failedFile: name);
+    }
+    final parsed = parseDanmakuXml(content);
+    if (parsed.isEmpty) {
+      return DanmakuMergeComputation(failedFile: name);
+    }
+    entries.addAll(parsed);
+  }
+  entries.sort((a, b) {
+    final byTime = a.time.compareTo(b.time);
+    if (byTime != 0) return byTime;
+    return a.text.compareTo(b.text);
+  });
+  return DanmakuMergeComputation(
+    xml: danmakuEntriesToBiliXml(entries),
+    count: entries.length,
+  );
+}
+
+String? _readText(String path) {
+  try {
+    return File(path).readAsStringSync();
+  } catch (_) {
+    return null;
+  }
+}
+
+class DanmakuMergeService {
+  DanmakuMergeService._();
+
+  /// 测试注入：覆盖缓存列表读取（避免测试依赖应用私有目录）。
+  @visibleForTesting
+  static Future<List<DanmakuMergeFileRef>> Function()? debugCachedFilesOverride;
+
+  /// 测试注入：覆盖合并实现（避免 widget 测试里起 isolate）。
+  @visibleForTesting
+  static Future<DanmakuMergeResult> Function(
+    List<DanmakuMergeFileRef> files,
+    String outputDir,
+  )? debugMergeOverride;
+
+  /// 列出应用私有目录里的两类弹幕缓存（网络弹幕 + B 站原声），只取 `.xml`。
+  static Future<List<DanmakuMergeFileRef>> listCachedFiles() async {
+    final override = debugCachedFilesOverride;
+    if (override != null) return override();
+    final network = await _listXmlFiles(
+      await DanmakuNetworkService.cacheDirectory(),
+      DanmakuMergeSource.networkCache,
+    );
+    final bilibili = await _listXmlFiles(
+      await BiliDanmakuService.cacheDirectory(),
+      DanmakuMergeSource.bilibiliCache,
+    );
+    return [...network, ...bilibili];
+  }
+
+  static Future<List<DanmakuMergeFileRef>> _listXmlFiles(
+    Directory? dir,
+    DanmakuMergeSource source,
+  ) async {
+    if (dir == null) return const [];
+    final files = <DanmakuMergeFileRef>[];
+    try {
+      if (!await dir.exists()) return const [];
+      await for (final entity in dir.list(followLinks: false)) {
+        if (entity is! File) continue;
+        final name = p.basename(entity.path);
+        if (!name.toLowerCase().endsWith('.xml')) continue;
+        files.add(
+          DanmakuMergeFileRef(path: entity.path, name: name, source: source),
+        );
+      }
+    } catch (_) {
+      return const [];
+    }
+    files.sort((a, b) => naturalCompare(a.name, b.name));
+    return files;
+  }
+
+  /// 合并 [files] 并写入 [outputDir] 下的新 XML 文件，不覆盖已有文件。
+  static Future<DanmakuMergeResult> mergeFiles({
+    required List<DanmakuMergeFileRef> files,
+    required String outputDir,
+  }) async {
+    final override = debugMergeOverride;
+    if (override != null) return override(files, outputDir);
+    if (files.isEmpty) {
+      throw ArgumentError.value(files, 'files', '至少需要一个弹幕文件');
+    }
+    final computation = await compute(
+      mergeDanmakuXmlFiles,
+      [for (final file in files) file.path],
+    );
+    final failed = computation.failedFile;
+    if (failed != null) throw DanmakuMergeException(failed);
+
+    final base = p.basenameWithoutExtension(files.first.name).trim();
+    final desired = '${base.isEmpty ? '合并弹幕' : base}_合并.xml';
+    final name = FileOps.uniqueName(
+      desired,
+      (candidate) => File(p.join(outputDir, candidate)).existsSync(),
+    );
+    final file = File(p.join(outputDir, name));
+    await file.writeAsString(computation.xml ?? '', flush: true);
+    return DanmakuMergeResult(
+      outputPath: file.path,
+      count: computation.count,
+    );
+  }
+}

@@ -91,6 +91,7 @@ enum MaterialSymbol {
   lockOpen('lock_open'),
   logout('logout'),
   memory('memory'),
+  merge('merge'),
   monitorHeart('monitor_heart'),
   moreVert('more_vert'),
   movieFilter('movie_filter'),

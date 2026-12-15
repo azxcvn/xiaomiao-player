@@ -624,6 +624,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDanmakuServerDesc => '网络弹幕服务器与切集自动匹配';
 
   @override
+  String get settingsDanmakuMerge => '弹幕文件合并';
+
+  @override
+  String get settingsDanmakuMergeDesc => '合并多个 XML 弹幕文件';
+
+  @override
   String get settingsDanmakuDownloadDesc => 'B 站弹幕下载';
 
   @override
@@ -4981,6 +4987,85 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get danmakuMergePickLocal => '从本地选择';
+
+  @override
+  String get danmakuMergePickCache => '从已缓存选择';
+
+  @override
+  String get danmakuMergeOutputDir => '输出目录';
+
+  @override
+  String danmakuMergeSelectedTitle(int count) {
+    return '待合并文件（$count）';
+  }
+
+  @override
+  String get danmakuMergeEmpty => '还没有添加弹幕文件';
+
+  @override
+  String get danmakuMergeNeedTwo => '至少选择两个 XML 弹幕文件';
+
+  @override
+  String get danmakuMergeAction => '合并并输出';
+
+  @override
+  String get danmakuMergeMerging => '正在合并...';
+
+  @override
+  String get danmakuMergeRemove => '移除';
+
+  @override
+  String get danmakuMergeSourceLocal => '本地文件';
+
+  @override
+  String get danmakuMergeSourceNetwork => '网络弹幕缓存';
+
+  @override
+  String get danmakuMergeSourceBilibili => 'B 站弹幕缓存';
+
+  @override
+  String get danmakuMergeDoneTitle => '合并完成';
+
+  @override
+  String danmakuMergeDoneCount(int count) {
+    return '共合并 $count 条弹幕';
+  }
+
+  @override
+  String danmakuMergeFailedWith(String error) {
+    return '合并失败：$error';
+  }
+
+  @override
+  String danmakuMergeInvalidFile(String name) {
+    return '弹幕文件「$name」无法读取或没有可用的弹幕';
+  }
+
+  @override
+  String get danmakuMergeLocalTitle => '选择本地弹幕';
+
+  @override
+  String get danmakuMergeLocalEmpty => '当前目录没有 XML 弹幕文件';
+
+  @override
+  String danmakuMergeAddSelected(int count) {
+    return '添加（$count）';
+  }
+
+  @override
+  String get danmakuMergeCacheTitle => '选择已缓存弹幕';
+
+  @override
+  String get danmakuMergeCacheLoading => '正在查找已缓存的弹幕…';
+
+  @override
+  String get danmakuMergeCacheEmpty => '还没有已缓存的弹幕';
+
+  @override
+  String get danmakuMergeCacheEmptyHint => '使用自动匹配或网络弹幕搜索后，弹幕会缓存到这里';
+
+  @override
   String get danmakuSearchNoResult => '未找到相关番剧，请尝试其他关键词';
 
   @override
@@ -5828,6 +5913,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsDanmakuServerDesc => '網路彈幕伺服器與切集自動匹配';
+
+  @override
+  String get settingsDanmakuMerge => '合併彈幕檔案';
+
+  @override
+  String get settingsDanmakuMergeDesc => '將多個 XML 彈幕檔案合併成一個';
 
   @override
   String get settingsDanmakuDownloadDesc => 'B 站彈幕下載';
@@ -10185,6 +10276,85 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String danmakuServerAutoMatchBlockedDetail(String name) {
     return '已啟用「$name」伺服器時不可開啟「切集自動匹配彈幕」，如需使用請先停用該伺服器';
   }
+
+  @override
+  String get danmakuMergePickLocal => '從本機選擇';
+
+  @override
+  String get danmakuMergePickCache => '從已快取選擇';
+
+  @override
+  String get danmakuMergeOutputDir => '輸出目錄';
+
+  @override
+  String danmakuMergeSelectedTitle(int count) {
+    return '待合併檔案（$count）';
+  }
+
+  @override
+  String get danmakuMergeEmpty => '尚未新增彈幕檔案';
+
+  @override
+  String get danmakuMergeNeedTwo => '至少選擇兩個 XML 彈幕檔案';
+
+  @override
+  String get danmakuMergeAction => '合併並輸出';
+
+  @override
+  String get danmakuMergeMerging => '正在合併...';
+
+  @override
+  String get danmakuMergeRemove => '移除';
+
+  @override
+  String get danmakuMergeSourceLocal => '本機檔案';
+
+  @override
+  String get danmakuMergeSourceNetwork => '網路彈幕快取';
+
+  @override
+  String get danmakuMergeSourceBilibili => 'B 站彈幕快取';
+
+  @override
+  String get danmakuMergeDoneTitle => '合併完成';
+
+  @override
+  String danmakuMergeDoneCount(int count) {
+    return '共合併 $count 則彈幕';
+  }
+
+  @override
+  String danmakuMergeFailedWith(String error) {
+    return '合併失敗：$error';
+  }
+
+  @override
+  String danmakuMergeInvalidFile(String name) {
+    return '彈幕檔案「$name」無法讀取或沒有可用的彈幕';
+  }
+
+  @override
+  String get danmakuMergeLocalTitle => '選擇本機彈幕';
+
+  @override
+  String get danmakuMergeLocalEmpty => '目前目錄沒有 XML 彈幕檔案';
+
+  @override
+  String danmakuMergeAddSelected(int count) {
+    return '新增（$count）';
+  }
+
+  @override
+  String get danmakuMergeCacheTitle => '選擇已快取彈幕';
+
+  @override
+  String get danmakuMergeCacheLoading => '正在尋找已快取的彈幕…';
+
+  @override
+  String get danmakuMergeCacheEmpty => '還沒有已快取的彈幕';
+
+  @override
+  String get danmakuMergeCacheEmptyHint => '使用自動匹配或網路彈幕搜尋後，彈幕會快取到此處';
 
   @override
   String get danmakuSearchNoResult => '未找到相關番劇，請嘗試其他關鍵字';

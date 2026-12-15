@@ -16,6 +16,7 @@ enum SettingsSearchDestination {
   mediaScan,
   vault,
   danmakuServer,
+  danmakuMerge,
   language,
   biliDanmakuDownload,
   biliVideoDownload,
@@ -576,6 +577,14 @@ List<SettingsSearchItem> buildSettingsSearchItems(AppLocalizations l10n) {
     category: danmakuCategory,
     destination: SettingsSearchDestination.danmakuServer,
     anchorId: 'danmaku.auto_match',
+  );
+  add(
+    id: 'danmaku.merge_files',
+    title: l10n.settingsDanmakuMerge,
+    subtitle: l10n.settingsDanmakuMergeDesc,
+    keywords: '弹幕 合并 文件 本地 缓存 xml merge',
+    category: danmakuCategory,
+    destination: SettingsSearchDestination.danmakuMerge,
   );
 
   // ── 字幕设置 ─────────────────────────────────────────────

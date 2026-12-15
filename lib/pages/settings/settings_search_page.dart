@@ -10,6 +10,7 @@ import 'package:moumou/pages/bilibili/bili_video_download_page.dart';
 import 'package:moumou/pages/download/download_manager_page.dart';
 import 'package:moumou/pages/settings/about_page.dart';
 import 'package:moumou/pages/settings/appearance_page.dart';
+import 'package:moumou/pages/settings/danmaku_merge_page.dart';
 import 'package:moumou/pages/settings/danmaku_server_page.dart';
 import 'package:moumou/pages/settings/device_info_page.dart';
 import 'package:moumou/pages/settings/font_page.dart';
@@ -370,6 +371,8 @@ class _SettingsSearchPageState extends State<SettingsSearchPage> {
         return const VaultGatePage();
       case SettingsSearchDestination.danmakuServer:
         return const DanmakuServerPage();
+      case SettingsSearchDestination.danmakuMerge:
+        return const DanmakuMergePage();
       case SettingsSearchDestination.language:
         return null;
       case SettingsSearchDestination.biliDanmakuDownload:

@@ -17,7 +17,7 @@
 | **播放器** | media_kit（自建 libmpv 内核）横屏沉浸式全屏；播放进度持久化；进度条缩略图实时预览（拖动所见即落点 + 章节名胶囊）；进度条三样式（经典/分段块/胶囊）；超分辨率（Anime4K v4，7 档模式 × 3 质量档，线条加深/细化/去模糊；4K/8K 视频自动禁用）；画质增强（亮度/对比/伽马/饱和度/色相、锐化/柔化、降噪、去色带、白平衡、色阶、胶片曲线、暗角、扫描线、自然色彩、泛光、卡通、胶片颗粒；预设：净化/胶片电影/老电视/低码率/流媒体/风格化）；片头片尾自动跳过；AB 段循环；画面翻转（水平/垂直） |
 | **音频** | 内嵌音轨切换 + 外部音轨导入/移除；音频声道（自动/安全自动/单声道/立体声/反向立体声）；音频处理（音量标准化 / 动态范围压缩）；音频延迟（0.1 秒步进 / 直接输入 / 重置 / 设为默认）；不可播放音轨自动回退；**均衡器**（5 频段 + 低音增强 + 虚拟环绕 + 6 预设） |
 | **字幕** | 内嵌轨道 + 外挂导入（Android ≤11 系统选择器 / >11 自建选择器带排序与文件夹记忆）+ 同名字幕自动加载；延迟/样式/杂项/字体四类设置（RGBA 调色、ASS 强制覆盖、自定义字体走 libass） |
-| **弹幕** | canvas_danmaku 渲染；本地弹幕（9 种同名规则 + 手动导入）；网络弹幕接入弹弹Play（搜索 / 自动匹配 / 服务器管理）；完整样式与配置设置（字号/字重/速度/描边/不透明度/区域/行高/三类显隐/去重/屏蔽词/时间轴偏移/自定义字体） |
+| **弹幕** | canvas_danmaku 渲染；本地弹幕（9 种同名规则 + 手动导入）；网络弹幕接入弹弹Play（搜索 / 自动匹配 / 服务器管理）；完整样式与配置设置（字号/字重/速度/描边/不透明度/区域/行高/三类显隐/去重/屏蔽词/时间轴偏移/自定义字体）；弹幕文件合并（多来源 XML 按时间拼接导出） |
 | **听视频** | 共享 Player 只播音频，封面模糊背景 + 1:1 圆角封面 + 胶囊式倍速/列表面板 + 定时关闭 + 后台播放（前台服务保活）+ 时间刻随机播放 |
 | **网络存储** | WebDAV / SMB / FTP 三协议；本地回环流代理供 mpv 拉流；密码只进加密存储 |
 | **哔哩哔哩** | TV 扫码登录（WBI 签名 + 反爬指纹 + 凭证加密）；番剧索引/搜索/详情/时间表；在线播放（DASH 双流 + 清晰度切换 + 原声弹幕 + OP/ED 章节 + 整季播放列表）；弹幕/视频下载 |
@@ -86,6 +86,7 @@ lib/
 │   ├── network_connection.dart # 网络存储账户模型 + 协议枚举（WebDAV/SMB/FTP）+ 校验纯函数
 │   ├── network_file.dart      # 远程目录/文件条目模型
 │   ├── danmaku_auto_match_cache.dart # 弹幕自动匹配缓存模型（番剧 + 集列表）
+│   ├── danmaku_merge_file.dart # 弹幕文件合并：文件引用与来源模型
 │   ├── danmaku_font_mode.dart # 弹幕字体三态枚举（跟随系统/跟随 App/自定义）
 │   ├── danmaku_color_mode.dart # 弹幕颜色三态枚举（原色 / 随机色 / 指定色）
 │   ├── cast_device.dart       # 投屏目标设备模型（DLNA MediaRenderer）
@@ -157,6 +158,7 @@ lib/
 │   ├── settings_search_history.dart # 设置搜索历史（去重/上限淘汰/一键清除）
 │   ├── danmaku_auto_match_cache_store.dart # 弹幕自动匹配缓存存储
 │   ├── danmaku_network_service.dart # 弹幕网络服务（搜索合并/文件匹配/下载落盘 + 文件前 16MB MD5）
+│   ├── danmaku_merge_service.dart # 弹幕文件合并（缓存枚举 / XML 解析排序输出）
 │   ├── danmaku_search_store.dart # 网络弹幕搜索会话状态（跨面板重建存活 + 生命周期）
 │   ├── app_locale_settings.dart # 语言偏好（键 app_locale，只允许 'zh' / 'zh_Hant' / 'en'，默认 zh；繁体走 Locale.fromSubtags）
 │   ├── privacy_policy_settings.dart # 隐私政策同意状态（长文正文见 lib/l10n/legal_zh.dart / legal_zh_hant.dart / legal_en.dart）
@@ -342,6 +344,9 @@ lib/
 │   │   ├── player_settings_page.dart # 播放器设置子页
 │   │   ├── media_scan_settings_page.dart # 媒体扫描与过滤设置子页
 │   │   ├── danmaku_server_page.dart # 弹幕服务器设置子页
+│   │   ├── danmaku_merge_page.dart # 弹幕文件合并页
+│   │   ├── danmaku_merge_local_picker_page.dart # 弹幕文件合并：本地目录 XML 选择页
+│   │   ├── danmaku_merge_cache_picker_page.dart # 弹幕文件合并：已缓存弹幕选择页
 │   │   ├── about_page.dart           # 关于页（信息 / 工具 / 更新 / 支持）
 │   │   ├── license_page.dart         # 许可证书页
 │   │   ├── privacy_policy_page.dart  # 用户协议页
@@ -490,6 +495,7 @@ utils（纯工具）    → 只依赖 models
 - **渲染**：`player_danmaku_layer` 封装 `canvas_danmaku`，横竖屏共享同一控制器。
 - **设置**：`DanmakuSettings` 覆盖样式（字号 / 字重 / 速度 / 描边 / 不透明度）、配置（显示区域 / 行高 / 顶底滚动显隐 / 海量 / 去重 / 屏蔽词）、时间轴偏移与字体三态。
 - **颜色三态**：跟随弹幕颜色（默认）/ 随机渐变色 / 指定颜色（调色板多选，最多 8 种，相邻两条不重色）。
+- **文件合并**：本地选择页按目录列出 XML，缓存选择页扫描网络弹幕与 B 站原声两个缓存目录；选中的文件统一解析后按时间拼接，输出到下载目录（第一版按原时间合并，不做对齐与去重）。
 
 ### 5.5 音频与听视频
 

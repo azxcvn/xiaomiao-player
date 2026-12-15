@@ -1317,6 +1317,18 @@ abstract class AppLocalizations {
   /// **'网络弹幕服务器与切集自动匹配'**
   String get settingsDanmakuServerDesc;
 
+  /// 设置页：弹幕文件合并入口标题
+  ///
+  /// In zh, this message translates to:
+  /// **'弹幕文件合并'**
+  String get settingsDanmakuMerge;
+
+  /// 设置页：弹幕文件合并入口副标题
+  ///
+  /// In zh, this message translates to:
+  /// **'合并多个 XML 弹幕文件'**
+  String get settingsDanmakuMergeDesc;
+
   /// No description provided for @settingsDanmakuDownloadDesc.
   ///
   /// In zh, this message translates to:
@@ -8877,6 +8889,144 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已启用「{name}」服务器时不可开启「切集自动匹配弹幕」，如需使用请先停用该服务器'**
   String danmakuServerAutoMatchBlockedDetail(String name);
+
+  /// 弹幕文件合并页：本地选择按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'从本地选择'**
+  String get danmakuMergePickLocal;
+
+  /// 弹幕文件合并页：缓存选择按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'从已缓存选择'**
+  String get danmakuMergePickCache;
+
+  /// 弹幕文件合并页：输出目录标题
+  ///
+  /// In zh, this message translates to:
+  /// **'输出目录'**
+  String get danmakuMergeOutputDir;
+
+  /// 弹幕文件合并页：已选文件列表标题
+  ///
+  /// In zh, this message translates to:
+  /// **'待合并文件（{count}）'**
+  String danmakuMergeSelectedTitle(int count);
+
+  /// 弹幕文件合并页：未选择文件时的空态标题
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有添加弹幕文件'**
+  String get danmakuMergeEmpty;
+
+  /// 弹幕文件合并页：文件不足两个时的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'至少选择两个 XML 弹幕文件'**
+  String get danmakuMergeNeedTwo;
+
+  /// 弹幕文件合并页：合并按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'合并并输出'**
+  String get danmakuMergeAction;
+
+  /// 弹幕文件合并页：合并中按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'正在合并...'**
+  String get danmakuMergeMerging;
+
+  /// 弹幕文件合并页：从待合并列表移除文件
+  ///
+  /// In zh, this message translates to:
+  /// **'移除'**
+  String get danmakuMergeRemove;
+
+  /// 弹幕文件合并：来源标签（本地）
+  ///
+  /// In zh, this message translates to:
+  /// **'本地文件'**
+  String get danmakuMergeSourceLocal;
+
+  /// 弹幕文件合并：来源标签（网络弹幕缓存）
+  ///
+  /// In zh, this message translates to:
+  /// **'网络弹幕缓存'**
+  String get danmakuMergeSourceNetwork;
+
+  /// 弹幕文件合并：来源标签（B 站原声缓存）
+  ///
+  /// In zh, this message translates to:
+  /// **'B 站弹幕缓存'**
+  String get danmakuMergeSourceBilibili;
+
+  /// 弹幕文件合并：成功弹窗标题
+  ///
+  /// In zh, this message translates to:
+  /// **'合并完成'**
+  String get danmakuMergeDoneTitle;
+
+  /// 弹幕文件合并：成功弹窗条数
+  ///
+  /// In zh, this message translates to:
+  /// **'共合并 {count} 条弹幕'**
+  String danmakuMergeDoneCount(int count);
+
+  /// 弹幕文件合并：失败提示（带原因）
+  ///
+  /// In zh, this message translates to:
+  /// **'合并失败：{error}'**
+  String danmakuMergeFailedWith(String error);
+
+  /// 弹幕文件合并：选中文件不可用
+  ///
+  /// In zh, this message translates to:
+  /// **'弹幕文件「{name}」无法读取或没有可用的弹幕'**
+  String danmakuMergeInvalidFile(String name);
+
+  /// 弹幕文件合并：本地选择页标题
+  ///
+  /// In zh, this message translates to:
+  /// **'选择本地弹幕'**
+  String get danmakuMergeLocalTitle;
+
+  /// 弹幕文件合并：本地目录无 XML 文件
+  ///
+  /// In zh, this message translates to:
+  /// **'当前目录没有 XML 弹幕文件'**
+  String get danmakuMergeLocalEmpty;
+
+  /// 弹幕文件合并：选择页确认按钮（带选中数）
+  ///
+  /// In zh, this message translates to:
+  /// **'添加（{count}）'**
+  String danmakuMergeAddSelected(int count);
+
+  /// 弹幕文件合并：缓存选择页标题
+  ///
+  /// In zh, this message translates to:
+  /// **'选择已缓存弹幕'**
+  String get danmakuMergeCacheTitle;
+
+  /// 弹幕文件合并：查找缓存中的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'正在查找已缓存的弹幕…'**
+  String get danmakuMergeCacheLoading;
+
+  /// 弹幕文件合并：缓存列表空态标题
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有已缓存的弹幕'**
+  String get danmakuMergeCacheEmpty;
+
+  /// 弹幕文件合并：缓存列表空态提示
+  ///
+  /// In zh, this message translates to:
+  /// **'使用自动匹配或网络弹幕搜索后，弹幕会缓存到这里'**
+  String get danmakuMergeCacheEmptyHint;
 
   /// 弹幕搜索：无结果
   ///

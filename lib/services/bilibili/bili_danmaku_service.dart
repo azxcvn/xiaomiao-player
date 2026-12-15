@@ -329,6 +329,13 @@ class BiliDanmakuService {
   }
 
   Future<Directory?> _danmakuDir() async {
+    return cacheDirectory();
+  }
+
+  /// 本地缓存目录（`filesDir/danmaku/bilibili/`）。
+  ///
+  /// 供弹幕文件合并工具列举已缓存弹幕；测试可覆盖 [debugDirectoryOverride]。
+  static Future<Directory?> cacheDirectory() async {
     final override = debugDirectoryOverride;
     if (override != null) return override();
     try {
