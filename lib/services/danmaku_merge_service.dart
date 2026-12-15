@@ -95,7 +95,33 @@ class DanmakuMergeService {
   static Future<DanmakuMergeResult> Function(
     List<DanmakuMergeFileRef> files,
     String outputDir,
+    String fileName,
   )? debugMergeOverride;
+
+  /// 默认输出文件基名（不含 `.xml`）：首个文件基名加「_合并」。
+  static String defaultOutputBaseName(List<DanmakuMergeFileRef> files) {
+    final base = files.isEmpty
+        ? ''
+        : p.basenameWithoutExtension(files.first.name).trim();
+    return '${base.isEmpty ? '合并弹幕' : base}_合并';
+  }
+
+  /// 校验并规范化输出文件名：去首尾空白、统一补 `.xml`，禁止路径分隔符。
+  static String normalizeOutputFileName(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty ||
+        trimmed.contains('/') ||
+        trimmed.contains('\\')) {
+      throw const FormatException('无效的文件名');
+    }
+    final base = trimmed.toLowerCase().endsWith('.xml')
+        ? trimmed.substring(0, trimmed.length - 4).trim()
+        : trimmed;
+    if (base.isEmpty || base == '.' || base == '..') {
+      throw const FormatException('无效的文件名');
+    }
+    return '$base.xml';
+  }
 
   /// 列出应用私有目录里的两类弹幕缓存（网络弹幕 + B 站原声），只取 `.xml`。
   static Future<List<DanmakuMergeFileRef>> listCachedFiles() async {
@@ -139,9 +165,11 @@ class DanmakuMergeService {
   static Future<DanmakuMergeResult> mergeFiles({
     required List<DanmakuMergeFileRef> files,
     required String outputDir,
+    required String fileName,
   }) async {
+    final outputName = normalizeOutputFileName(fileName);
     final override = debugMergeOverride;
-    if (override != null) return override(files, outputDir);
+    if (override != null) return override(files, outputDir, outputName);
     if (files.isEmpty) {
       throw ArgumentError.value(files, 'files', '至少需要一个弹幕文件');
     }
@@ -152,10 +180,8 @@ class DanmakuMergeService {
     final failed = computation.failedFile;
     if (failed != null) throw DanmakuMergeException(failed);
 
-    final base = p.basenameWithoutExtension(files.first.name).trim();
-    final desired = '${base.isEmpty ? '合并弹幕' : base}_合并.xml';
     final name = FileOps.uniqueName(
-      desired,
+      outputName,
       (candidate) => File(p.join(outputDir, candidate)).existsSync(),
     );
     final file = File(p.join(outputDir, name));

@@ -8914,6 +8914,12 @@ abstract class AppLocalizations {
   /// **'待合并文件（{count}）'**
   String danmakuMergeSelectedTitle(int count);
 
+  /// 弹幕文件合并页：清空待合并文件按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'清空'**
+  String get danmakuMergeClear;
+
   /// 弹幕文件合并页：未选择文件时的空态标题
   ///
   /// In zh, this message translates to:
@@ -8931,6 +8937,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'合并并输出'**
   String get danmakuMergeAction;
+
+  /// 弹幕文件合并页：输出文件名弹窗标题
+  ///
+  /// In zh, this message translates to:
+  /// **'输出文件名'**
+  String get danmakuMergeNameTitle;
+
+  /// 弹幕文件合并页：输出文件名输入框标签
+  ///
+  /// In zh, this message translates to:
+  /// **'文件名'**
+  String get danmakuMergeNameLabel;
+
+  /// 弹幕文件合并页：输出文件名无效提示
+  ///
+  /// In zh, this message translates to:
+  /// **'文件名不能为空，也不能包含路径分隔符'**
+  String get danmakuMergeNameInvalid;
 
   /// 弹幕文件合并页：合并中按钮
   ///

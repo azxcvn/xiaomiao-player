@@ -128,9 +128,11 @@ void main() {
     stubDirectoryChannel(tester);
     List<DanmakuMergeFileRef>? capturedFiles;
     String? capturedDir;
-    DanmakuMergeService.debugMergeOverride = (files, outputDir) async {
+    String? capturedName;
+    DanmakuMergeService.debugMergeOverride = (files, outputDir, fileName) async {
       capturedFiles = files;
       capturedDir = outputDir;
+      capturedName = fileName;
       return DanmakuMergeResult(
         outputPath: p.join(outputDir, 'ep1_合并.xml'),
         count: 7,
@@ -161,12 +163,27 @@ void main() {
 
     await tester.tap(find.text('合并并输出'));
     await tester.pumpAndSettle();
+    expect(find.text('输出文件名'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'ep1_合并',
+    );
+
+    await tester.enterText(find.byType(TextField), 'a/b');
+    await tester.tap(find.text('确定'));
+    await tester.pump();
+    expect(find.text('文件名不能为空，也不能包含路径分隔符'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '我的合并');
+    await tester.tap(find.text('确定'));
+    await tester.pumpAndSettle();
 
     expect(capturedFiles!.map((f) => f.path).toList(), [
       '$root/ep1.xml',
       '$root/ep2.xml',
     ]);
     expect(capturedDir, tmp.path);
+    expect(capturedName, '我的合并.xml');
     expect(find.text('合并完成'), findsOneWidget);
     expect(find.text('共合并 7 条弹幕'), findsOneWidget);
     expect(find.text(p.join(tmp.path, 'ep1_合并.xml')), findsOneWidget);
@@ -176,7 +193,7 @@ void main() {
     stubDirectoryChannel(tester);
     await DownloadSettings.instance.setDirectory('');
     var mergeCalled = false;
-    DanmakuMergeService.debugMergeOverride = (files, outputDir) async {
+    DanmakuMergeService.debugMergeOverride = (files, outputDir, fileName) async {
       mergeCalled = true;
       return const DanmakuMergeResult(outputPath: '/x.xml', count: 1);
     };
@@ -237,6 +254,20 @@ void main() {
     await tester.tap(find.text('a.xml'));
     await tester.pump();
     expect(find.text('添加（1）'), findsOneWidget);
+  });
+
+  testWidgets('一键清空待合并文件', (tester) async {
+    stubDirectoryChannel(tester);
+    await pumpApp(tester, const DanmakuMergePage());
+    await addTwoLocalFiles(tester);
+
+    expect(find.text('待合并文件（2）'), findsOneWidget);
+    await tester.tap(find.text('清空'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('待合并文件（0）'), findsOneWidget);
+    expect(find.text('还没有添加弹幕文件'), findsOneWidget);
+    expect(find.text('清空'), findsNothing);
   });
 
   testWidgets('我的 → 弹幕组包含弹幕文件合并入口', (tester) async {

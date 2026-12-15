@@ -76,6 +76,10 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
     setState(() => _files.remove(file));
   }
 
+  void _clearFiles() {
+    setState(() => _files.clear());
+  }
+
   Future<void> _merge() async {
     if (_busy || _files.length < 2) return;
     final l10n = AppLocalizations.of(context);
@@ -88,6 +92,8 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
       await _pickDir();
       if (!mounted || !DownloadSettings.instance.directoryExists) return;
     }
+    final outputName = await _askOutputName();
+    if (!mounted || outputName == null) return;
 
     final outputDir = DownloadSettings.instance.directory;
     setState(() => _busy = true);
@@ -96,6 +102,7 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
       result = await DanmakuMergeService.mergeFiles(
         files: _files.toList(),
         outputDir: outputDir,
+        fileName: outputName,
       );
     } on DanmakuMergeException catch (e) {
       if (!mounted) return;
@@ -107,6 +114,15 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (result != null) await _showDone(result);
+  }
+
+  Future<String?> _askOutputName() {
+    return showAppDialog<String>(
+      context: context,
+      builder: (_) => _OutputNameDialog(
+        initialName: DanmakuMergeService.defaultOutputBaseName(_files),
+      ),
+    );
   }
 
   Future<void> _showDone(DanmakuMergeResult result) async {
@@ -177,28 +193,52 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
         children: [
-          _buildOutputDirTile(l10n, scheme),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton.icon(
-                onPressed: _busy ? null : _pickLocal,
-                icon: const MaterialSymbolIcon(MaterialSymbol.folder, size: 18),
-                label: Text(l10n.danmakuMergePickLocal),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 280),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildPickTile(
+                      l10n.danmakuMergePickLocal,
+                      MaterialSymbol.folder,
+                      _pickLocal,
+                      scheme,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildPickTile(
+                      l10n.danmakuMergePickCache,
+                      MaterialSymbol.download,
+                      _pickCache,
+                      scheme,
+                    ),
+                  ),
+                ],
               ),
-              OutlinedButton.icon(
-                onPressed: _busy ? null : _pickCache,
-                icon: const MaterialSymbolIcon(MaterialSymbol.download, size: 18),
-                label: Text(l10n.danmakuMergePickCache),
-              ),
-            ],
+            ),
           ),
+          const SizedBox(height: 8),
+          _buildOutputDirRow(l10n, scheme),
           const SizedBox(height: 16),
-          Text(
-            l10n.danmakuMergeSelectedTitle(_files.length),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.danmakuMergeSelectedTitle(_files.length),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (_files.isNotEmpty)
+                TextButton(
+                  onPressed: _busy ? null : _clearFiles,
+                  child: Text(l10n.danmakuMergeClear),
+                ),
+            ],
           ),
           if (_files.isEmpty)
             _buildEmptyState(l10n, scheme)
@@ -276,34 +316,72 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
     );
   }
 
-  Widget _buildOutputDirTile(AppLocalizations l10n, ColorScheme scheme) {
-    final dir = DownloadSettings.instance.directory;
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: ListTile(
-        leading: MaterialSymbolIcon(
+  Widget _buildPickTile(
+    String label,
+    MaterialSymbol icon,
+    VoidCallback onTap,
+    ColorScheme scheme,
+  ) {
+    return Material(
+      color: scheme.secondaryContainer,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: _busy ? null : onTap,
+        child: SizedBox(
+          height: 72,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              MaterialSymbolIcon(
+                icon,
+                size: 24,
+                color: scheme.onSecondaryContainer,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSecondaryContainer,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOutputDirRow(AppLocalizations l10n, ColorScheme scheme) {
+    final dirName = DownloadSettings.instance.directoryName;
+    return Row(
+      children: [
+        MaterialSymbolIcon(
           MaterialSymbol.folder,
-          size: 22,
+          size: 16,
           color: scheme.onSurfaceVariant,
         ),
-        title: Text(
+        const SizedBox(width: 8),
+        Text(
           l10n.danmakuMergeOutputDir,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text(
-          dir.isEmpty ? l10n.downloadNoDir : dir,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
         ),
-        trailing: TextButton(
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            dirName.isEmpty ? l10n.downloadNoDir : dirName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+          ),
+        ),
+        TextButton(
           onPressed: _busy ? null : _pickDir,
           child: Text(l10n.downloadSetDir),
         ),
-      ),
+      ],
     );
   }
 
@@ -331,6 +409,73 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 输出文件名弹窗：默认填入首个文件基名加「_合并」，确定后返回规范化的文件名。
+class _OutputNameDialog extends StatefulWidget {
+  final String initialName;
+
+  const _OutputNameDialog({required this.initialName});
+
+  @override
+  State<_OutputNameDialog> createState() => _OutputNameDialogState();
+}
+
+class _OutputNameDialogState extends State<_OutputNameDialog> {
+  late final TextEditingController _controller;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final name = DanmakuMergeService.normalizeOutputFileName(
+        _controller.text,
+      );
+      Navigator.of(context).pop(name);
+    } on FormatException {
+      setState(() => _error = l10n.danmakuMergeNameInvalid);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.danmakuMergeNameTitle),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: InputDecoration(
+          labelText: l10n.danmakuMergeNameLabel,
+          suffixText: '.xml',
+          errorText: _error,
+        ),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(l10n.commonConfirm),
+        ),
+      ],
     );
   }
 }

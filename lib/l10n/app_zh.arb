@@ -5891,6 +5891,10 @@
       }
     }
   },
+  "danmakuMergeClear": "清空",
+  "@danmakuMergeClear": {
+    "description": "弹幕文件合并页：清空待合并文件按钮"
+  },
   "danmakuMergeEmpty": "还没有添加弹幕文件",
   "@danmakuMergeEmpty": {
     "description": "弹幕文件合并页：未选择文件时的空态标题"
@@ -5902,6 +5906,18 @@
   "danmakuMergeAction": "合并并输出",
   "@danmakuMergeAction": {
     "description": "弹幕文件合并页：合并按钮"
+  },
+  "danmakuMergeNameTitle": "输出文件名",
+  "@danmakuMergeNameTitle": {
+    "description": "弹幕文件合并页：输出文件名弹窗标题"
+  },
+  "danmakuMergeNameLabel": "文件名",
+  "@danmakuMergeNameLabel": {
+    "description": "弹幕文件合并页：输出文件名输入框标签"
+  },
+  "danmakuMergeNameInvalid": "文件名不能为空，也不能包含路径分隔符",
+  "@danmakuMergeNameInvalid": {
+    "description": "弹幕文件合并页：输出文件名无效提示"
   },
   "danmakuMergeMerging": "正在合并...",
   "@danmakuMergeMerging": {

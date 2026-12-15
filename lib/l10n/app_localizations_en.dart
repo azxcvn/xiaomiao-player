@@ -5253,6 +5253,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get danmakuMergeClear => 'Clear';
+
+  @override
   String get danmakuMergeEmpty => 'No danmaku files added yet';
 
   @override
@@ -5260,6 +5263,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danmakuMergeAction => 'Merge and export';
+
+  @override
+  String get danmakuMergeNameTitle => 'Output file name';
+
+  @override
+  String get danmakuMergeNameLabel => 'File name';
+
+  @override
+  String get danmakuMergeNameInvalid =>
+      'File name cannot be empty or contain path separators';
 
   @override
   String get danmakuMergeMerging => 'Merging...';

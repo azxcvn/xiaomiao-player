@@ -5001,6 +5001,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get danmakuMergeClear => '清空';
+
+  @override
   String get danmakuMergeEmpty => '还没有添加弹幕文件';
 
   @override
@@ -5008,6 +5011,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get danmakuMergeAction => '合并并输出';
+
+  @override
+  String get danmakuMergeNameTitle => '输出文件名';
+
+  @override
+  String get danmakuMergeNameLabel => '文件名';
+
+  @override
+  String get danmakuMergeNameInvalid => '文件名不能为空，也不能包含路径分隔符';
 
   @override
   String get danmakuMergeMerging => '正在合并...';
@@ -10292,6 +10304,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get danmakuMergeClear => '清除';
+
+  @override
   String get danmakuMergeEmpty => '尚未新增彈幕檔案';
 
   @override
@@ -10299,6 +10314,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get danmakuMergeAction => '合併並輸出';
+
+  @override
+  String get danmakuMergeNameTitle => '輸出檔名';
+
+  @override
+  String get danmakuMergeNameLabel => '檔名';
+
+  @override
+  String get danmakuMergeNameInvalid => '檔名不能為空，也不能包含路徑分隔符';
 
   @override
   String get danmakuMergeMerging => '正在合併...';

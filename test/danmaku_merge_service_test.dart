@@ -64,6 +64,7 @@ void main() {
         ref(b, source: DanmakuMergeSource.networkCache),
       ],
       outputDir: out.path,
+      fileName: DanmakuMergeService.defaultOutputBaseName([ref(a), ref(b)]),
     );
 
     expect(result.count, 4);
@@ -85,6 +86,7 @@ void main() {
     final result = await DanmakuMergeService.mergeFiles(
       files: [ref(a), ref(b)],
       outputDir: out.path,
+      fileName: 'A_合并',
     );
 
     expect(p.basename(result.outputPath), 'A_合并 (1).xml');
@@ -102,6 +104,7 @@ void main() {
       DanmakuMergeService.mergeFiles(
         files: [ref(good), ref(bad)],
         outputDir: out.path,
+        fileName: '合并',
       ),
       throwsA(
         isA<DanmakuMergeException>().having(
@@ -112,6 +115,34 @@ void main() {
       ),
     );
     expect(out.listSync(), isEmpty);
+  });
+
+  test('自定义输出文件名：自动补 .xml 并拒绝路径分隔符', () async {
+    final a = File(p.join(tmp.path, 'A.xml'))
+      ..writeAsStringSync(_xml([(1.0, 'A')]));
+    final b = File(p.join(tmp.path, 'B.xml'))
+      ..writeAsStringSync(_xml([(2.0, 'B')]));
+    final out = Directory(p.join(tmp.path, 'out'))..createSync();
+
+    final result = await DanmakuMergeService.mergeFiles(
+      files: [ref(a), ref(b)],
+      outputDir: out.path,
+      fileName: '我的合并.XML',
+    );
+
+    expect(p.basename(result.outputPath), '我的合并.xml');
+    expect(
+      DanmakuMergeService.normalizeOutputFileName('  合集  '),
+      '合集.xml',
+    );
+    expect(
+      () => DanmakuMergeService.normalizeOutputFileName('a/b'),
+      throwsFormatException,
+    );
+    expect(
+      () => DanmakuMergeService.normalizeOutputFileName('   '),
+      throwsFormatException,
+    );
   });
 
   test('已缓存列表只列 XML，并区分网络缓存与 B 站缓存', () async {
