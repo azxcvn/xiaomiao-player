@@ -45,6 +45,22 @@ class _DanmakuMergeCachePickerPageState
     Navigator.of(context).pop(files);
   }
 
+  void _selectAll() {
+    setState(() {
+      _selected.addAll(_files.map((file) => file.path));
+    });
+  }
+
+  void _invertSelection() {
+    setState(() {
+      for (final file in _files) {
+        if (!_selected.remove(file.path)) {
+          _selected.add(file.path);
+        }
+      }
+    });
+  }
+
   String _sourceLabel(AppLocalizations l10n, DanmakuMergeSource source) {
     return switch (source) {
       DanmakuMergeSource.networkCache => l10n.danmakuMergeSourceNetwork,
@@ -76,6 +92,25 @@ class _DanmakuMergeCachePickerPageState
       appBar: AppBar(title: Text(l10n.danmakuMergeCacheTitle)),
       body: Column(
         children: [
+          if (!_loading && _files.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: _selectAll,
+                    style: _actionButtonStyle(),
+                    child: Text(l10n.commonSelectAll),
+                  ),
+                  TextButton(
+                    onPressed: _invertSelection,
+                    style: _actionButtonStyle(),
+                    child: Text(l10n.fileSelectionInvert),
+                  ),
+                ],
+              ),
+            ),
           Expanded(child: _buildBody(l10n, scheme)),
           SafeArea(
             top: false,
@@ -92,6 +127,15 @@ class _DanmakuMergeCachePickerPageState
           ),
         ],
       ),
+    );
+  }
+
+  ButtonStyle _actionButtonStyle() {
+    return TextButton.styleFrom(
+      visualDensity: VisualDensity.compact,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      minimumSize: const Size(0, 32),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
     );
   }
 

@@ -88,6 +88,25 @@ class _DanmakuMergeLocalPickerPageState
     });
   }
 
+  List<SubtitleDirEntry> get _selectableFiles =>
+      _entries.where((entry) => !entry.isDirectory).toList(growable: false);
+
+  void _selectAll() {
+    setState(() {
+      _selected.addAll(_selectableFiles.map((entry) => entry.path));
+    });
+  }
+
+  void _invertSelection() {
+    setState(() {
+      for (final entry in _selectableFiles) {
+        if (!_selected.remove(entry.path)) {
+          _selected.add(entry.path);
+        }
+      }
+    });
+  }
+
   void _confirm() {
     final files = <DanmakuMergeFileRef>[
       for (final entry in _entries)
@@ -152,6 +171,24 @@ class _DanmakuMergeLocalPickerPageState
                     ),
                   ],
                 ),
+                if (!_loading &&
+                    _error == null &&
+                    _selectableFiles.isNotEmpty)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: _selectAll,
+                        style: _actionButtonStyle(),
+                        child: Text(l10n.commonSelectAll),
+                      ),
+                      TextButton(
+                        onPressed: _invertSelection,
+                        style: _actionButtonStyle(),
+                        child: Text(l10n.fileSelectionInvert),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),
@@ -172,6 +209,15 @@ class _DanmakuMergeLocalPickerPageState
           ),
         ],
       ),
+    );
+  }
+
+  ButtonStyle _actionButtonStyle() {
+    return TextButton.styleFrom(
+      visualDensity: VisualDensity.compact,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      minimumSize: const Size(0, 32),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
     );
   }
 

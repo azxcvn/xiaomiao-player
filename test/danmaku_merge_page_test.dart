@@ -292,6 +292,50 @@ void main() {
     await tester.tap(find.text('a.xml'));
     await tester.pump();
     expect(find.text('添加（1）'), findsOneWidget);
+
+    await tester.tap(find.text('全选'));
+    await tester.pump();
+    expect(find.text('添加（2）'), findsOneWidget);
+
+    await tester.tap(find.text('反选'));
+    await tester.pump();
+    expect(find.text('添加（0）'), findsOneWidget);
+  });
+
+  testWidgets('本地选择页支持全选与反选', (tester) async {
+    stubDirectoryChannel(tester);
+    await pumpApp(tester, const DanmakuMergePage());
+    await openPickAction(tester, '本地选取');
+
+    await tester.tap(find.text('全选'));
+    await tester.pump();
+    expect(find.text('添加（2）'), findsOneWidget);
+
+    await tester.tap(find.text('反选'));
+    await tester.pump();
+    expect(find.text('添加（0）'), findsOneWidget);
+
+    await tester.tap(find.text('ep1.xml'));
+    await tester.pump();
+    await tester.tap(find.text('反选'));
+    await tester.pump();
+    expect(find.text('添加（1）'), findsOneWidget);
+    expect(
+      tester
+          .widget<CheckboxListTile>(
+            find.widgetWithText(CheckboxListTile, 'ep1.xml'),
+          )
+          .value,
+      isFalse,
+    );
+    expect(
+      tester
+          .widget<CheckboxListTile>(
+            find.widgetWithText(CheckboxListTile, 'ep2.xml'),
+          )
+          .value,
+      isTrue,
+    );
   });
 
   testWidgets('一键清空待合并文件', (tester) async {

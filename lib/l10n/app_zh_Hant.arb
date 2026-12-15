@@ -1494,6 +1494,8 @@
   "danmakuMergeEmpty": "尚未新增彈幕檔案",
   "danmakuMergeNeedTwo": "至少選擇兩個 XML 彈幕檔案",
   "danmakuMergeAction": "合併並輸出",
+  "danmakuMergeGuide": "查看使用教學",
+  "danmakuMergeGuidePending": "使用教學連結待接入",
   "danmakuMergeNameTitle": "輸出檔名",
   "danmakuMergeNameLabel": "檔名",
   "danmakuMergeNameInvalid": "檔名不能為空，也不能包含路徑分隔符",

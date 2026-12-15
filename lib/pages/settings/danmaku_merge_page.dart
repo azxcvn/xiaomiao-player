@@ -13,6 +13,11 @@ import 'package:moumou/widgets/directory_picker_dialog.dart';
 import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/marquee_text.dart';
 import 'package:moumou/widgets/speed_dial_fab.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+/// 弹幕文件合并的使用教程地址（作者撰写的飞书文档）。
+const String kDanmakuMergeGuideUrl =
+    'https://acnmwaofo249.feishu.cn/wiki/HGjgwe8xmij8aEk1OeAczgXNnQc?from=from_copylink';
 
 /// 弹幕文件合并页。
 ///
@@ -148,6 +153,21 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
         builder: (_) => DanmakuMergePreviewPage(file: file),
       ),
     );
+  }
+
+  Future<void> _openGuide() async {
+    final l10n = AppLocalizations.of(context);
+    if (kDanmakuMergeGuideUrl.isEmpty) {
+      _toast(l10n.danmakuMergeGuidePending);
+      return;
+    }
+    final uri = Uri.parse(kDanmakuMergeGuideUrl);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      return;
+    }
+    if (!mounted) return;
+    _toast(l10n.settingsAboutCannotOpenLink);
   }
 
   Future<void> _merge() async {
@@ -450,24 +470,41 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: (_busy || _files.length < 2) ? null : _merge,
-              icon: _busy
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const MaterialSymbolIcon(MaterialSymbol.merge, size: 18),
-              label: Text(
-                _busy
-                    ? l10n.danmakuMergeMerging
-                    : l10n.danmakuMergeAction,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: (_busy || _files.length < 2) ? null : _merge,
+                  icon: _busy
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const MaterialSymbolIcon(MaterialSymbol.merge, size: 18),
+                  label: Text(
+                    _busy
+                        ? l10n.danmakuMergeMerging
+                        : l10n.danmakuMergeAction,
+                  ),
+                ),
               ),
-            ),
+              TextButton.icon(
+                onPressed: _openGuide,
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  minimumSize: const Size(0, 30),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  textStyle: const TextStyle(fontSize: 12),
+                ),
+                icon: const Icon(Icons.help_outline, size: 16),
+                label: Text(l10n.danmakuMergeGuide),
+              ),
+            ],
           ),
         ),
       ),
@@ -476,46 +513,52 @@ class _DanmakuMergePageState extends State<DanmakuMergePage> {
 
   Widget _buildOutputDirBar(AppLocalizations l10n, ColorScheme scheme) {
     final dirName = DownloadSettings.instance.directoryName;
-    return Container(
-      width: double.infinity,
-      color: scheme.surfaceContainerLow,
-      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-      child: Row(
-        children: [
-          MaterialSymbolIcon(
-            MaterialSymbol.folder,
-            size: 20,
-            color: scheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 10),
-          Text(
-            l10n.danmakuMergeOutputDir,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: scheme.onSurface,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            MaterialSymbolIcon(
+              MaterialSymbol.folder,
+              size: 20,
+              color: scheme.onSurfaceVariant,
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              dirName.isEmpty ? l10n.downloadNoDir : dirName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+            const SizedBox(width: 10),
+            Text(
+              l10n.danmakuMergeOutputDir,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurface,
+              ),
             ),
-          ),
-          TextButton(
-            onPressed: _busy ? null : _pickDir,
-            style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              minimumSize: const Size(0, 32),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                dirName.isEmpty ? l10n.downloadNoDir : dirName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              ),
             ),
-            child: Text(l10n.downloadSetDir),
-          ),
-        ],
+            TextButton(
+              onPressed: _busy ? null : _pickDir,
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                minimumSize: const Size(0, 32),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              child: Text(l10n.downloadSetDir),
+            ),
+          ],
+        ),
       ),
     );
   }

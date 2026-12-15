@@ -9082,6 +9082,18 @@ abstract class AppLocalizations {
   /// **'合并并输出'**
   String get danmakuMergeAction;
 
+  /// 弹幕文件合并页：查看使用教程链接
+  ///
+  /// In zh, this message translates to:
+  /// **'查看使用教程'**
+  String get danmakuMergeGuide;
+
+  /// 弹幕文件合并页：使用教程地址尚未配置
+  ///
+  /// In zh, this message translates to:
+  /// **'使用教程地址待接入'**
+  String get danmakuMergeGuidePending;
+
   /// 弹幕文件合并页：输出文件名弹窗标题
   ///
   /// In zh, this message translates to:

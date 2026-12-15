@@ -5091,6 +5091,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get danmakuMergeAction => '合并并输出';
 
   @override
+  String get danmakuMergeGuide => '查看使用教程';
+
+  @override
+  String get danmakuMergeGuidePending => '使用教程地址待接入';
+
+  @override
   String get danmakuMergeNameTitle => '输出文件名';
 
   @override
@@ -10470,6 +10476,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get danmakuMergeAction => '合併並輸出';
+
+  @override
+  String get danmakuMergeGuide => '查看使用教學';
+
+  @override
+  String get danmakuMergeGuidePending => '使用教學連結待接入';
 
   @override
   String get danmakuMergeNameTitle => '輸出檔名';

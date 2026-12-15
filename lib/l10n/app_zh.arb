@@ -6018,6 +6018,14 @@
   "@danmakuMergeAction": {
     "description": "弹幕文件合并页：合并按钮"
   },
+  "danmakuMergeGuide": "查看使用教程",
+  "@danmakuMergeGuide": {
+    "description": "弹幕文件合并页：查看使用教程链接"
+  },
+  "danmakuMergeGuidePending": "使用教程地址待接入",
+  "@danmakuMergeGuidePending": {
+    "description": "弹幕文件合并页：使用教程地址尚未配置"
+  },
   "danmakuMergeNameTitle": "输出文件名",
   "@danmakuMergeNameTitle": {
     "description": "弹幕文件合并页：输出文件名弹窗标题"

@@ -1495,6 +1495,8 @@
   "danmakuMergeEmpty": "No danmaku files added yet",
   "danmakuMergeNeedTwo": "Select at least two XML danmaku files",
   "danmakuMergeAction": "Merge and export",
+  "danmakuMergeGuide": "View tutorial",
+  "danmakuMergeGuidePending": "Tutorial link not configured yet",
   "danmakuMergeNameTitle": "Output file name",
   "danmakuMergeNameLabel": "File name",
   "danmakuMergeNameInvalid": "File name cannot be empty or contain path separators",

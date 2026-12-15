@@ -5344,6 +5344,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get danmakuMergeAction => 'Merge and export';
 
   @override
+  String get danmakuMergeGuide => 'View tutorial';
+
+  @override
+  String get danmakuMergeGuidePending => 'Tutorial link not configured yet';
+
+  @override
   String get danmakuMergeNameTitle => 'Output file name';
 
   @override
