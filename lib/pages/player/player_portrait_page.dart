@@ -11,6 +11,7 @@ import 'package:moumou/models/player_action.dart';
 import 'package:moumou/models/bili_playlist.dart';
 import 'package:moumou/models/bookmark_entry.dart';
 import 'package:moumou/models/playlist_sort.dart';
+import 'package:moumou/models/sleep_timer.dart';
 import 'package:moumou/models/dandan_models.dart';
 import 'package:moumou/models/video_file.dart';
 import 'package:moumou/pages/player/audio_player_page.dart';
@@ -43,6 +44,7 @@ import 'package:moumou/pages/player/views/player_playlist_panel.dart';
 import 'package:moumou/pages/player/views/player_resume_indicator.dart';
 import 'package:moumou/pages/player/views/player_speed_indicator.dart';
 import 'package:moumou/pages/player/views/player_speed_panel.dart';
+import 'package:moumou/pages/player/views/player_sleep_panel.dart';
 import 'package:moumou/pages/player/views/player_status_bar.dart';
 import 'package:moumou/pages/player/views/player_super_resolution_panel.dart';
 import 'package:moumou/pages/player/views/player_post_process_panel.dart';
@@ -1372,6 +1374,15 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
     if (_position < _duration - const Duration(seconds: 1)) return;
     _isHandlingEndOfFile = true;
     try {
+      if (_session.sleepTrackEndPending) {
+        // 定时关闭「播完当前」：记已看完、清掉定时并停在结尾，不自动连播/退出
+        _markCompleted();
+        _session.setSleepPreset(SleepTimerPreset.off);
+        _player.seek(_duration);
+        _player.pause();
+        _revealControls();
+        return;
+      }
       final action = resolveEndOfFileAction(
         loopMode: _settings.loopMode,
         autoNext: _settings.autoNext,
@@ -1480,6 +1491,12 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
   PlayerPanelPage _fitPanelPage() => PlayerPanelPage(
         title: AppLocalizations.of(context).playerAspectRatio,
         body: const PlayerFitPanel(),
+      );
+
+  /// 定时关闭面板页（横竖屏与听视频共用同一份 [PlayerSessionState] 状态）
+  PlayerPanelPage _sleepPanelPage() => PlayerPanelPage(
+        title: AppLocalizations.of(context).playerActionSleep,
+        body: PlayerSleepPanel(session: _session),
       );
 
   PlayerPanelPage _loopPanelPage() => PlayerPanelPage(
@@ -1733,6 +1750,8 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
         return _flipPanelPage();
       case PlayerTopAction.frameGen:
         return _frameGenPanelPage();
+      case PlayerTopAction.sleep:
+        return _sleepPanelPage();
       default:
         return null;
     }
@@ -1969,6 +1988,8 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
       case PlayerTopAction.flip:
       case PlayerTopAction.frameGen:
         break; // 已在上方 _panelPageFor 分支处理
+      case PlayerTopAction.sleep:
+        break; // 已在上方 _panelPageFor 分支处理
     }
   }
 
@@ -2014,6 +2035,8 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
       case PlayerTopAction.abLoop:
       case PlayerTopAction.flip:
       case PlayerTopAction.frameGen:
+        break; // 已在上方 _panelPageFor 分支处理
+      case PlayerTopAction.sleep:
         break; // 已在上方 _panelPageFor 分支处理
     }
   }
@@ -2424,6 +2447,7 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
           player: _player,
           initialPath: _path,
           initialTitle: _title,
+          session: _session,
           playlist: _playlist,
           onVideoChanged: (path, title) {
             if (!mounted) return;
@@ -2441,7 +2465,8 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
             FadeTransition(opacity: animation, child: child),
       ),
     );
-    if (!mounted) return;
+    // 整个播放器退出中（如定时关闭到点）：返回收尾不再恢复沉浸式
+    if (!mounted || _session.exiting) return;
     _audioActive.value = false;
     setState(() {});
     // 听视频页可能已切集：按当前媒体状态重新初始化片头片尾跟踪

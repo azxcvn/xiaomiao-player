@@ -687,6 +687,8 @@
   "audioSleepRemaining": "{time} left",
   "audioSleepCustomTitle": "Custom sleep timer",
   "audioSleepMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "playerActionSleep": "Sleep timer",
+  "playerSleepEndOfTrackHint": "Will stop after the current video ends",
   "audioShuffle": "Shuffle",
   "playerPlaylistWithCount": "Playlist ({count})",
   "playerEqualizerEnable": "Enable equalizer",

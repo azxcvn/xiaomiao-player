@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moumou/models/player_loop.dart';
+import 'package:moumou/models/sleep_timer.dart';
 import 'package:moumou/models/video_file.dart';
 import 'package:moumou/pages/player/views/audio_player_panels.dart';
 
@@ -96,6 +97,55 @@ void main() {
     }
 
     expect(modes, [LoopMode.repeatOne, LoopMode.loopAll, LoopMode.off]);
+  });
+
+  testWidgets('定时关闭：剩余时间实时刷新，点预设回传并关闭面板', (tester) async {
+    final remaining = ValueNotifier<Duration?>(
+      const Duration(minutes: 10),
+    );
+    SleepTimerPreset? picked;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: kTestLocaleZh,
+        localizationsDelegates: kTestLocalizationDelegates,
+        supportedLocales: kTestSupportedLocales,
+        home: Builder(
+          builder: (ctx) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => showAudioSpeedSheet(
+                  ctx,
+                  speed: 1.0,
+                  options: const [1.0],
+                  onSpeed: (_) {},
+                  sleepPreset: SleepTimerPreset.min15,
+                  onSleepPreset: (p, {custom}) => picked = p,
+                  sleepRemaining: remaining,
+                ),
+                child: const Text('打开倍速'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('打开倍速'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('剩余 10:00'), findsOneWidget);
+    remaining.value = const Duration(minutes: 9, seconds: 59);
+    await tester.pump();
+    expect(find.text('剩余 09:59'), findsOneWidget);
+
+    await tester.tap(find.text('30 分钟'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(picked, SleepTimerPreset.min30);
+    expect(find.text('30 分钟'), findsNothing, reason: '选中后面板应关闭');
+
+    await tester.pumpWidget(const SizedBox());
+    remaining.dispose();
   });
 }
 

@@ -687,6 +687,8 @@
   "audioSleepRemaining": "剩餘 {time}",
   "audioSleepCustomTitle": "自訂定時關閉",
   "audioSleepMinutes": "{minutes, plural, other{{minutes} 分鐘}}",
+  "playerActionSleep": "定時關閉",
+  "playerSleepEndOfTrackHint": "將在當前影片播放結束後停止",
   "audioShuffle": "隨機播放",
   "playerPlaylistWithCount": "播放清單（{count}）",
   "playerEqualizerEnable": "啟用等化器",

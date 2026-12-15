@@ -9,6 +9,7 @@ import 'package:moumou/l10n/error_texts.dart';
 import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/models/player_action.dart';
 import 'package:moumou/models/playlist_sort.dart';
+import 'package:moumou/models/sleep_timer.dart';
 import 'package:moumou/models/bookmark_entry.dart';
 import 'package:moumou/models/bili_media.dart';
 import 'package:moumou/models/bili_playlist.dart';
@@ -54,6 +55,7 @@ import 'package:moumou/pages/player/views/player_resume_indicator.dart';
 import 'package:moumou/pages/player/views/player_right_actions.dart';
 import 'package:moumou/pages/player/views/player_speed_indicator.dart';
 import 'package:moumou/pages/player/views/player_speed_panel.dart';
+import 'package:moumou/pages/player/views/player_sleep_panel.dart';
 import 'package:moumou/pages/player/views/player_status_bar.dart';
 import 'package:moumou/pages/player/views/player_super_resolution_panel.dart';
 import 'package:moumou/pages/player/views/player_swipe_seek_overlay.dart';
@@ -726,6 +728,8 @@ class _PlayerPageState extends State<PlayerPage>
     // 水平滑动 seek、双指缩放；本页创建并持有、注入竖屏页
     _session = PlayerSessionState(player: _player);
     _session.addListener(_onSessionChanged);
+    // 定时关闭倒计时到点：由本页退出整个播放器（含竖屏页 / 听视频页）
+    _session.onSleepTimerExpired = _handleSleepTimerExpired;
     // 自动加载弹幕（同名/记忆恢复）成功后弹提示（服务层不依赖 UI）
     _danmakuController.onAutoLoadedDanmaku = (fileName) {
       if (mounted) {
@@ -2447,6 +2451,19 @@ class _PlayerPageState extends State<PlayerPage>
         body: const PlayerFitPanel(),
       );
 
+  /// 定时关闭面板页（顶栏槽位 / 「更多」共用；横竖屏与听视频共用同一份状态）
+  PlayerPanelPage _sleepPanelPage() => PlayerPanelPage(
+        title: AppLocalizations.of(context).playerActionSleep,
+        body: PlayerSleepPanel(session: _session),
+      );
+
+  /// 打开定时关闭面板（右侧滑入）
+  Future<void> _openSleepPanel() async {
+    _hideTimer?.cancel();
+    await showPlayerPanel(context, pages: [_sleepPanelPage()]);
+    _resetHideTimer();
+  }
+
   /// 投屏（顶栏槽位/「更多」面板共用的 PlayerTopAction.cast）：
   /// P0 仅本地文件可投，其余来源 toast 提示；LAN 服务器在投屏成功后
   /// 保持运行供电视拉流，退出播放页时释放。
@@ -2588,6 +2605,8 @@ class _PlayerPageState extends State<PlayerPage>
         _openFlipPanel();
       case PlayerTopAction.frameGen:
         _openFrameGenPanel();
+      case PlayerTopAction.sleep:
+        _openSleepPanel();
     }
   }
 
@@ -2626,6 +2645,8 @@ class _PlayerPageState extends State<PlayerPage>
         return _flipPanelPage();
       case PlayerTopAction.frameGen:
         return _frameGenPanelPage();
+      case PlayerTopAction.sleep:
+        return _sleepPanelPage();
       default:
         return null;
     }
@@ -2674,6 +2695,8 @@ class _PlayerPageState extends State<PlayerPage>
       case PlayerTopAction.abLoop:
       case PlayerTopAction.flip:
       case PlayerTopAction.frameGen:
+        break; // 已在上方 _panelPageFor 分支处理
+      case PlayerTopAction.sleep:
         break; // 已在上方 _panelPageFor 分支处理
     }
   }
@@ -3406,6 +3429,19 @@ class _PlayerPageState extends State<PlayerPage>
     _resetHideTimer();
   }
 
+  /// 定时关闭倒计时到点：退出整个播放器（连竖屏页 / 听视频页 / 面板一起）。
+  ///
+  /// 竖屏页在栈顶时走 [_exitWithPortrait]（先准备再关掉播放页及以上所有路由），
+  /// 否则走 [_exitPlayer]（同样会清掉压在播放页上的听视频页 / 面板）。
+  void _handleSleepTimerExpired() {
+    if (!mounted || _exiting) return;
+    if (_portraitActive) {
+      _exitWithPortrait();
+    } else {
+      unawaited(_exitPlayer());
+    }
+  }
+
   /// 竖屏页 EOF「自动退出」/ 竖屏返回：先完成退出准备（保存进度/恢复设备/
   /// **把方向交还系统**与恢复系统 UI），此时竖屏页仍盖住横屏页、用户看不到
   /// 底下画面；再关掉播放页**及其上方所有路由**（竖屏页、打开着的面板/弹窗；
@@ -3419,6 +3455,7 @@ class _PlayerPageState extends State<PlayerPage>
   void _exitWithPortrait() {
     if (!mounted || _exiting) return;
     _exiting = true;
+    _session.markExiting();
     unawaited(_finishExitWithPortrait());
   }
 
@@ -3475,6 +3512,7 @@ class _PlayerPageState extends State<PlayerPage>
           player: _player,
           initialPath: _path,
           initialTitle: _title,
+          session: _session,
           playlist: _playlist,
           // 网络存储播放：来源透传给听视频页（歌单定位与切歌都按远端路径）
           networkSource: _networkSource,
@@ -3496,7 +3534,8 @@ class _PlayerPageState extends State<PlayerPage>
             FadeTransition(opacity: animation, child: child),
       ),
     );
-    if (!mounted) return;
+    // 整个播放器退出中（如定时关闭到点）：返回收尾不再恢复方向/沉浸式
+    if (!mounted || _exiting) return;
     _audioActive.value = false;
     setState(() {});
     // 听视频页可能已切集：按当前媒体状态重新初始化片头片尾跟踪
@@ -3673,6 +3712,15 @@ class _PlayerPageState extends State<PlayerPage>
     if (_position < _duration - const Duration(seconds: 1)) return;
     _isHandlingEndOfFile = true;
     try {
+      if (_session.sleepTrackEndPending) {
+        // 定时关闭「播完当前」：记已看完、清掉定时并停在结尾，不自动连播/退出
+        _markCompleted();
+        _session.setSleepPreset(SleepTimerPreset.off);
+        _player.seek(_duration);
+        _player.pause();
+        _revealControls();
+        return;
+      }
       final action = resolveEndOfFileAction(
         loopMode: _settings.loopMode,
         autoNext: _settings.autoNext,
@@ -3751,6 +3799,7 @@ class _PlayerPageState extends State<PlayerPage>
   Future<void> _exitPlayer() async {
     if (_exiting) return;
     _exiting = true;
+    _session.markExiting();
     // 0. 先关掉压在本页上的面板/弹窗：它们自带退场动画，若和播放页一起关，
     //    会飘在返回后的列表页上方；等动画走完再关播放页（无面板时不等）
     final hadOverlay = popOverlaysAbove(context);
@@ -3844,6 +3893,7 @@ class _PlayerPageState extends State<PlayerPage>
     _unlockController.dispose();
     // 共享会话状态：本页创建、本页销毁（竖屏页只借用；其滑动浮层淡出
     // 定时器也在会话里，必须在这里释放，B4/D2）
+    _session.onSleepTimerExpired = null;
     _session.removeListener(_onSessionChanged);
     _session.dispose();
     _positionNotifier.dispose();

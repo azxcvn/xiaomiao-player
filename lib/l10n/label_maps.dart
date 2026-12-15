@@ -23,6 +23,7 @@ import 'package:moumou/models/player_diagnostics.dart';
 import 'package:moumou/models/player_loop.dart';
 import 'package:moumou/models/playlist_sort.dart';
 import 'package:moumou/models/seek_bar_style.dart';
+import 'package:moumou/models/sleep_timer.dart';
 import 'package:moumou/models/subtitle_dir.dart';
 import 'package:moumou/models/subtitle_entry.dart';
 import 'package:moumou/models/super_resolution_mode.dart';
@@ -178,6 +179,18 @@ String playerTopActionLabel(AppLocalizations l10n, PlayerTopAction action) =>
       PlayerTopAction.abLoop => l10n.playerActionAbLoop,
       PlayerTopAction.flip => l10n.playerActionFlip,
       PlayerTopAction.frameGen => l10n.playerActionFrameGen,
+      PlayerTopAction.sleep => l10n.playerActionSleep,
+    };
+
+/// 定时关闭预设文案（横竖屏播放页与听视频倍速面板共用）
+String sleepTimerPresetLabel(AppLocalizations l10n, SleepTimerPreset preset) =>
+    switch (preset) {
+      SleepTimerPreset.off => l10n.commonOff,
+      SleepTimerPreset.min15 => l10n.audioSleepMinutes(15),
+      SleepTimerPreset.min30 => l10n.audioSleepMinutes(30),
+      SleepTimerPreset.min60 => l10n.audioSleepMinutes(60),
+      SleepTimerPreset.custom => l10n.commonCustom,
+      SleepTimerPreset.trackEnd => l10n.audioSleepEndOfTrack,
     };
 
 /// 书签展示名：自定义标题优先，空标题回退「书签位于 mm:ss」

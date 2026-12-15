@@ -4221,6 +4221,18 @@ abstract class AppLocalizations {
   /// **'{minutes, plural, other{{minutes} 分钟}}'**
   String audioSleepMinutes(int minutes);
 
+  /// 播放器顶栏动作：定时关闭
+  ///
+  /// In zh, this message translates to:
+  /// **'定时关闭'**
+  String get playerActionSleep;
+
+  /// 播放器定时关闭：播完当前视频后的行为提示
+  ///
+  /// In zh, this message translates to:
+  /// **'将在当前视频播放结束后停止'**
+  String get playerSleepEndOfTrackHint;
+
   /// 听视频：随机播放
   ///
   /// In zh, this message translates to:

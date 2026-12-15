@@ -7,7 +7,9 @@ import 'package:media_kit/media_kit.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/models/player_loop.dart';
 import 'package:moumou/models/playlist_sort.dart';
+import 'package:moumou/models/sleep_timer.dart';
 import 'package:moumou/models/video_file.dart';
+import 'package:moumou/pages/player/player_session_state.dart';
 import 'package:moumou/pages/player/views/audio_player_panels.dart';
 import 'package:moumou/pages/player/views/player_play_pause_button.dart';
 import 'package:moumou/services/device_services.dart';
@@ -36,7 +38,8 @@ import 'package:moumou/widgets/raw_thumb_image.dart';
 /// - 倍速范围 **0.5 – 4.0，步进 0.5**（档位见 `_speedOptions()`）；
 ///   倍速/播放列表面板为**深色胶囊风格**
 ///   （见 [audio_player_panels.dart]），均带右上角关闭按钮；
-/// - **定时关闭**（阶段1 第 2 点）：15/30/60 分钟或播完当前曲目，到时自动暂停；
+/// - **定时关闭**：15/30/60 分钟或播完当前曲目；与横屏/竖屏共用同一份定时
+///   状态（存于 [PlayerSessionState]），倒计时归零由横屏页退出整个播放器；
 /// - 列表面板支持**随机播放**（时间刻算法 [audioShuffleNextIndex]）与
 ///   **循环模式三态**（关闭 / 单曲循环 / 列表循环）；循环值复用播放页的全局
 ///   设置 `PlayerControlsSettings.loopMode`（持久化，两处联动），随机播放则是
@@ -72,11 +75,15 @@ class AudioPlayerPage extends StatefulWidget {
   /// 本页切歌后通知播放页同步最新 path/title
   final void Function(String path, String title)? onVideoChanged;
 
+  /// 横竖屏共享会话状态（持有定时关闭状态：本页与横屏/竖屏共用同一份）
+  final PlayerSessionState session;
+
   const AudioPlayerPage({
     super.key,
     required this.player,
     required this.initialPath,
     required this.initialTitle,
+    required this.session,
     this.playlist,
     this.networkSource,
     this.onNetworkVideoSelected,
@@ -136,22 +143,7 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
   /// 进听视频也是这个值。
   LoopMode get _loopMode => PlayerControlsSettings.instance.loopMode;
 
-  // ── 定时关闭（工作.md 阶段1 第 2 点）────────────────────
-
-  /// 当前定时关闭预设（默认关闭）
-  AudioSleepPreset _sleepPreset = AudioSleepPreset.off;
-
-  /// 倒计时剩余时长（仅定时预设激活时非 null）。
-  ///
-  /// 用 ValueNotifier 而不是普通字段：倍速/定时面板打开期间也要每秒刷新
-  /// 「剩余 xx:xx」，面板订阅这个 notifier 才能跟着跳（体检报告 §4 听视频）。
-  final ValueNotifier<Duration?> _sleepRemaining = ValueNotifier(null);
-
-  /// 倒计时定时器（每秒递减 [_sleepRemaining]）
-  Timer? _sleepTimer;
-
-  /// 「播完当前曲目」标志：到 EOF 时暂停且不切下一首
-  bool _sleepPauseAtTrackEnd = false;
+  // ── 定时关闭（与横屏/竖屏共用 [PlayerSessionState] 里的同一份状态）──
 
   /// 切歌防重入（open 期间旧文件可能触发 completed）
   bool _isSwitching = false;
@@ -447,10 +439,10 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
       return;
     }
     if (_videos.isEmpty) return;
-    if (_sleepPauseAtTrackEnd) {
-      // 定时关闭「播完当前曲目」：暂停并清除标志，不切下一首（工作.md 阶段1 第 2 点）
-      _sleepPauseAtTrackEnd = false;
-      _sleepPreset = AudioSleepPreset.off;
+    if (widget.session.sleepTrackEndPending) {
+      // 定时关闭「播完当前曲目」：暂停并清除预设，不切下一首；
+      // 预设存在共享会话里，横屏/竖屏/听视频共用同一份
+      widget.session.setSleepPreset(SleepTimerPreset.off);
       unawaited(_saveProgress());
       _player.pause();
       if (mounted) setState(() {});
@@ -509,59 +501,11 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
     _player.setRate(v);
   }
 
-  // ── 定时关闭（工作.md 阶段1 第 2 点）────────────────────
+  // ── 定时关闭（与横屏/竖屏共用 [PlayerSessionState] 里的同一份状态）──
 
-  /// 应用定时关闭预设：
-  /// - off：取消倒计时与「播完当前」标志；
-  /// - min15/30/60 / custom：启动每秒倒计时，归零后暂停播放；
-  ///   custom 用 [custom] 指定时长；
-  /// - trackEnd：到当前曲目 EOF 时暂停（见 [_onCompleted]）。
-  void _applySleepPreset(AudioSleepPreset p, {Duration? custom}) {
-    _sleepTimer?.cancel();
-    _sleepTimer = null;
-    _sleepRemaining.value = null;
-    _sleepPauseAtTrackEnd = false;
-    _sleepPreset = p;
-    switch (p) {
-      case AudioSleepPreset.off:
-        break;
-      case AudioSleepPreset.trackEnd:
-        _sleepPauseAtTrackEnd = true;
-        break;
-      case AudioSleepPreset.custom:
-        _sleepRemaining.value = custom ?? const Duration(minutes: 15);
-        _startSleepCountdown();
-        break;
-      case AudioSleepPreset.min15:
-      case AudioSleepPreset.min30:
-      case AudioSleepPreset.min60:
-        _sleepRemaining.value = p.duration;
-        _startSleepCountdown();
-        break;
-    }
-    if (mounted) setState(() {});
-  }
-
-  /// 启动每秒倒计时，归零后暂停播放。
-  ///
-  /// 只写 [_sleepRemaining]（ValueNotifier），不再每秒 `setState`：面板订阅了
-  /// 这个 notifier，页面本身不显示剩余时间，整页重建是白做的。
-  void _startSleepCountdown() {
-    _sleepTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      final rem = _sleepRemaining.value;
-      if (rem == null) return;
-      final next = rem - const Duration(seconds: 1);
-      if (next <= Duration.zero) {
-        // 到时：暂停播放并清除定时
-        _sleepTimer?.cancel();
-        _sleepTimer = null;
-        _sleepRemaining.value = null;
-        _sleepPreset = AudioSleepPreset.off;
-        _player.pause();
-      } else {
-        _sleepRemaining.value = next;
-      }
-    });
+  /// 应用定时关闭预设（写入共享会话；倒计时到点由横屏页退出整个播放器）
+  void _applySleepPreset(SleepTimerPreset p, {Duration? custom}) {
+    widget.session.setSleepPreset(p, custom: custom);
   }
 
   // ── 底部面板（倍速 / 播放列表，胶囊式重设计，工作.md 阶段1 第 2 点）──
@@ -576,9 +520,9 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
       speed: _speed,
       options: _speedOptions(),
       onSpeed: _setSpeed,
-      sleepPreset: _sleepPreset,
+      sleepPreset: widget.session.sleepPreset,
       onSleepPreset: _applySleepPreset,
-      sleepRemaining: _sleepRemaining,
+      sleepRemaining: widget.session.sleepRemaining,
     );
   }
 
@@ -616,8 +560,7 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
       s.cancel();
     }
     PlayerControlsSettings.instance.removeListener(_onPlaybackSettingsChanged);
-    // 定时关闭定时器清理 + 后台播放前台服务停止（工作.md 阶段1 第 2 点）
-    _sleepTimer?.cancel();
+    // 后台播放前台服务停止（定时关闭由共享会话持有，退出播放器才清）
     DeviceServices.stopBackgroundPlayback();
     // 进入时把倍速吸附到了本页档位：用户没改过就还原原值（见 [_entryRate]）
     final entryRate = _entryRate;
@@ -627,7 +570,6 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
     unawaited(_saveProgress()); // dispose 无法 await，交给后台链完成
     _positionNotifier.dispose();
     _durationNotifier.dispose();
-    _sleepRemaining.dispose();
     // 注意：不 dispose 播放器——播放页持有
     super.dispose();
   }

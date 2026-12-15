@@ -1999,6 +1999,14 @@
       }
     }
   },
+  "playerActionSleep": "定时关闭",
+  "@playerActionSleep": {
+    "description": "播放器顶栏动作：定时关闭"
+  },
+  "playerSleepEndOfTrackHint": "将在当前视频播放结束后停止",
+  "@playerSleepEndOfTrackHint": {
+    "description": "播放器定时关闭：播完当前视频后的行为提示"
+  },
   "audioShuffle": "随机播放",
   "@audioShuffle": {
     "description": "听视频：随机播放"

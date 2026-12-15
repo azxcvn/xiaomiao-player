@@ -2268,6 +2268,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get playerActionSleep => 'Sleep timer';
+
+  @override
+  String get playerSleepEndOfTrackHint =>
+      'Will stop after the current video ends';
+
+  @override
   String get audioShuffle => 'Shuffle';
 
   @override

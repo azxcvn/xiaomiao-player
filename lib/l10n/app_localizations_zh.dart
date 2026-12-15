@@ -2176,6 +2176,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get playerActionSleep => '定时关闭';
+
+  @override
+  String get playerSleepEndOfTrackHint => '将在当前视频播放结束后停止';
+
+  @override
   String get audioShuffle => '随机播放';
 
   @override
@@ -7561,6 +7567,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get playerActionSleep => '定時關閉';
+
+  @override
+  String get playerSleepEndOfTrackHint => '將在當前影片播放結束後停止';
 
   @override
   String get audioShuffle => '隨機播放';

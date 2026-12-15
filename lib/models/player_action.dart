@@ -103,7 +103,9 @@ enum PlayerTopAction {
   flip('flip', MaterialSymbol.flip, true),
   // 帧生成（MEMC）：已接入，点击呼出帧生成面板（总开关 + 目标帧率）。
   // 横竖屏均可使用（前置条件 vo=gpu-next + Vulkan 由面板内校验）。
-  frameGen('frame_gen', MaterialSymbol.animation, true);
+  frameGen('frame_gen', MaterialSymbol.animation, true),
+  // 定时关闭：已接入，横竖屏与听视频共用同一份定时状态（到点退出播放器）
+  sleep('sleep', MaterialSymbol.nightsStay, true);
 
   /// 持久化标识（稳定，勿改）
   final String id;

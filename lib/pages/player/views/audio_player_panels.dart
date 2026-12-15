@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
+import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/models/player_loop.dart';
+import 'package:moumou/models/sleep_timer.dart';
 import 'package:moumou/models/video_file.dart';
-import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/pages/player/views/player_sleep_panel.dart';
 
 /// 听视频界面底部面板（工作.md 阶段1 第 2 点重设计）：
 ///
@@ -39,19 +41,6 @@ IconData _loopModeIcon(LoopMode mode) => switch (mode) {
       LoopMode.loopAll => Icons.repeat_rounded,
     };
 
-/// 定时关闭预设：关闭 / 15 分钟 / 30 分钟 / 60 分钟 / 自定义 / 播完当前曲目
-enum AudioSleepPreset {
-  off(Duration.zero),
-  min15(Duration(minutes: 15)),
-  min30(Duration(minutes: 30)),
-  min60(Duration(minutes: 60)),
-  custom(Duration.zero),
-  trackEnd(Duration.zero);
-
-  final Duration duration;
-  const AudioSleepPreset(this.duration);
-}
-
 /// 循环模式文案（听视频这边仍用「单曲循环」的说法：循环单位是曲目；
 /// 关闭复用 audioRepeatOff「循环关闭」，列表循环复用 loopModeLoopAll）
 String _repeatModeLabel(AppLocalizations l10n, LoopMode mode) =>
@@ -59,17 +48,6 @@ String _repeatModeLabel(AppLocalizations l10n, LoopMode mode) =>
       LoopMode.off => l10n.audioRepeatOff,
       LoopMode.repeatOne => l10n.audioRepeatSingle,
       LoopMode.loopAll => l10n.loopModeLoopAll,
-    };
-
-/// 定时关闭预设文案
-String _sleepPresetLabel(AppLocalizations l10n, AudioSleepPreset preset) =>
-    switch (preset) {
-      AudioSleepPreset.off => l10n.commonOff,
-      AudioSleepPreset.min15 => l10n.audioSleepMinutes(15),
-      AudioSleepPreset.min30 => l10n.audioSleepMinutes(30),
-      AudioSleepPreset.min60 => l10n.audioSleepMinutes(60),
-      AudioSleepPreset.custom => l10n.commonCustom,
-      AudioSleepPreset.trackEnd => l10n.audioSleepEndOfTrack,
     };
 
 // ────────────────────────────────────────────────────────────
@@ -85,9 +63,10 @@ Future<void> showAudioSpeedSheet(
   required double speed,
   required List<double> options,
   required ValueChanged<double> onSpeed,
-  required AudioSleepPreset sleepPreset,
-  required void Function(AudioSleepPreset preset, {Duration? custom}) onSleepPreset,
-  ValueListenable<Duration?>? sleepRemaining,
+  required SleepTimerPreset sleepPreset,
+  required void Function(SleepTimerPreset preset, {Duration? custom})
+      onSleepPreset,
+  required ValueListenable<Duration?> sleepRemaining,
 }) {
   final l10n = AppLocalizations.of(context);
   return showModalBottomSheet<void>(
@@ -135,22 +114,22 @@ Future<void> showAudioSpeedSheet(
                     if (col > 0) const SizedBox(width: 10),
                     Expanded(
                       child: _AudioChip(
-                        label: _sleepPresetLabel(
+                        label: sleepTimerPresetLabel(
                           l10n,
-                          AudioSleepPreset.values[row * 3 + col],
+                          SleepTimerPreset.values[row * 3 + col],
                         ),
                         selected:
-                            sleepPreset == AudioSleepPreset.values[row * 3 + col],
+                            sleepPreset == SleepTimerPreset.values[row * 3 + col],
                         expand: true,
                         onTap: () async {
-                          final p = AudioSleepPreset.values[row * 3 + col];
-                          if (p == AudioSleepPreset.custom) {
-                            final minutes = await _showCustomSleepDialog(
+                          final p = SleepTimerPreset.values[row * 3 + col];
+                          if (p == SleepTimerPreset.custom) {
+                            final minutes = await showCustomSleepTimerDialog(
                               sheetContext,
                             );
                             if (minutes == null) return;
                             onSleepPreset(
-                              AudioSleepPreset.custom,
+                              SleepTimerPreset.custom,
                               custom: Duration(minutes: minutes),
                             );
                           } else {
@@ -167,10 +146,11 @@ Future<void> showAudioSpeedSheet(
               ),
             ],
             // 定时关闭激活时显示剩余时间（订阅 notifier：面板开着也会跳秒）
-            if (sleepPreset != AudioSleepPreset.off) ...[
+            if (sleepPreset != SleepTimerPreset.off) ...[
               const SizedBox(height: 12),
-              _SleepRemainingLine(
-                trackEnd: sleepPreset == AudioSleepPreset.trackEnd,
+              SleepTimerRemainingLine(
+                trackEnd: sleepPreset == SleepTimerPreset.trackEnd,
+                trackEndHint: l10n.audioSleepEndOfTrackHint,
                 remaining: sleepRemaining,
               ),
             ],
@@ -429,52 +409,6 @@ class _AudioPanelHeader extends StatelessWidget {
   }
 }
 
-/// 定时关闭的剩余时间行。
-///
-/// 面板打开期间倒计时仍在走，所以订阅 [remaining] 实时刷新，而不是收一个
-/// 打开瞬间的时长快照（P3：旧实现「剩余时间定住不动」）。
-class _SleepRemainingLine extends StatelessWidget {
-  const _SleepRemainingLine({required this.trackEnd, required this.remaining});
-
-  /// 「播完当前曲目」模式：显示固定文案，不显示倒计时。
-  final bool trackEnd;
-
-  /// 剩余时长（null = 倒计时已结束/未启动，按 0 显示）。
-  final ValueListenable<Duration?>? remaining;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final style = TextStyle(
-      color: Colors.white.withValues(alpha: 0.55),
-      fontSize: 12,
-    );
-    if (trackEnd) {
-      return Text(
-        l10n.audioSleepEndOfTrackHint,
-        textAlign: TextAlign.center,
-        style: style,
-      );
-    }
-    final listenable = remaining;
-    if (listenable == null) {
-      return Text(
-        l10n.audioSleepRemaining(_fmtDuration(Duration.zero)),
-        textAlign: TextAlign.center,
-        style: style,
-      );
-    }
-    return ValueListenableBuilder<Duration?>(
-      valueListenable: listenable,
-      builder: (_, value, _) => Text(
-        l10n.audioSleepRemaining(_fmtDuration(value ?? Duration.zero)),
-        textAlign: TextAlign.center,
-        style: style,
-      ),
-    );
-  }
-}
-
 /// 面板小节标题（如「定时关闭」）
 class _AudioSectionLabel extends StatelessWidget {
   final String text;
@@ -618,74 +552,4 @@ class _EqualizerBarsState extends State<_EqualizerBars>
     final xx = x - x.roundToDouble();
     return 1 - 2 * xx * xx * (3 - 2 * xx.abs());
   }
-}
-
-String _fmtDuration(Duration d) {
-  final m = d.inMinutes;
-  final s = d.inSeconds % 60;
-  return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
-}
-
-/// 自定义定时关闭弹窗：滑杆选分钟（5 – 180，步进 5），确定返回分钟数。
-Future<int?> _showCustomSleepDialog(BuildContext context) {
-  int minutes = 30;
-  return showAppDialog<int>(
-    context: context,
-    builder: (dialogContext) => StatefulBuilder(
-      builder: (dialogContext, setDialogState) => AlertDialog(
-        backgroundColor: const Color(0xFF23232C),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text(
-          AppLocalizations.of(dialogContext).audioSleepCustomTitle,
-          style: const TextStyle(color: Colors.white, fontSize: 17),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              AppLocalizations.of(dialogContext).audioSleepMinutes(minutes),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SliderTheme(
-              data: SliderThemeData(
-                activeTrackColor: Theme.of(dialogContext).colorScheme.primary,
-                inactiveTrackColor: Colors.white.withValues(alpha: 0.14),
-                thumbColor: Theme.of(dialogContext).colorScheme.primary,
-                trackHeight: 3,
-              ),
-              child: Slider(
-                value: minutes.toDouble().clamp(5, 180),
-                min: 5,
-                max: 180,
-                divisions: 35,
-                onChanged: (v) => setDialogState(() => minutes = v.round()),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(
-              AppLocalizations.of(dialogContext).commonCancel,
-              style: const TextStyle(color: Colors.white70),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(minutes),
-            child: Text(
-              AppLocalizations.of(dialogContext).commonConfirm,
-              style: TextStyle(
-                color: Theme.of(dialogContext).colorScheme.primary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }

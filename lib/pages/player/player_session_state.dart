@@ -29,6 +29,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:moumou/models/sleep_timer.dart';
 import 'package:moumou/pages/player/views/player_gesture_indicator.dart';
 import 'package:moumou/services/device_services.dart';
 import 'package:moumou/services/player_controls_settings.dart';
@@ -56,6 +57,7 @@ class PlayerSessionState extends ChangeNotifier {
     Duration Function()? readPosition,
     Duration Function()? readDuration,
     Future<void> Function(String name, String value)? setMpvProperty,
+    DateTime Function()? now,
   })  : _player = player,
         _settings = settings ?? PlayerControlsSettings.instance,
         _setSystemVolume = setSystemVolume ?? DeviceServices.setSystemVolume,
@@ -70,7 +72,8 @@ class PlayerSessionState extends ChangeNotifier {
             readPosition ?? (() => player?.state.position ?? Duration.zero),
         _readDuration =
             readDuration ?? (() => player?.state.duration ?? Duration.zero),
-        _setMpvProperty = setMpvProperty ?? _defaultSetMpvProperty(player) {
+        _setMpvProperty = setMpvProperty ?? _defaultSetMpvProperty(player),
+        _now = now ?? DateTime.now {
     // 倍速记忆：启用时恢复上次倍速，否则本次会话从 1.0x 开始
     _rate.value = _settings.rememberSpeed ? _settings.lastSpeed : 1.0;
   }
@@ -97,6 +100,7 @@ class PlayerSessionState extends ChangeNotifier {
   final Duration Function() _readPosition;
   final Duration Function() _readDuration;
   final Future<void> Function(String name, String value) _setMpvProperty;
+  final DateTime Function() _now;
 
   bool _disposed = false;
 
@@ -662,6 +666,96 @@ class PlayerSessionState extends ChangeNotifier {
     _notify();
   }
 
+  // ── 定时关闭（横屏 / 竖屏 / 听视频共用）────────────────────
+  //
+  // 状态挂在共享会话上（由横屏页创建持有、注入竖屏页与听视频页），
+  // 转屏 / 进听视频 / 回播放页都不丢，退出播放器随会话一起销毁。
+  // 倒计时按「截止时间」算而不是每秒减一：后台被挂起后回来也能立刻校准。
+
+  /// 定时关闭预设（默认关闭）
+  SleepTimerPreset _sleepPreset = SleepTimerPreset.off;
+
+  /// 倒计时剩余时长（null = 未启动倒计时）；面板订阅它每秒刷新
+  final ValueNotifier<Duration?> _sleepRemaining = ValueNotifier(null);
+
+  /// 倒计时截止时间（挂钟时间）
+  DateTime? _sleepDeadline;
+
+  Timer? _sleepTimer;
+
+  /// 定时关闭到点（倒计时归零）回调：由横屏页注册，负责退出整个播放器
+  VoidCallback? onSleepTimerExpired;
+
+  SleepTimerPreset get sleepPreset => _sleepPreset;
+
+  /// 倒计时剩余时长（面板实时显示用）
+  ValueListenable<Duration?> get sleepRemaining => _sleepRemaining;
+
+  /// 「播完当前」是否待触发：各页在 EOF 处理前检查，命中后暂停并清除预设
+  bool get sleepTrackEndPending => _sleepPreset == SleepTimerPreset.trackEnd;
+
+  /// 应用定时关闭预设（[custom] 为自定义时长；关闭 / 播完当前不需要它）。
+  ///
+  /// 倒计时到点只回调 [onSleepTimerExpired]，是否退出播放器由页面决定；
+  /// 「播完当前」由各页的 EOF 处理读取 [sleepTrackEndPending] 后自行清除。
+  void setSleepPreset(SleepTimerPreset preset, {Duration? custom}) {
+    if (_disposed) return;
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    _sleepDeadline = null;
+    _sleepRemaining.value = null;
+    _sleepPreset = preset;
+    final duration = switch (preset) {
+      SleepTimerPreset.custom => custom ?? const Duration(minutes: 15),
+      _ => preset.duration,
+    };
+    if (preset != SleepTimerPreset.off &&
+        preset != SleepTimerPreset.trackEnd) {
+      final d =
+          duration > Duration.zero ? duration : const Duration(minutes: 15);
+      _sleepDeadline = _now().add(d);
+      _sleepRemaining.value = d;
+      _sleepTimer = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => _tickSleepTimer(),
+      );
+    }
+    _notify();
+  }
+
+  /// 每秒按截止时间校准剩余时长，到点触发回调
+  void _tickSleepTimer() {
+    if (_disposed) return;
+    final deadline = _sleepDeadline;
+    if (deadline == null) return;
+    final remaining = deadline.difference(_now());
+    if (remaining <= Duration.zero) {
+      _fireSleepTimer();
+      return;
+    }
+    _sleepRemaining.value = remaining;
+  }
+
+  void _fireSleepTimer() {
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    _sleepDeadline = null;
+    _sleepRemaining.value = null;
+    _sleepPreset = SleepTimerPreset.off;
+    _notify();
+    onSleepTimerExpired?.call();
+  }
+
+  // ── 整个播放器退出标记 ───────────────────────────────────
+
+  bool _exiting = false;
+
+  /// 整个播放器正在退出（横屏页发起，连竖屏页/听视频页一起关）：
+  /// 听视频/竖屏页返回后的异步收尾据此放弃恢复方向与沉浸式。
+  bool get exiting => _exiting;
+
+  void markExiting() => _exiting = true;
+
   /// 秒数文本（mpv 的 time 属性按秒解析，毫秒精度够用）
   String _mpvSeconds(Duration d) =>
       (d.inMilliseconds / 1000).toStringAsFixed(3);
@@ -683,6 +777,10 @@ class PlayerSessionState extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    onSleepTimerExpired = null;
+    _sleepRemaining.dispose();
     _swipeSeekClearTimer?.cancel();
     _previewClearTimer?.cancel();
     swipeSeekPreview.dispose();
