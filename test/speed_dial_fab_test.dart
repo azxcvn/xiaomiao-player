@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/speed_dial_fab.dart';
 
 import 'l10n_test_helper.dart';
@@ -20,10 +21,23 @@ void main() {
 
   testWidgets('初始收起：只显示主按钮，不显示选项', (tester) async {
     await pump(tester, [
-      SpeedDialAction(icon: Icons.history, label: '最近播放', onTap: () {}),
-      SpeedDialAction(icon: Icons.link, label: '打开链接', onTap: () {}),
+      SpeedDialAction(
+        icon: MaterialSymbol.history,
+        label: '最近播放',
+        onTap: () {},
+      ),
+      SpeedDialAction(
+        icon: MaterialSymbol.link,
+        label: '打开链接',
+        onTap: () {},
+      ),
     ]);
-    expect(find.byIcon(Icons.add), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is MaterialSymbolIcon && w.symbol == MaterialSymbol.add,
+      ),
+      findsOneWidget,
+    );
     expect(find.text('最近播放'), findsNothing);
     expect(find.text('打开链接'), findsNothing);
   });
@@ -31,8 +45,16 @@ void main() {
   testWidgets('点击展开后显示全部选项，选中动作后收起并回调', (tester) async {
     var tapped = '';
     await pump(tester, [
-      SpeedDialAction(icon: Icons.history, label: '最近播放', onTap: () {}),
-      SpeedDialAction(icon: Icons.cloud_outlined, label: '网络存储', onTap: () => tapped = 'network'),
+      SpeedDialAction(
+        icon: MaterialSymbol.history,
+        label: '最近播放',
+        onTap: () {},
+      ),
+      SpeedDialAction(
+        icon: MaterialSymbol.cloud,
+        label: '网络存储',
+        onTap: () => tapped = 'network',
+      ),
     ]);
 
     await tester.tap(find.byType(FloatingActionButton));
@@ -51,7 +73,11 @@ void main() {
 
   testWidgets('再次点击主按钮可收起', (tester) async {
     await pump(tester, [
-      SpeedDialAction(icon: Icons.history, label: '最近播放', onTap: () {}),
+      SpeedDialAction(
+        icon: MaterialSymbol.history,
+        label: '最近播放',
+        onTap: () {},
+      ),
     ]);
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();

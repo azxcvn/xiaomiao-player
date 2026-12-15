@@ -8,6 +8,7 @@ import 'package:moumou/utils/app_dialog.dart';
 import 'package:moumou/utils/error_codes.dart';
 import 'package:moumou/utils/file_ops.dart';
 import 'package:moumou/utils/formatters.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 文件管理统一 UI：长按动作菜单（固定/媒体信息/复制/移动/重命名/删除）+ 重命名弹窗 +
 /// 删除确认弹窗（默认只删视频，「删除所有文件」为可选勾选）+ 传输进度弹窗。
@@ -64,31 +65,31 @@ Future<FileAction?> showFileActionMenu(
           padding: const EdgeInsets.only(bottom: 8),
           children: [
             if (isDirectory)
-              _tile(context, scheme, isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+              _tile(context, scheme, isPinned ? MaterialSymbol.keepOff : MaterialSymbol.pushPin,
                   isPinned ? l10n.fileOpUnpin : l10n.fileOpPin, FileAction.pin),
-            _tile(context, scheme, Icons.copy_all_outlined, l10n.commonCopy,
+            _tile(context, scheme, MaterialSymbol.contentCopy, l10n.commonCopy,
                 FileAction.copy),
-            _tile(context, scheme, Icons.drive_file_move_outline, l10n.commonMove,
+            _tile(context, scheme, MaterialSymbol.driveFileMove, l10n.commonMove,
                 FileAction.move),
             // 多选下重命名无意义（一次只能改一个名字）→ 整项撤掉，不留灰项
             if (!multi)
-              _tile(context, scheme, Icons.drive_file_rename_outline,
+              _tile(context, scheme, MaterialSymbol.edit,
                   l10n.commonRename, FileAction.rename),
             // 媒体信息是「只看不改」的入口，排在重命名之后（视频专属，多选时无意义）
             if (showInfo && !isDirectory && !multi)
-              _tile(context, scheme, Icons.info_outline, l10n.mediaInfoItem,
+              _tile(context, scheme, MaterialSymbol.info, l10n.mediaInfoItem,
                   FileAction.info),
             // 移入安全文件夹：会把文件从原位置搬进 App 私有目录（不加密，但别的
             // App / 相册看不到）。文案较长，跟在重命名（视频则在媒体信息）之后
             if (showVault)
-              _tile(context, scheme, Icons.lock_outline,
+              _tile(context, scheme, MaterialSymbol.lock,
                   l10n.fileOpMoveToVault, FileAction.vault),
-            _tile(context, scheme, Icons.delete_outline, l10n.commonDelete,
+            _tile(context, scheme, MaterialSymbol.delete, l10n.commonDelete,
                 FileAction.delete, destructive: true),
             // 「多选」是模式切换而不是对本条目的操作，用分隔线单列在最底部
             if (!multi) ...[
               const Divider(height: 1),
-              _tile(context, scheme, Icons.checklist, l10n.fileOpMultiSelect,
+              _tile(context, scheme, MaterialSymbol.checklist, l10n.fileOpMultiSelect,
                   FileAction.multiSelect),
             ],
           ],
@@ -101,14 +102,14 @@ Future<FileAction?> showFileActionMenu(
 Widget _tile(
   BuildContext context,
   ColorScheme scheme,
-  IconData icon,
+  MaterialSymbol icon,
   String label,
   FileAction action, {
   bool destructive = false,
 }) {
   final color = destructive ? scheme.error : null;
   return ListTile(
-    leading: Icon(icon, color: color),
+    leading: MaterialSymbolIcon(icon, color: color),
     title: Text(label, style: TextStyle(color: color)),
     onTap: () => Navigator.of(context).pop(action),
   );

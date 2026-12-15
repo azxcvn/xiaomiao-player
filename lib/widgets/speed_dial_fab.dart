@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 右下角 FAB 的底部额外抬升量（相对 Scaffold 默认 endFloat 的 16dp 底距）。
 ///
@@ -12,7 +13,7 @@ const double kFabLiftAboveNav = 64;
 
 /// 悬浮速拨菜单项
 class SpeedDialAction {
-  final IconData icon;
+  final MaterialSymbol icon;
   final String label;
   final VoidCallback onTap;
 
@@ -86,7 +87,7 @@ class _SpeedDialFabState extends State<SpeedDialFab>
             animation: _controller,
             builder: (context, _) => Transform.rotate(
               angle: _controller.value * math.pi / 4,
-              child: const Icon(Icons.add),
+              child: const MaterialSymbolIcon(MaterialSymbol.add),
             ),
           ),
         ),
@@ -141,7 +142,11 @@ class _SpeedDialFabState extends State<SpeedDialFab>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(action.icon, size: 20, color: scheme.primary),
+                    MaterialSymbolIcon(
+                      action.icon,
+                      size: 20,
+                      color: scheme.primary,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       action.label,

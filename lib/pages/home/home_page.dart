@@ -29,6 +29,7 @@ import 'package:moumou/utils/url_media.dart';
 import 'package:moumou/widgets/app_frame.dart';
 import 'package:moumou/widgets/file_selection_ui.dart';
 import 'package:moumou/widgets/folder_actions.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/options_sheet.dart';
 import 'package:moumou/widgets/speed_dial_fab.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -434,22 +435,22 @@ class _HomePageState extends State<HomePage>
       heroTag: 'home_speed_dial',
       actions: [
         SpeedDialAction(
-          icon: Icons.history,
+          icon: MaterialSymbol.history,
           label: l10n.homeRecentPlayed,
           onTap: _openRecent,
         ),
         SpeedDialAction(
-          icon: Icons.link,
+          icon: MaterialSymbol.link,
           label: l10n.homeOpenLink,
           onTap: _openLink,
         ),
         SpeedDialAction(
-          icon: Icons.live_tv_outlined,
+          icon: MaterialSymbol.liveTv,
           label: l10n.biliBangumi,
           onTap: _openBiliBangumi,
         ),
         SpeedDialAction(
-          icon: Icons.cloud_outlined,
+          icon: MaterialSymbol.cloud,
           label: l10n.networkStorageTitle,
           onTap: _openNetworkStorage,
         ),
