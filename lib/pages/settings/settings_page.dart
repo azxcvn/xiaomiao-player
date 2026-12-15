@@ -20,6 +20,7 @@ import 'package:moumou/services/bilibili/bili_account.dart';
 import 'package:moumou/services/app_locale_settings.dart';
 import 'package:moumou/theme/theme_controller.dart';
 import 'package:moumou/widgets/language_picker_dialog.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 
 /// 「我的」页（原设置主页）：按大类分组展示设置项，点击进入对应子页。
@@ -66,8 +67,8 @@ class SettingsPage extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(18, 14, 24, 14),
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.search,
+                          MaterialSymbolIcon(
+                            MaterialSymbol.search,
                             color: Theme.of(context)
                                 .colorScheme
                                 .onSurfaceVariant,
@@ -85,8 +86,8 @@ class SettingsPage extends StatelessWidget {
                               ),
                             ),
                           ),
-                          Icon(
-                            Icons.chevron_right,
+                          MaterialSymbolIcon(
+                            MaterialSymbol.chevronRight,
                             color: Theme.of(context)
                                 .colorScheme
                                 .onSurfaceVariant,
@@ -120,13 +121,15 @@ class SettingsPage extends StatelessWidget {
                         subtitle: Text(
                           '${user.levelLabel} · ${biliUserVipLabel(l10n, user)}',
                         ),
-                        trailing: const Icon(Icons.chevron_right),
+                        trailing: const MaterialSymbolIcon(
+                          MaterialSymbol.chevronRight,
+                        ),
                       ),
                     );
                   }
                   return SettingsCard(
                     child: SettingsTile(
-                      icon: Icons.account_circle_outlined,
+                      symbol: MaterialSymbol.accountCircle,
                       title: l10n.commonLogin,
                       subtitle: Text(l10n.biliAccount),
                       onTap: () => _openLogin(context),
@@ -139,7 +142,7 @@ class SettingsPage extends StatelessWidget {
               SettingsGroupTitle(title: l10n.settingsGroupAppearance),
               SettingsCard(
                 child: SettingsTile(
-                  icon: Icons.palette_outlined,
+                  symbol: MaterialSymbol.palette,
                   title: l10n.settingsAppearanceAndFont,
                   subtitle: Text(l10n.settingsAppearanceAndFontDesc),
                   onTap: () {
@@ -158,7 +161,7 @@ class SettingsPage extends StatelessWidget {
                 child: Column(
                   children: [
                     SettingsTile(
-                      icon: Icons.play_circle_outline,
+                      symbol: MaterialSymbol.playCircle,
                       title: l10n.settingsPlayerSettings,
                       subtitle: Text(l10n.settingsPlayerSettingsDesc),
                       onTap: () {
@@ -173,7 +176,7 @@ class SettingsPage extends StatelessWidget {
                     // 播放历史（工作.md：播放历史记录功能）——查看/删除/清空/
                     // 关闭记录；首页速拨「最近播放」直启最后一条
                     SettingsTile(
-                      icon: Icons.history,
+                      symbol: MaterialSymbol.history,
                       title: l10n.settingsPlaybackHistory,
                       subtitle: Text(l10n.settingsPlaybackHistoryDesc),
                       onTap: () {
@@ -193,7 +196,7 @@ class SettingsPage extends StatelessWidget {
                 child: Column(
                   children: [
                     SettingsTile(
-                      icon: Icons.folder_outlined,
+                      symbol: MaterialSymbol.folderManaged,
                       title: l10n.settingsMediaScan,
                       subtitle: Text(l10n.settingsMediaScanDesc),
                       onTap: () {
@@ -207,7 +210,7 @@ class SettingsPage extends StatelessWidget {
                     const Divider(height: 1),
                     // 安全文件夹：密码锁视频（文件会被搬进 App 私有目录）
                     SettingsTile(
-                      icon: Icons.lock_outline,
+                      symbol: MaterialSymbol.lock,
                       title: l10n.settingsVault,
                       subtitle: Text(l10n.settingsVaultDesc),
                       onTap: () {
@@ -225,7 +228,7 @@ class SettingsPage extends StatelessWidget {
               SettingsGroupTitle(title: l10n.commonDanmaku),
               SettingsCard(
                 child: SettingsTile(
-                  icon: Icons.dns_outlined,
+                  symbol: MaterialSymbol.dns,
                   title: l10n.settingsDanmakuServer,
                   subtitle: Text(l10n.settingsDanmakuServerDesc),
                   onTap: () {
@@ -241,7 +244,7 @@ class SettingsPage extends StatelessWidget {
               SettingsGroupTitle(title: l10n.commonLanguage),
               SettingsCard(
                 child: SettingsTile(
-                  icon: Icons.translate_outlined,
+                  symbol: MaterialSymbol.translate,
                   title: l10n.settingsLanguage,
                   // 副标题显示**当前语言**：语言名用自称，不翻译
                   subtitle: Text(_languageNameOf(l10n)),
@@ -254,7 +257,7 @@ class SettingsPage extends StatelessWidget {
                 child: Column(
                   children: [
                     SettingsTile(
-                      icon: Icons.subtitles_outlined,
+                      symbol: MaterialSymbol.subtitles,
                       title: l10n.biliDanmakuDownloadTitle,
                       subtitle: Text(l10n.settingsDanmakuDownloadDesc),
                       onTap: () =>
@@ -262,7 +265,7 @@ class SettingsPage extends StatelessWidget {
                     ),
                     const Divider(height: 1),
                     SettingsTile(
-                      icon: Icons.download_outlined,
+                      symbol: MaterialSymbol.download,
                       title: l10n.biliVideoDownloadTitle,
                       subtitle: Text(l10n.settingsVideoDownloadDesc),
                       onTap: () =>
@@ -270,7 +273,7 @@ class SettingsPage extends StatelessWidget {
                     ),
                     const Divider(height: 1),
                     SettingsTile(
-                      icon: Icons.closed_caption_outlined,
+                      symbol: MaterialSymbol.closedCaption,
                       title: l10n.biliSubtitleDownloadTitle,
                       subtitle: Text(l10n.settingsSubtitleDownloadDesc),
                       onTap: () {
@@ -283,7 +286,7 @@ class SettingsPage extends StatelessWidget {
                     ),
                     const Divider(height: 1),
                     SettingsTile(
-                      icon: Icons.list_alt_outlined,
+                      symbol: MaterialSymbol.listAlt,
                       title: l10n.downloadManagerTitle,
                       subtitle: Text(l10n.settingsDownloadManagerDesc),
                       onTap: () {
@@ -303,7 +306,7 @@ class SettingsPage extends StatelessWidget {
                 child: Column(
                   children: [
                     SettingsTile(
-                      icon: Icons.memory_outlined,
+                      symbol: MaterialSymbol.memory,
                       title: l10n.settingsDeviceInfo,
                       subtitle: Text(l10n.settingsDeviceInfoDesc),
                       onTap: () {
@@ -316,7 +319,7 @@ class SettingsPage extends StatelessWidget {
                     ),
                     const Divider(height: 1),
                     SettingsTile(
-                      icon: Icons.info_outline,
+                      symbol: MaterialSymbol.info,
                       title: l10n.settingsAbout,
                       subtitle: Text(l10n.settingsAboutDesc),
                       onTap: () {
@@ -392,7 +395,10 @@ class SettingsPage extends StatelessWidget {
       foregroundImage: face.isEmpty ? null : NetworkImage(face),
       onForegroundImageError: face.isEmpty ? null : (_, _) {},
       child: face.isEmpty
-          ? Icon(Icons.account_circle, color: scheme.onPrimaryContainer)
+          ? MaterialSymbolIcon(
+              MaterialSymbol.person,
+              color: scheme.onPrimaryContainer,
+            )
           : null,
     );
   }

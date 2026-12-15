@@ -5,6 +5,7 @@ import 'package:moumou/models/subtitle_dir.dart';
 import 'package:moumou/models/subtitle_track.dart';
 import 'package:moumou/services/device_services.dart';
 import 'package:moumou/utils/episode_number.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/marquee_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:moumou/widgets/storage_root_selector.dart';
@@ -258,7 +259,10 @@ class _SubtitleFilePickerPanelState extends State<SubtitleFilePickerPanel> {
             children: [
               TextButton.icon(
                 onPressed: _goUp,
-                icon: const Icon(Icons.arrow_back_rounded, size: 16),
+                icon: const MaterialSymbolIcon(
+                  MaterialSymbol.arrowBack,
+                  size: 16,
+                ),
                 label: Text(l10n.commonGoUp),
                 style: TextButton.styleFrom(
                   foregroundColor: Colors.white70,

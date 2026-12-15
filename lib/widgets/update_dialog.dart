@@ -6,6 +6,7 @@ import 'package:moumou/services/device_services.dart';
 import 'package:moumou/services/update/update_settings.dart';
 import 'package:moumou/utils/app_dialog.dart';
 import 'package:moumou/utils/update_download.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// 更新弹窗动作（底部三按钮）
@@ -543,19 +544,19 @@ class _UpdateAssetDialog extends StatelessWidget {
       UpdateAbiSlot.arm64 => (
         l10n.updateAssetArm64,
         l10n.updateAssetArm64Hint,
-        Icons.smartphone,
+        MaterialSymbol.phoneAndroid,
         UpdateDialog.assetArm64Key,
       ),
       UpdateAbiSlot.armv7 => (
         l10n.updateAssetArmv7,
         l10n.updateAssetArmv7Hint,
-        Icons.devices_other,
+        MaterialSymbol.devicesOther,
         UpdateDialog.assetArmv7Key,
       ),
       UpdateAbiSlot.x86 => (
         l10n.updateAssetX86,
         l10n.updateAssetX86Hint,
-        Icons.terminal,
+        MaterialSymbol.terminal,
         UpdateDialog.assetX86Key,
       ),
     };
@@ -566,7 +567,7 @@ class _UpdateAssetDialog extends StatelessWidget {
     return ListTile(
       key: key,
       enabled: asset != null,
-      leading: Icon(
+      leading: MaterialSymbolIcon(
         icon,
         color: asset == null ? scheme.onSurfaceVariant : scheme.primary,
       ),
@@ -599,7 +600,9 @@ class _UpdateAssetDialog extends StatelessWidget {
         ],
       ),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
-      trailing: asset == null ? null : const Icon(Icons.open_in_new, size: 18),
+      trailing: asset == null
+          ? null
+          : const MaterialSymbolIcon(MaterialSymbol.openInNew, size: 18),
       onTap: asset == null ? null : () => Navigator.of(context).pop(slot),
     );
   }
@@ -666,7 +669,7 @@ class _DownloadChannelDialogState extends State<_DownloadChannelDialog> {
               value: UpdateSettings.channelMirror,
               title: l10n.updateChannelMirror,
               subtitle: l10n.updateChannelMirrorHint,
-              icon: Icons.cloud_download_outlined,
+              icon: MaterialSymbol.cloudDownload,
             ),
             _option(
               context,
@@ -674,7 +677,7 @@ class _DownloadChannelDialogState extends State<_DownloadChannelDialog> {
               value: UpdateSettings.channelDirect,
               title: l10n.updateChannelDirect,
               subtitle: l10n.updateChannelDirectHint,
-              icon: Icons.link,
+              icon: MaterialSymbol.link,
             ),
             _option(
               context,
@@ -682,7 +685,7 @@ class _DownloadChannelDialogState extends State<_DownloadChannelDialog> {
               value: UpdateSettings.channelCustom,
               title: l10n.updateChannelCustom,
               subtitle: l10n.updateChannelCustomHint,
-              icon: Icons.tune,
+              icon: MaterialSymbol.tune,
             ),
             if (_channel == UpdateSettings.channelCustom)
               Padding(
@@ -753,7 +756,7 @@ class _DownloadChannelDialogState extends State<_DownloadChannelDialog> {
     required String value,
     required String title,
     required String subtitle,
-    required IconData icon,
+    required MaterialSymbol icon,
   }) {
     final scheme = Theme.of(context).colorScheme;
     final selected = _channel == value;
@@ -761,14 +764,20 @@ class _DownloadChannelDialogState extends State<_DownloadChannelDialog> {
       key: key,
       dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: Icon(
-        selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+      leading: MaterialSymbolIcon(
+        selected
+            ? MaterialSymbol.radioButtonChecked
+            : MaterialSymbol.radioButtonUnchecked,
         size: 20,
         color: selected ? scheme.primary : scheme.onSurfaceVariant,
       ),
       title: Row(
         children: [
-          Icon(icon, size: 16, color: scheme.onSurfaceVariant),
+          MaterialSymbolIcon(
+            icon,
+            size: 16,
+            color: scheme.onSurfaceVariant,
+          ),
           const SizedBox(width: 6),
           Text(
             title,
@@ -799,14 +808,14 @@ class _DownloadSourceDialog extends StatelessWidget {
         children: [
           _sourceTile(
             context,
-            icon: Icons.cloud_download_outlined,
+            icon: MaterialSymbol.cloudDownload,
             title: l10n.updatePrimarySource,
             url: info.primaryDownloadUrl,
             source: _DownloadSource.primary,
           ),
           _sourceTile(
             context,
-            icon: Icons.cloud_queue_outlined,
+            icon: MaterialSymbol.cloudQueue,
             title: l10n.updateBackupSource,
             url: info.backupDownloadUrl,
             source: _DownloadSource.backup,
@@ -824,7 +833,7 @@ class _DownloadSourceDialog extends StatelessWidget {
 
   Widget _sourceTile(
     BuildContext context, {
-    required IconData icon,
+    required MaterialSymbol icon,
     required String title,
     required String url,
     required _DownloadSource source,
@@ -832,7 +841,7 @@ class _DownloadSourceDialog extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return ListTile(
-      leading: Icon(icon, color: scheme.primary),
+      leading: MaterialSymbolIcon(icon, color: scheme.primary),
       title: Text(
         title,
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
@@ -843,7 +852,7 @@ class _DownloadSourceDialog extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
       ),
-      trailing: const Icon(Icons.open_in_new, size: 18),
+      trailing: const MaterialSymbolIcon(MaterialSymbol.openInNew, size: 18),
       onTap: () => Navigator.of(context).pop(source),
     );
   }

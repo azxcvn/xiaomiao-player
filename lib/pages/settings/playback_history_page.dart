@@ -8,6 +8,7 @@ import 'package:moumou/services/playback_progress_service.dart';
 import 'package:moumou/services/view_settings.dart';
 import 'package:moumou/utils/app_dialog.dart';
 import 'package:moumou/widgets/app_frame.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:moumou/widgets/video_card.dart';
 
@@ -109,7 +110,7 @@ class _PlaybackHistoryPageState extends State<PlaybackHistoryPage> {
           ListenableBuilder(
             listenable: _history,
             builder: (context, _) => IconButton(
-              icon: const Icon(Icons.delete_sweep_outlined),
+              icon: const MaterialSymbolIcon(MaterialSymbol.deleteSweep),
               tooltip: l10n.settingsHistoryClearAllTooltip,
               // 无历史时禁用（置灰不可点）
               onPressed: _history.entries.isEmpty ? null : _confirmClearAll,
@@ -132,7 +133,7 @@ class _PlaybackHistoryPageState extends State<PlaybackHistoryPage> {
                 child: Column(
                   children: [
                     SettingsSwitchTile(
-                      icon: Icons.history,
+                      symbol: MaterialSymbol.history,
                       title: l10n.settingsHistoryEnabled,
                       subtitle: Text(l10n.settingsHistoryEnabledDesc),
                       value: _history.enabled,
@@ -142,7 +143,7 @@ class _PlaybackHistoryPageState extends State<PlaybackHistoryPage> {
                     // 依赖主开关：历史记录关掉后列表为空、没有"删除"这个动作，
                     // 置灰并说明原因（只置灰会让用户以为坏了）。
                     SettingsSwitchTile(
-                      icon: Icons.delete_forever_outlined,
+                      symbol: MaterialSymbol.deleteForever,
                       title: l10n.settingsHistoryClearProgressOnDelete,
                       subtitle: Text(l10n.settingsHistoryClearProgressOnDeleteDesc),
                       value: _history.clearProgressOnDelete,
@@ -186,7 +187,11 @@ class _PlaybackHistoryPageState extends State<PlaybackHistoryPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.history_outlined, size: 72, color: scheme.outline),
+            MaterialSymbolIcon(
+              MaterialSymbol.historyToggleOff,
+              size: 72,
+              color: scheme.outline,
+            ),
             const SizedBox(height: 12),
             Text(
               _history.enabled
@@ -220,8 +225,8 @@ class _PlaybackHistoryPageState extends State<PlaybackHistoryPage> {
             // 是否级联清进度由「删除历史时同步清除进度」开关决定（单条无二次
             // 确认——用户已通过开关表达过意图，再加确认会过于啰嗦）
             trailing: IconButton(
-              icon: Icon(
-                Icons.delete_outline,
+              icon: MaterialSymbolIcon(
+                MaterialSymbol.delete,
                 size: 20,
                 color: scheme.onSurfaceVariant,
               ),

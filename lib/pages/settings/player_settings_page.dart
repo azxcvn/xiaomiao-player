@@ -6,6 +6,7 @@ import 'package:moumou/models/seek_bar_style.dart';
 import 'package:moumou/services/decode_settings.dart';
 import 'package:moumou/services/player_controls_settings.dart';
 import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/seek_bar_style_preview.dart';
 import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
@@ -44,27 +45,27 @@ enum _DecodeWarningChoice {
 class PlayerSettingsPage extends StatelessWidget {
   const PlayerSettingsPage({super.key});
 
-  IconData _modeIcon(DoubleTapMode mode) {
+  MaterialSymbol _modeIcon(DoubleTapMode mode) {
     return switch (mode) {
-      DoubleTapMode.pause => Icons.pause_circle_outline,
-      DoubleTapMode.seek => Icons.fast_forward_outlined,
-      DoubleTapMode.mixed => Icons.touch_app_outlined,
+      DoubleTapMode.pause => MaterialSymbol.pauseCircle,
+      DoubleTapMode.seek => MaterialSymbol.fastForward,
+      DoubleTapMode.mixed => MaterialSymbol.adsClick,
     };
   }
 
-  IconData _orientationIcon(VideoOrientationMode mode) {
+  MaterialSymbol _orientationIcon(VideoOrientationMode mode) {
     return switch (mode) {
-      VideoOrientationMode.auto => Icons.smartphone,
-      VideoOrientationMode.portrait => Icons.screen_lock_portrait,
-      VideoOrientationMode.landscape => Icons.screen_lock_landscape,
+      VideoOrientationMode.auto => MaterialSymbol.screenRotationAlt,
+      VideoOrientationMode.portrait => MaterialSymbol.screenLockPortrait,
+      VideoOrientationMode.landscape => MaterialSymbol.screenLockLandscape,
     };
   }
 
-  IconData _seekBarStyleIcon(SeekBarStyle style) {
+  MaterialSymbol _seekBarStyleIcon(SeekBarStyle style) {
     return switch (style) {
-      SeekBarStyle.classic => Icons.horizontal_rule_rounded,
-      SeekBarStyle.segmented => Icons.view_week_outlined,
-      SeekBarStyle.capsule => Icons.rounded_corner,
+      SeekBarStyle.classic => MaterialSymbol.horizontalRule,
+      SeekBarStyle.segmented => MaterialSymbol.viewWeek,
+      SeekBarStyle.capsule => MaterialSymbol.roundedCorner,
     };
   }
 
@@ -94,7 +95,7 @@ class PlayerSettingsPage extends StatelessWidget {
                         children: [
                           for (final m in DoubleTapMode.values)
                             SettingsRadioTile(
-                              icon: _modeIcon(m),
+                              symbol: _modeIcon(m),
                               title: playerDoubleTapModeLabel(l10n, m),
                               selected: settings.doubleTapMode == m,
                               onTap: () => settings.setDoubleTapMode(m),
@@ -116,7 +117,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.volume_sensitivity',
                       child: _SensitivityTile(
-                        icon: Icons.volume_up_outlined,
+                        symbol: MaterialSymbol.volumeUp,
                         title: l10n.settingsPlayerVolumeSensitivity,
                         value: settings.volumeSensitivity,
                         onChanged: settings.setVolumeSensitivity,
@@ -126,7 +127,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.brightness_sensitivity',
                       child: _SensitivityTile(
-                        icon: Icons.brightness_6_outlined,
+                        symbol: MaterialSymbol.brightness6,
                         title: l10n.settingsPlayerBrightnessSensitivity,
                         value: settings.brightnessSensitivity,
                         onChanged: settings.setBrightnessSensitivity,
@@ -156,7 +157,7 @@ class PlayerSettingsPage extends StatelessWidget {
                         children: [
                           for (final m in VideoOrientationMode.values)
                             SettingsRadioTile(
-                              icon: _orientationIcon(m),
+                              symbol: _orientationIcon(m),
                               title: playerOrientationModeLabel(l10n, m),
                               subtitle: switch (m) {
                                 VideoOrientationMode.auto =>
@@ -180,7 +181,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.follow_gravity',
                       child: SettingsTile(
-                        icon: Icons.screen_rotation,
+                        symbol: MaterialSymbol.screenRotation,
                         title: l10n.settingsPlayerUiFollowGravity,
                         trailing: Switch(
                           value: settings.followPhoneRotation,
@@ -201,7 +202,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.top_time',
                       child: SettingsCheckboxTile(
-                        icon: Icons.access_time,
+                        symbol: MaterialSymbol.schedule,
                         title: l10n.commonTime,
                         subtitle: Text(l10n.settingsPlayerShowTimeDesc),
                         checked: settings.showTopTime,
@@ -212,7 +213,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.top_battery',
                       child: SettingsCheckboxTile(
-                        icon: Icons.battery_full,
+                        symbol: MaterialSymbol.batteryFull,
                         title: l10n.settingsPlayerBattery,
                         subtitle: Text(l10n.settingsPlayerShowBatteryDesc),
                         checked: settings.showTopBattery,
@@ -223,7 +224,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.top_net_speed',
                       child: SettingsCheckboxTile(
-                        icon: Icons.speed_outlined,
+                        symbol: MaterialSymbol.networkCheck,
                         title: l10n.settingsPlayerNetSpeed,
                         subtitle: Text(l10n.settingsPlayerShowNetSpeedDesc),
                         checked: settings.showTopNetSpeed,
@@ -234,7 +235,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.top_net_type',
                       child: SettingsCheckboxTile(
-                        icon: Icons.wifi_outlined,
+                        symbol: MaterialSymbol.wifi,
                         title: l10n.settingsPlayerDataType,
                         subtitle: Text(l10n.settingsPlayerShowDataTypeDesc),
                         checked: settings.showTopNetType,
@@ -253,7 +254,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.persistent_progress',
                       child: SettingsTile(
-                        icon: Icons.horizontal_rule,
+                        symbol: MaterialSymbol.linearScale,
                         title: l10n.settingsPlayerPersistentProgressBar,
                         subtitle: Text(
                           l10n.settingsPlayerPersistentProgressBarDesc,
@@ -268,7 +269,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.chapter_progress',
                       child: SettingsTile(
-                        icon: Icons.bookmarks_outlined,
+                        symbol: MaterialSymbol.bookmarks,
                         title: l10n.settingsPlayerChapterProgressBar,
                         subtitle: Text(l10n.settingsPlayerChapterProgressBarDesc),
                         trailing: Switch(
@@ -281,7 +282,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.thumbnail_preview',
                       child: SettingsTile(
-                        icon: Icons.image_outlined,
+                        symbol: MaterialSymbol.image,
                         title: l10n.settingsPlayerThumbnailPreview,
                         subtitle: Text(l10n.settingsPlayerThumbnailPreviewDesc),
                         trailing: Switch(
@@ -295,7 +296,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.remember_speed',
                       child: SettingsTile(
-                        icon: Icons.speed,
+                        symbol: MaterialSymbol.restore,
                         title: l10n.settingsPlayerRememberSpeed,
                         subtitle: Text(l10n.settingsPlayerRememberSpeedDesc),
                         trailing: Switch(
@@ -308,7 +309,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.save_volume',
                       child: SettingsTile(
-                        icon: Icons.volume_off_outlined,
+                        symbol: MaterialSymbol.save,
                         title: l10n.settingsPlayerSaveVolumeToSystem,
                         subtitle: Text(
                           l10n.settingsPlayerSaveVolumeToSystemDesc,
@@ -323,7 +324,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.pinch_zoom',
                       child: SettingsTile(
-                        icon: Icons.pinch_outlined,
+                        symbol: MaterialSymbol.pinch,
                         title: l10n.settingsPlayerPinchToZoom,
                         subtitle: Text(l10n.settingsPlayerPinchToZoomDesc),
                         trailing: Switch(
@@ -336,7 +337,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.button_background',
                       child: SettingsTile(
-                        icon: Icons.radio_button_checked,
+                        symbol: MaterialSymbol.radioButtonChecked,
                         title: l10n.settingsPlayerButtonBackground,
                         subtitle: Text(l10n.settingsPlayerButtonBackgroundDesc),
                         trailing: Switch(
@@ -350,7 +351,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.auto_next',
                       child: SettingsTile(
-                        icon: Icons.skip_next_rounded,
+                        symbol: MaterialSymbol.skipNext,
                         title: l10n.settingsPlayerAutoNext,
                         subtitle: Text(l10n.settingsPlayerAutoNextDesc),
                         trailing: Switch(
@@ -363,7 +364,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.auto_exit',
                       child: SettingsTile(
-                        icon: Icons.exit_to_app,
+                        symbol: MaterialSymbol.logout,
                         title: l10n.settingsPlayerAutoExit,
                         subtitle: Text(l10n.settingsPlayerAutoExitDesc),
                         trailing: Switch(
@@ -376,7 +377,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.speed_indicator',
                       child: SettingsTile(
-                        icon: Icons.speed_rounded,
+                        symbol: MaterialSymbol.speed,
                         title: l10n.settingsPlayerSpeedIndicator,
                         subtitle: Text(l10n.settingsPlayerSpeedIndicatorDesc),
                         trailing: Switch(
@@ -389,7 +390,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.ui_animations',
                       child: SettingsTile(
-                        icon: Icons.animation_outlined,
+                        symbol: MaterialSymbol.animation,
                         title: l10n.settingsPlayerUiAnimations,
                         subtitle: Text(l10n.settingsPlayerUiAnimationsDesc),
                         trailing: Switch(
@@ -402,7 +403,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.lock_exempt_double_tap',
                       child: SettingsTile(
-                        icon: Icons.lock_open_outlined,
+                        symbol: MaterialSymbol.lockOpen,
                         title: l10n.settingsPlayerLockExemptDoubleTap,
                         subtitle: Text(
                           l10n.settingsPlayerLockExemptDoubleTapDesc,
@@ -419,7 +420,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.volume_boost',
                       child: SettingsTile(
-                        icon: Icons.volume_up_outlined,
+                        symbol: MaterialSymbol.equalizer,
                         title: l10n.settingsPlayerVolumeBoost,
                         subtitle: Text(l10n.settingsPlayerVolumeBoostDesc),
                         trailing: Switch(
@@ -469,7 +470,7 @@ class PlayerSettingsPage extends StatelessWidget {
                         if (style != SeekBarStyle.values.first)
                           const Divider(height: 1, indent: 16, endIndent: 16),
                         SettingsRadioTile(
-                          icon: _seekBarStyleIcon(style),
+                          symbol: _seekBarStyleIcon(style),
                           title: seekBarStyleLabel(l10n, style),
                           subtitle: Text(seekBarStyleDesc(l10n, style)),
                           selected: settings.seekBarStyle == style,
@@ -500,7 +501,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.gpu_next',
                       child: SettingsSwitchTile(
-                        icon: Icons.auto_awesome_outlined,
+                        symbol: MaterialSymbol.rocketLaunch,
                         title: l10n.settingsPlayerEnableGpuNext,
                         subtitle: Text(l10n.settingsPlayerGpuNextDesc),
                         value: decodeSettings.gpuNext,
@@ -511,7 +512,7 @@ class PlayerSettingsPage extends StatelessWidget {
                     SettingsSearchAnchor(
                       id: 'player.vulkan',
                       child: SettingsSwitchTile(
-                        icon: Icons.memory_outlined,
+                        symbol: MaterialSymbol.developerBoard,
                         title: l10n.settingsPlayerEnableVulkan,
                         subtitle: Text(l10n.settingsPlayerVulkanDesc),
                         value: decodeSettings.useVulkan,
@@ -722,13 +723,13 @@ class PlayerSettingsPage extends StatelessWidget {
 /// 音量/亮度手势灵敏度设置项：图标 + 标题 + 右侧倍率数值 + 滑杆（0.5x – 2.0x）。
 /// 灵敏度含义：满屏滑动对应的量程倍率（1.0 = 满屏滑完整个量程）。
 class _SensitivityTile extends StatelessWidget {
-  final IconData icon;
+  final MaterialSymbol symbol;
   final String title;
   final double value;
   final ValueChanged<double> onChanged;
 
   const _SensitivityTile({
-    required this.icon,
+    required this.symbol,
     required this.title,
     required this.value,
     required this.onChanged,
@@ -744,7 +745,11 @@ class _SensitivityTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 22, color: scheme.onSurfaceVariant),
+              MaterialSymbolIcon(
+                symbol,
+                size: 22,
+                color: scheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -813,8 +818,11 @@ class _LongPressSpeedTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.touch_app_outlined,
-                  size: 22, color: scheme.onSurfaceVariant),
+              MaterialSymbolIcon(
+                MaterialSymbol.touchApp,
+                size: 22,
+                color: scheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -941,8 +949,11 @@ class _SeekSettingTileState extends State<_SeekSettingTile> {
         children: [
           Row(
             children: [
-              Icon(Icons.fast_forward_rounded,
-                  size: 22, color: scheme.onSurfaceVariant),
+              MaterialSymbolIcon(
+                MaterialSymbol.keyboardDoubleArrowRight,
+                size: 22,
+                color: scheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 12),
               // 固定标题：用户只可自定义秒数，不可改文本
               Expanded(
@@ -1047,8 +1058,11 @@ class _WatchThresholdTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.check_circle_outline,
-                  size: 22, color: scheme.onSurfaceVariant),
+              MaterialSymbolIcon(
+                MaterialSymbol.taskAlt,
+                size: 22,
+                color: scheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -1123,8 +1137,8 @@ class _VolumeBoostCapTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.graphic_eq,
+              MaterialSymbolIcon(
+                MaterialSymbol.graphicEq,
                 size: 22,
                 color: scheme.onSurfaceVariant,
               ),

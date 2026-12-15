@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/services/wallpaper_settings.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:moumou/widgets/wallpaper_layer.dart';
 
@@ -218,7 +219,10 @@ class _WallpaperEditorPageState extends State<WallpaperEditorPage> {
               alignment: Alignment.centerRight,
               child: OutlinedButton.icon(
                 onPressed: _reset,
-                icon: const Icon(Icons.settings_backup_restore, size: 18),
+                icon: const MaterialSymbolIcon(
+                  MaterialSymbol.settingsBackupRestore,
+                  size: 18,
+                ),
                 label: Text(l10n.commonReset),
               ),
             ),

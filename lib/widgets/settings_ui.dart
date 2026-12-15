@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/wallpaper_surface.dart';
 
 /// 现代化设置界面的公共组件：分组标题 + 圆角卡片 + 设置项行。
@@ -157,9 +158,23 @@ class SettingsCard extends StatelessWidget {
   }
 }
 
+/// 左侧图标：优先 Material Symbols，未指定时回退到 Material Icons。
+Widget _settingsIcon({
+  required Color color,
+  double size = 22,
+  IconData? icon,
+  MaterialSymbol? symbol,
+}) {
+  if (symbol != null) {
+    return MaterialSymbolIcon(symbol, size: size, color: color);
+  }
+  return Icon(icon, size: size, color: color);
+}
+
 /// 设置项行：图标容器 + 标题 + 可选副标题 + 尾部（默认 chevron）
 class SettingsTile extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final MaterialSymbol? symbol;
   final String title;
   final Widget? subtitle;
   final VoidCallback? onTap;
@@ -167,12 +182,13 @@ class SettingsTile extends StatelessWidget {
 
   const SettingsTile({
     super.key,
-    required this.icon,
+    this.icon,
+    this.symbol,
     required this.title,
     this.subtitle,
     this.onTap,
     this.trailing,
-  });
+  }) : assert(icon != null || symbol != null);
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +202,11 @@ class SettingsTile extends StatelessWidget {
           color: scheme.primaryContainer,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, size: 22, color: scheme.onPrimaryContainer),
+        child: _settingsIcon(
+          icon: icon,
+          symbol: symbol,
+          color: scheme.onPrimaryContainer,
+        ),
       ),
       title: Text(
         title,
@@ -194,14 +214,19 @@ class SettingsTile extends StatelessWidget {
         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
       ),
       subtitle: subtitle,
-      trailing: trailing ?? Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+      trailing: trailing ??
+          MaterialSymbolIcon(
+            MaterialSymbol.chevronRight,
+            color: scheme.onSurfaceVariant,
+          ),
     );
   }
 }
 
 /// 多选设置项行（复选框，可同时勾选多项；工作.md 阶段1 第 1 点顶部信息多选）
 class SettingsCheckboxTile extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final MaterialSymbol? symbol;
   final String title;
   final Widget? subtitle;
   final bool checked;
@@ -209,12 +234,13 @@ class SettingsCheckboxTile extends StatelessWidget {
 
   const SettingsCheckboxTile({
     super.key,
-    required this.icon,
+    this.icon,
+    this.symbol,
     required this.title,
     required this.checked,
     this.subtitle,
     this.onChanged,
-  });
+  }) : assert(icon != null || symbol != null);
 
   @override
   Widget build(BuildContext context) {
@@ -228,9 +254,9 @@ class SettingsCheckboxTile extends StatelessWidget {
           color: checked ? scheme.primaryContainer : scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(
-          icon,
-          size: 22,
+        child: _settingsIcon(
+          icon: icon,
+          symbol: symbol,
           color: checked ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
         ),
       ),
@@ -249,7 +275,8 @@ class SettingsCheckboxTile extends StatelessWidget {
 
 /// 单选设置项行（trailing 显示选中勾）
 class SettingsRadioTile extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final MaterialSymbol? symbol;
   final String title;
   final Widget? subtitle;
   final bool selected;
@@ -257,12 +284,13 @@ class SettingsRadioTile extends StatelessWidget {
 
   const SettingsRadioTile({
     super.key,
-    required this.icon,
+    this.icon,
+    this.symbol,
     required this.title,
     required this.selected,
     this.subtitle,
     this.onTap,
-  });
+  }) : assert(icon != null || symbol != null);
 
   @override
   Widget build(BuildContext context) {
@@ -276,9 +304,9 @@ class SettingsRadioTile extends StatelessWidget {
           color: selected ? scheme.primaryContainer : scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(
-          icon,
-          size: 22,
+        child: _settingsIcon(
+          icon: icon,
+          symbol: symbol,
           color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
         ),
       ),
@@ -291,8 +319,14 @@ class SettingsRadioTile extends StatelessWidget {
       ),
       subtitle: subtitle,
       trailing: selected
-          ? Icon(Icons.check_circle, color: scheme.primary)
-          : Icon(Icons.circle_outlined, color: scheme.outlineVariant),
+          ? MaterialSymbolIcon(
+              MaterialSymbol.checkCircle,
+              color: scheme.primary,
+            )
+          : MaterialSymbolIcon(
+              MaterialSymbol.radioButtonUnchecked,
+              color: scheme.outlineVariant,
+            ),
     );
   }
 }
@@ -372,7 +406,8 @@ class SettingsSliderRow extends StatelessWidget {
 
 /// 开关设置项行（trailing 显示 Switch 开关）
 class SettingsSwitchTile extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final MaterialSymbol? symbol;
   final String title;
   final Widget? subtitle;
   final bool value;
@@ -380,12 +415,13 @@ class SettingsSwitchTile extends StatelessWidget {
 
   const SettingsSwitchTile({
     super.key,
-    required this.icon,
+    this.icon,
+    this.symbol,
     required this.title,
     required this.value,
     this.subtitle,
     this.onChanged,
-  });
+  }) : assert(icon != null || symbol != null);
 
   @override
   Widget build(BuildContext context) {
@@ -399,9 +435,9 @@ class SettingsSwitchTile extends StatelessWidget {
           color: value ? scheme.primaryContainer : scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(
-          icon,
-          size: 22,
+        child: _settingsIcon(
+          icon: icon,
+          symbol: symbol,
           color: value ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
         ),
       ),
@@ -417,4 +453,3 @@ class SettingsSwitchTile extends StatelessWidget {
     );
   }
 }
-

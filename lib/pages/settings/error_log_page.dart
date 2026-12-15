@@ -4,6 +4,7 @@ import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/services/crash_log_service.dart';
 import 'package:moumou/utils/app_dialog.dart';
 import 'package:moumou/utils/formatters.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 
 /// 错误日志页（设置 → 关于 → 工具 → 错误日志）：
@@ -154,7 +155,7 @@ class _ErrorLogPageState extends State<ErrorLogPage> {
         title: Text(l10n.settingsErrorLogTitle),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const MaterialSymbolIcon(MaterialSymbol.refresh),
             tooltip: l10n.commonRefresh,
             onPressed: _refreshing
                 ? null
@@ -188,8 +189,8 @@ class _ErrorLogPageState extends State<ErrorLogPage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.folder_outlined,
+                MaterialSymbolIcon(
+                  MaterialSymbol.folder,
                   size: 16,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -215,8 +216,8 @@ class _ErrorLogPageState extends State<ErrorLogPage> {
             child: Center(
               child: Column(
                 children: [
-                  Icon(
-                    Icons.check_circle_outline,
+                  MaterialSymbolIcon(
+                    MaterialSymbol.checkCircle,
                     size: 64,
                     color: Theme.of(context).colorScheme.primary.withValues(
                           alpha: 0.3,
@@ -269,7 +270,7 @@ class _ErrorLogPageState extends State<ErrorLogPage> {
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
               onPressed: _logs.isEmpty ? null : _clearAll,
-              icon: const Icon(Icons.delete_sweep_outlined),
+              icon: const MaterialSymbolIcon(MaterialSymbol.deleteSweep),
               label: Text(
                 l10n.settingsErrorLogClearAll,
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -313,8 +314,11 @@ class _LogTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
         child: Row(
           children: [
-            Icon(Icons.description_outlined,
-                size: 22, color: scheme.onSurfaceVariant),
+            MaterialSymbolIcon(
+              MaterialSymbol.bugReport,
+              size: 22,
+              color: scheme.onSurfaceVariant,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -341,19 +345,28 @@ class _LogTile extends StatelessWidget {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.copy, size: 18),
+              icon: const MaterialSymbolIcon(
+                MaterialSymbol.contentCopy,
+                size: 18,
+              ),
               tooltip: l10n.settingsErrorLogCopy,
               visualDensity: VisualDensity.compact,
               onPressed: onCopy,
             ),
             IconButton(
-              icon: const Icon(Icons.ios_share, size: 18),
+              icon: const MaterialSymbolIcon(
+                MaterialSymbol.iosShare,
+                size: 18,
+              ),
               tooltip: l10n.settingsErrorLogExport,
               visualDensity: VisualDensity.compact,
               onPressed: onExport,
             ),
             IconButton(
-              icon: const Icon(Icons.delete_outline, size: 18),
+              icon: const MaterialSymbolIcon(
+                MaterialSymbol.delete,
+                size: 18,
+              ),
               tooltip: l10n.commonDelete,
               visualDensity: VisualDensity.compact,
               color: scheme.error,
@@ -442,7 +455,7 @@ class _LogDetailPageState extends State<_LogDetailPage> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const MaterialSymbolIcon(MaterialSymbol.refresh),
             tooltip: l10n.settingsErrorLogRefreshRealtime,
             onPressed: _reload,
           ),
@@ -474,14 +487,14 @@ class _LogDetailPageState extends State<_LogDetailPage> {
           FloatingActionButton.extended(
             heroTag: 'copy',
             onPressed: _copy,
-            icon: const Icon(Icons.copy),
+            icon: const MaterialSymbolIcon(MaterialSymbol.contentCopy),
             label: Text(l10n.settingsErrorLogCopy),
           ),
           const SizedBox(width: 12),
           FloatingActionButton.extended(
             heroTag: 'export',
             onPressed: _export,
-            icon: const Icon(Icons.ios_share),
+            icon: const MaterialSymbolIcon(MaterialSymbol.iosShare),
             label: Text(l10n.settingsErrorLogExport),
           ),
         ],

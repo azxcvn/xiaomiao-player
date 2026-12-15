@@ -12,6 +12,7 @@ import 'package:moumou/services/device_services.dart';
 import 'package:moumou/services/wallpaper_settings.dart';
 import 'package:moumou/theme/theme_controller.dart';
 import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 
@@ -24,16 +25,16 @@ class AppearancePage extends StatelessWidget {
 
   const AppearancePage({super.key, required this.controller});
 
-  IconData _modeIcon(AppThemeMode mode) {
+  MaterialSymbol _modeIcon(AppThemeMode mode) {
     switch (mode) {
       case AppThemeMode.system:
-        return Icons.brightness_auto;
+        return MaterialSymbol.brightnessAuto;
       case AppThemeMode.light:
-        return Icons.light_mode;
+        return MaterialSymbol.lightMode;
       case AppThemeMode.dark:
-        return Icons.dark_mode;
+        return MaterialSymbol.darkMode;
       case AppThemeMode.amoled:
-        return Icons.nights_stay;
+        return MaterialSymbol.nightsStay;
     }
   }
 
@@ -61,7 +62,7 @@ class AppearancePage extends StatelessWidget {
                     children: [
                       for (final mode in AppThemeMode.values)
                         SettingsRadioTile(
-                          icon: _modeIcon(mode),
+                          symbol: _modeIcon(mode),
                           title: appThemeModeLabel(l10n, mode),
                           selected: controller.mode == mode,
                           onTap: () => controller.setMode(mode),
@@ -95,7 +96,7 @@ class AppearancePage extends StatelessWidget {
               SettingsGroupTitle(title: l10n.settingsFontGroupFont),
               SettingsCard(
                 child: SettingsTile(
-                  icon: Icons.font_download_outlined,
+                  symbol: MaterialSymbol.typeSpecimen,
                   title: l10n.settingsFontTitle,
                   subtitle: Text(l10n.settingsAppearanceCustomFontDesc),
                   onTap: () {
@@ -210,7 +211,11 @@ class AppearancePage extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: const Icon(Icons.auto_awesome, color: Colors.white, size: 24),
+        child: const MaterialSymbolIcon(
+          MaterialSymbol.autoAwesome,
+          color: Colors.white,
+          size: 24,
+        ),
       ),
     );
   }
@@ -462,8 +467,8 @@ class _SelectionTile extends StatelessWidget {
                                   width: 1.5,
                                 ),
                               ),
-                              child: Icon(
-                                Icons.check,
+                              child: MaterialSymbolIcon(
+                                MaterialSymbol.check,
                                 size: 10,
                                 color: scheme.onPrimary,
                               ),
@@ -860,8 +865,8 @@ class _WallpaperCard extends StatelessWidget {
         child: path == null || path.isEmpty
             ? ColoredBox(
                 color: scheme.surfaceContainerHighest,
-                child: Icon(
-                  Icons.wallpaper_outlined,
+                child: MaterialSymbolIcon(
+                  MaterialSymbol.wallpaper,
                   color: scheme.onSurfaceVariant,
                 ),
               )
@@ -874,8 +879,8 @@ class _WallpaperCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (context, _, _) => ColoredBox(
                   color: scheme.surfaceContainerHighest,
-                  child: Icon(
-                    Icons.broken_image_outlined,
+                  child: MaterialSymbolIcon(
+                    MaterialSymbol.brokenImage,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),

@@ -218,6 +218,7 @@ lib/
 │   ├── video_card.dart        # 视频卡片（列表/树状/详情共用，含多选勾选态）
 │   ├── settings_ui.dart       # 设置页公共组件 + 播放器暗色面板强调色派生
 │   ├── settings_search_anchor.dart # 设置搜索结果的页面锚点定位 + 短暂高亮
+│   ├── material_symbol_icon.dart # Material Symbols（Rounded Filled）SVG 图标组件
 │   ├── color_editor_row.dart  # 通用颜色编辑行（预览点 + 预设色 + RGBA 滑杆）
 │   ├── seek_bar_style_preview.dart # 设置页进度条样式预览条（复用真实 painter）
 │   ├── raw_thumb_image.dart   # RGBA 帧直渲组件（帧切换保持上一帧无缝）

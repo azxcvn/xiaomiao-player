@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:moumou/models/storage_root.dart';
 import 'package:moumou/services/device_services.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 存储卷跳转行：把已挂载的存储卷（内部存储 / SD 卡 / U 盘）列成一行胶囊，
 /// 点击即跳到该卷根（issue #3）。
@@ -83,9 +84,9 @@ class _RootChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = root.isRemovable
-        ? Icons.sd_card_outlined
-        : Icons.smartphone_outlined;
+    final symbol = root.isRemovable
+        ? MaterialSymbol.sdCard
+        : MaterialSymbol.smartphone;
 
     final Color background;
     final Color foreground;
@@ -120,7 +121,7 @@ class _RootChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: foreground),
+            MaterialSymbolIcon(symbol, size: 16, color: foreground),
             const SizedBox(width: 6),
             Text(
               root.name,

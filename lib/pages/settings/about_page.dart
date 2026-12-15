@@ -10,6 +10,7 @@ import 'package:moumou/pages/settings/privacy_policy_page.dart';
 import 'package:moumou/services/build_info_service.dart';
 import 'package:moumou/services/update/update_service.dart';
 import 'package:moumou/services/update/update_settings.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:moumou/widgets/update_dialog.dart';
@@ -160,7 +161,7 @@ class _AboutPageState extends State<AboutPage> {
                 SettingsSearchAnchor(
                   id: 'about.licenses',
                   child: SettingsTile(
-                    icon: Icons.gavel_outlined,
+                    symbol: MaterialSymbol.gavel,
                     title: l10n.settingsAboutLicenses,
                     subtitle: Text(l10n.settingsAboutLicensesDesc),
                     onTap: () {
@@ -178,7 +179,7 @@ class _AboutPageState extends State<AboutPage> {
                 SettingsSearchAnchor(
                   id: 'about.user_agreement',
                   child: SettingsTile(
-                    icon: Icons.description_outlined,
+                    symbol: MaterialSymbol.policy,
                     title: l10n.settingsAboutUserAgreement,
                     subtitle: Text(l10n.settingsAboutUserAgreementDesc),
                     onTap: () {
@@ -202,7 +203,7 @@ class _AboutPageState extends State<AboutPage> {
                 SettingsSearchAnchor(
                   id: 'about.cache_management',
                   child: SettingsTile(
-                    icon: Icons.cleaning_services_outlined,
+                    symbol: MaterialSymbol.cleaningServices,
                     title: l10n.settingsAboutCacheManagement,
                     subtitle: Text(l10n.settingsAboutCacheManagementDesc),
                     onTap: () {
@@ -218,7 +219,7 @@ class _AboutPageState extends State<AboutPage> {
                 SettingsSearchAnchor(
                   id: 'about.error_log',
                   child: SettingsTile(
-                    icon: Icons.receipt_long_outlined,
+                    symbol: MaterialSymbol.receiptLong,
                     title: l10n.settingsErrorLogTitle,
                     subtitle: Text(l10n.settingsAboutErrorLogDesc),
                     onTap: () {
@@ -246,7 +247,7 @@ class _AboutPageState extends State<AboutPage> {
                     SettingsSearchAnchor(
                       id: 'about.check_update',
                       child: SettingsTile(
-                        icon: Icons.system_update_outlined,
+                        symbol: MaterialSymbol.systemUpdate,
                         title: l10n.settingsAboutCheckUpdate,
                         subtitle: Text(l10n.settingsAboutCheckUpdateDesc),
                         onTap: _checkForUpdate,
@@ -256,7 +257,7 @@ class _AboutPageState extends State<AboutPage> {
                     SettingsSearchAnchor(
                       id: 'about.auto_check_update',
                       child: SettingsSwitchTile(
-                        icon: Icons.update_outlined,
+                        symbol: MaterialSymbol.update,
                         title: l10n.settingsAboutAutoCheckUpdate,
                         subtitle: Text(l10n.settingsAboutAutoCheckUpdateDesc),
                         value: update.autoUpdateEnabled,

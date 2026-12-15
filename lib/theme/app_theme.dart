@@ -1,9 +1,19 @@
 import 'package:flex_seed_scheme/flex_seed_scheme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 主题定义：根据 seed 色生成浅色 / 深色 / AMOLED 纯黑三种 ThemeData
 class AppTheme {
+  /// 全局 AppBar / BackButton 的返回图标：用 Material Symbols 的 arrow_back
+  /// 替代框架默认的 Material Icons 返回图标。
+  static Widget _backButtonIconBuilder(BuildContext context) =>
+      const MaterialSymbolIcon(MaterialSymbol.arrowBack);
+
+  static final ActionIconThemeData _actionIconTheme = ActionIconThemeData(
+    backButtonIconBuilder: _backButtonIconBuilder,
+  );
+
   /// 统一 AppBar 样式：
   /// - [backgroundColor] 显式固定为 surface，滚动到内容下方时背景不再被
   ///   替换为 surfaceContainer（Flutter M3 的滚动变色机制），消除视觉切换
@@ -96,6 +106,7 @@ class AppTheme {
           wallpaperActive: wallpaperActive,
           brightness: Brightness.light,
         ),
+        actionIconTheme: _actionIconTheme,
         pageTransitionsTheme: _transitionsTheme(wallpaperActive),
       ),
       fontWeight,
@@ -122,6 +133,7 @@ class AppTheme {
           wallpaperActive: wallpaperActive,
           brightness: Brightness.dark,
         ),
+        actionIconTheme: _actionIconTheme,
         pageTransitionsTheme: _transitionsTheme(wallpaperActive),
       ),
       fontWeight,
@@ -156,6 +168,7 @@ class AppTheme {
           wallpaperActive: wallpaperActive,
           brightness: Brightness.dark,
         ),
+        actionIconTheme: _actionIconTheme,
         pageTransitionsTheme: _transitionsTheme(wallpaperActive),
       ),
       fontWeight,

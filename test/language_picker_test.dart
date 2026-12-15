@@ -4,6 +4,7 @@ import 'package:moumou/pages/settings/settings_page.dart';
 import 'package:moumou/services/app_locale_settings.dart';
 import 'package:moumou/theme/theme_controller.dart';
 import 'package:moumou/widgets/language_picker_dialog.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n_test_helper.dart';
@@ -66,7 +67,14 @@ void main() {
       matching: find.byType(ListTile),
     );
     expect(
-      find.descendant(of: zhRow, matching: find.byIcon(Icons.check)),
+      find.descendant(
+        of: zhRow,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is MaterialSymbolIcon &&
+              widget.symbol == MaterialSymbol.check,
+        ),
+      ),
       findsOneWidget,
     );
     expect(settings.rawValue, 'zh');

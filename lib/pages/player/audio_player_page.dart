@@ -19,6 +19,7 @@ import 'package:moumou/services/super_resolution_service.dart';
 import 'package:moumou/utils/audio_shuffle.dart';
 import 'package:moumou/utils/formatters.dart';
 import 'package:moumou/utils/network_playlist.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/raw_thumb_image.dart';
 
 /// 听视频界面（工作.md 第 10 点 + 阶段1 第 2 点重设计，参考小喵 KT 项目 AudioPlayerScreen）：
@@ -685,8 +686,8 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
                     child: Row(
                       children: [
                         IconButton(
-                          icon: const Icon(
-                            Icons.arrow_back,
+                          icon: const MaterialSymbolIcon(
+                            MaterialSymbol.arrowBack,
                             color: Colors.white70,
                             size: 26,
                           ),

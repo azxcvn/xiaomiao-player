@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/l10n/legal.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 用户协议页（设置 → 关于 → 用户协议，工作.md：隐私政策功能）。
 ///
@@ -36,8 +37,8 @@ class PrivacyPolicyPage extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.description_outlined,
+                    MaterialSymbolIcon(
+                      MaterialSymbol.article,
                       size: 20,
                       color: scheme.primary,
                     ),

@@ -11,6 +11,7 @@ import 'package:moumou/pages/player/views/portrait_edit_panel.dart';
 import 'package:moumou/pages/player/views/portrait_player_bottom_bar.dart';
 import 'package:moumou/pages/player/views/portrait_player_top_bar.dart';
 import 'package:moumou/services/player_controls_settings.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/player_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -117,13 +118,19 @@ void main() {
     );
   }
 
+  Finder arrowBackIcon() => find.byWidgetPredicate(
+        (widget) =>
+            widget is MaterialSymbolIcon &&
+            widget.symbol == MaterialSymbol.arrowBack,
+      );
+
   double backIconSize(WidgetTester tester) =>
-      tester.widget<Icon>(find.byIcon(Icons.arrow_back)).size!;
+      tester.widget<MaterialSymbolIcon>(arrowBackIcon()).size!;
 
   /// 顶栏左右两端按钮的横向间距：按钮盒变小时它会明显缩小
   double barSpan(WidgetTester tester) =>
       tester.getRect(find.byIcon(Icons.more_vert)).right -
-      tester.getRect(find.byIcon(Icons.arrow_back)).left;
+      tester.getRect(arrowBackIcon()).left;
 
   testWidgets('横屏顶栏：按钮背景开关不改按钮尺寸与间距', (tester) async {
     final s = PlayerControlsSettings.instance;

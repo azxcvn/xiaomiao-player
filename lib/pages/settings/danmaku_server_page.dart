@@ -20,6 +20,7 @@ import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/models/danmaku_server.dart';
 import 'package:moumou/services/danmaku_server_settings.dart';
 import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -50,7 +51,7 @@ class DanmakuServerPage extends StatelessWidget {
       floatingActionButton: FloatingActionButton(
         tooltip: l10n.danmakuServerAdd,
         onPressed: () => _showAddDialog(context),
-        child: const Icon(Icons.add),
+        child: const MaterialSymbolIcon(MaterialSymbol.add),
       ),
       body: ListenableBuilder(
         listenable: settings,
@@ -170,7 +171,7 @@ class _SearchDedupeTile extends StatelessWidget {
     final enabled = settings.searchDedupe;
     final l10n = AppLocalizations.of(context);
     return SettingsSwitchTile(
-      icon: Icons.filter_alt_outlined,
+      symbol: MaterialSymbol.filterAlt,
       title: l10n.danmakuServerDedupe,
       // 副标题只讲"结果长什么样"：具体会做什么动作（替换/可能看不到某台）
       // 放在开启前的二次确认里，一句话塞不下、塞进去反而误导
@@ -292,7 +293,7 @@ class _AutoMatchTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final allowed = !settings.autoMatchBlockedByDefaultServer;
     final tile = SettingsSwitchTile(
-      icon: Icons.autorenew,
+      symbol: MaterialSymbol.autorenew,
       title: l10n.danmakuServerAutoMatch,
       subtitle: Text(
         allowed
@@ -406,6 +407,7 @@ class _DanmakuServerCard extends StatelessWidget {
             ),
             if (!server.isDefault)
               PopupMenuButton<String>(
+                icon: const MaterialSymbolIcon(MaterialSymbol.moreVert),
                 tooltip: AppLocalizations.of(context).commonMoreActions,
                 onSelected: (value) {
                   if (value == 'edit') onEdit();
@@ -600,7 +602,11 @@ class _HelpLink extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.open_in_new, size: 15, color: scheme.primary),
+            MaterialSymbolIcon(
+              MaterialSymbol.openInNew,
+              size: 15,
+              color: scheme.primary,
+            ),
             const SizedBox(width: 5),
             Text(
               AppLocalizations.of(context).danmakuServerHelpLink,

@@ -5,6 +5,7 @@ import 'package:moumou/models/player_action.dart';
 import 'package:moumou/pages/player/player_metrics.dart';
 import 'package:moumou/pages/player/views/player_pressable.dart';
 import 'package:moumou/services/player_controls_settings.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 顶栏：返回 + 标题 + 自定义槽位（最多 5 个，空槽隐藏）+ 固定「更多」按钮。
 ///
@@ -50,7 +51,7 @@ class PlayerTopBar extends StatelessWidget {
           child: Row(
             children: [
               _TopIconButton(
-                icon: Icons.arrow_back,
+                symbol: MaterialSymbol.arrowBack,
                 tooltip: l10n.commonBack,
                 showBackground: showBg,
                 onPressed: onBack,
@@ -112,17 +113,19 @@ class PlayerTopBar extends StatelessWidget {
 /// 尺寸由「播放器设置 → 控制栏按钮大小」（[PlayerControlsSettings.buttonScale]）
 /// 统一控制，随设置实时重建。
 class _TopIconButton extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final MaterialSymbol? symbol;
   final String tooltip;
   final bool showBackground;
   final VoidCallback onPressed;
 
   const _TopIconButton({
-    required this.icon,
+    this.icon,
+    this.symbol,
     required this.tooltip,
     required this.showBackground,
     required this.onPressed,
-  });
+  }) : assert(icon != null || symbol != null);
 
   /// 图标基准边长（= 「控制栏按钮大小」1.0 时的原尺寸）
   static const double _baseIconSize = 22;
@@ -136,6 +139,14 @@ class _TopIconButton extends StatelessWidget {
 
   /// 触摸目标下限：缩放只影响视觉，不能让命中区小于 44dp
   static const double _minHitSize = 44;
+
+  Widget _buildIcon(double iconSize) {
+    final s = symbol;
+    if (s != null) {
+      return MaterialSymbolIcon(s, color: Colors.white, size: iconSize);
+    }
+    return Icon(icon, color: Colors.white, size: iconSize);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -168,14 +179,10 @@ class _TopIconButton extends StatelessWidget {
                     // Center：不让圆底的 tight 约束把 Icon 的渲染盒撑到
                     // 圆底大小（否则图标盒尺寸随背景开关变，间距跟着变）
                     child: Center(
-                      child: Icon(
-                        icon,
-                        color: Colors.white,
-                        size: iconSize,
-                      ),
+                      child: _buildIcon(iconSize),
                     ),
                   )
-                : Icon(icon, color: Colors.white, size: iconSize),
+                : _buildIcon(iconSize),
           ),
         ),
       ),

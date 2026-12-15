@@ -4,6 +4,7 @@ import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/services/cache_manager_service.dart';
 import 'package:moumou/utils/app_dialog.dart';
 import 'package:moumou/utils/formatters.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 
 /// 缓存管理页（设置 → 关于 → 工具 → 缓存管理）：
@@ -21,9 +22,9 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
   bool _loading = false;
 
   /// 各类别图标（服务层不依赖 UI，图标放页面层）
-  static const _icons = {
-    'listThumbs': Icons.video_library_outlined,
-    'other': Icons.folder_zip_outlined,
+  static const _icons = <String, MaterialSymbol>{
+    'listThumbs': MaterialSymbol.videoLibrary,
+    'other': MaterialSymbol.folderZip,
   };
 
   int get _totalBytes => _sizes.values.fold(0, (a, b) => a + b);
@@ -132,7 +133,7 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
         title: Text(l10n.settingsAboutCacheManagement),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const MaterialSymbolIcon(MaterialSymbol.refresh),
             tooltip: l10n.commonRefresh,
             onPressed: _loading ? null : _refresh,
           ),
@@ -152,8 +153,8 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
                     if (category != CacheManagerService.all.first)
                       const Divider(height: 1, indent: 16, endIndent: 16),
                     ListTile(
-                      leading: Icon(
-                        _icons[category.key] ?? Icons.folder_outlined,
+                      leading: MaterialSymbolIcon(
+                        _icons[category.key] ?? MaterialSymbol.folder,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       title: Text(
@@ -192,7 +193,7 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 onPressed: _loading ? null : _clearAll,
-                icon: const Icon(Icons.delete_sweep_outlined),
+                icon: const MaterialSymbolIcon(MaterialSymbol.deleteSweep),
                 label: Text(
                   l10n.settingsCacheClearAllButton(formatFileSize(_totalBytes)),
                   style: const TextStyle(fontWeight: FontWeight.w600),

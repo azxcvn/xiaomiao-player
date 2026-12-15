@@ -3,6 +3,7 @@ import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/l10n/label_maps.dart';
 import 'package:moumou/services/app_font_settings.dart';
 import 'package:moumou/services/device_services.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -75,7 +76,7 @@ class _FontSettingsPageState extends State<FontSettingsPage> {
               // ── 开关（最上方）────────────────────────
               SettingsCard(
                 child: SettingsSwitchTile(
-                  icon: Icons.font_download_outlined,
+                  symbol: MaterialSymbol.fontDownload,
                   title: l10n.settingsFontEnable,
                   subtitle: Text(
                     enabled
@@ -168,7 +169,7 @@ class _FontSettingsPageState extends State<FontSettingsPage> {
                       ],
                       // 导入字体放在字重下方：拖动滑杆时无需上下滑动即可换字体
                       SettingsTile(
-                        icon: Icons.upload_file_outlined,
+                        symbol: MaterialSymbol.uploadFile,
                         title: _importing
                             ? l10n.settingsFontImporting
                             : l10n.settingsFontImport,
@@ -179,8 +180,8 @@ class _FontSettingsPageState extends State<FontSettingsPage> {
                         ),
                         trailing: hasFont
                             ? IconButton(
-                                icon: const Icon(
-                                  Icons.refresh,
+                                icon: const MaterialSymbolIcon(
+                                  MaterialSymbol.refresh,
                                   color: Colors.grey,
                                 ),
                                 tooltip: l10n.settingsFontReselect,
@@ -204,7 +205,10 @@ class _FontSettingsPageState extends State<FontSettingsPage> {
                                 await s.setTextScale(1.0);
                                 await s.setFontWeightIndex(-1);
                               },
-                              icon: const Icon(Icons.restart_alt, size: 16),
+                              icon: const MaterialSymbolIcon(
+                                MaterialSymbol.restartAlt,
+                                size: 16,
+                              ),
                               label: Text(l10n.settingsFontReset),
                               style: TextButton.styleFrom(
                                 foregroundColor: scheme.primary,

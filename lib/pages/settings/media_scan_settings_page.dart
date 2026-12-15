@@ -6,6 +6,7 @@ import 'package:moumou/services/device_services.dart';
 import 'package:moumou/services/media_scan_settings.dart';
 import 'package:moumou/services/video_scanner.dart';
 import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:moumou/widgets/storage_root_selector.dart';
@@ -29,9 +30,7 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsMediaScan),
-      ),
+      appBar: AppBar(title: Text(l10n.settingsMediaScan)),
       body: ListenableBuilder(
         listenable: settings,
         builder: (context, _) {
@@ -55,7 +54,7 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
                     SettingsSearchAnchor(
                       id: 'mediascan.nomedia',
                       child: SettingsSwitchTile(
-                        icon: Icons.visibility_off_outlined,
+                        symbol: MaterialSymbol.visibilityOff,
                         title: l10n.mediaScanNoMedia,
                         subtitle: Text(l10n.mediaScanNoMediaDesc),
                         value: settings.scanNoMedia,
@@ -74,7 +73,7 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
                     SettingsSearchAnchor(
                       id: 'mediascan.hidden_folders',
                       child: SettingsSwitchTile(
-                        icon: Icons.folder_special_outlined,
+                        symbol: MaterialSymbol.folderSpecial,
                         title: l10n.mediaScanHiddenFolders,
                         subtitle: Text(l10n.mediaScanHiddenFoldersDesc),
                         value: settings.scanHiddenFolders,
@@ -98,7 +97,7 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
                   child: Column(
                     children: [
                       SettingsRadioTile(
-                        icon: Icons.all_inclusive,
+                        symbol: MaterialSymbol.allInclusive,
                         title: l10n.mediaScanAll,
                         subtitle: Text(l10n.mediaScanAllDesc),
                         selected: mode == FolderFilterMode.none,
@@ -109,7 +108,7 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
                       ),
                       const Divider(height: 1, indent: 16, endIndent: 16),
                       SettingsRadioTile(
-                        icon: Icons.block_outlined,
+                        symbol: MaterialSymbol.block,
                         title: l10n.mediaScanBlacklist,
                         subtitle: Text(l10n.mediaScanBlacklistDesc),
                         selected: mode == FolderFilterMode.blacklist,
@@ -121,7 +120,7 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
                       ),
                       const Divider(height: 1, indent: 16, endIndent: 16),
                       SettingsRadioTile(
-                        icon: Icons.check_box_outlined,
+                        symbol: MaterialSymbol.checkBox,
                         title: l10n.mediaScanWhitelist,
                         subtitle: Text(l10n.mediaScanWhitelistDesc),
                         selected: mode == FolderFilterMode.whitelist,
@@ -149,7 +148,10 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
                     ),
                     FilledButton.tonalIcon(
                       onPressed: () => _openFolderPicker(context, isBlacklist),
-                      icon: const Icon(Icons.add, size: 18),
+                      icon: const MaterialSymbolIcon(
+                        MaterialSymbol.add,
+                        size: 18,
+                      ),
                       label: Text(l10n.mediaScanAddFolder),
                       style: FilledButton.styleFrom(
                         visualDensity: VisualDensity.compact,
@@ -191,10 +193,10 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
                                     : scheme.primaryContainer,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: Icon(
+                              child: MaterialSymbolIcon(
                                 isBlacklist
-                                    ? Icons.folder_off_outlined
-                                    : Icons.folder_outlined,
+                                    ? MaterialSymbol.folderOff
+                                    : MaterialSymbol.folder,
                                 size: 20,
                                 color: isBlacklist
                                     ? scheme.onErrorContainer
@@ -216,7 +218,10 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
                               ),
                             ),
                             trailing: IconButton(
-                              icon: const Icon(Icons.delete_outline, size: 20),
+                              icon: const MaterialSymbolIcon(
+                                MaterialSymbol.delete,
+                                size: 20,
+                              ),
                               color: scheme.error,
                               onPressed: () async {
                                 if (isBlacklist) {
@@ -358,8 +363,10 @@ class _CandidateFoldersSheetState extends State<_CandidateFoldersSheet> {
           // 顶部标题
           Row(
             children: [
-              Icon(
-                widget.isBlacklist ? Icons.folder_off_outlined : Icons.folder_outlined,
+              MaterialSymbolIcon(
+                widget.isBlacklist
+                    ? MaterialSymbol.folderOff
+                    : MaterialSymbol.folder,
                 size: 22,
                 color: widget.isBlacklist ? scheme.error : scheme.primary,
               ),
@@ -377,7 +384,7 @@ class _CandidateFoldersSheetState extends State<_CandidateFoldersSheet> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close),
+                icon: const MaterialSymbolIcon(MaterialSymbol.close),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],
@@ -413,7 +420,11 @@ class _CandidateFoldersSheetState extends State<_CandidateFoldersSheet> {
                                 color: scheme.surfaceContainerHighest,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: Icon(Icons.folder, color: scheme.primary, size: 22),
+                              child: MaterialSymbolIcon(
+                                MaterialSymbol.folder,
+                                color: scheme.primary,
+                                size: 22,
+                              ),
                             ),
                             title: Text(
                               f.name,
@@ -429,7 +440,10 @@ class _CandidateFoldersSheetState extends State<_CandidateFoldersSheet> {
                                 height: 1.3,
                               ),
                             ),
-                            trailing: const Icon(Icons.add_circle_outline, size: 22),
+                            trailing: const MaterialSymbolIcon(
+                              MaterialSymbol.addCircle,
+                              size: 22,
+                            ),
                             onTap: () => Navigator.of(context).pop(f.path),
                           );
                         },
@@ -448,7 +462,10 @@ class _CandidateFoldersSheetState extends State<_CandidateFoldersSheet> {
                 Navigator.of(context).pop(customPath);
               }
             },
-            icon: const Icon(Icons.drive_folder_upload_outlined, size: 18),
+            icon: const MaterialSymbolIcon(
+              MaterialSymbol.driveFolderUpload,
+              size: 18,
+            ),
             label: Text(AppLocalizations.of(context).mediaScanBrowseOther),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -529,7 +546,10 @@ class _FolderPickerSheetState extends State<_FolderPickerSheet> {
           // 顶部标题栏 + 关闭
           Row(
             children: [
-              const Icon(Icons.create_new_folder_outlined, size: 22),
+              const MaterialSymbolIcon(
+                MaterialSymbol.createNewFolder,
+                size: 22,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -538,7 +558,7 @@ class _FolderPickerSheetState extends State<_FolderPickerSheet> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close),
+                icon: const MaterialSymbolIcon(MaterialSymbol.close),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],
@@ -562,7 +582,10 @@ class _FolderPickerSheetState extends State<_FolderPickerSheet> {
             child: Row(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.arrow_upward, size: 20),
+                  icon: const MaterialSymbolIcon(
+                    MaterialSymbol.arrowUpward,
+                    size: 20,
+                  ),
                   onPressed: isRoot ? null : _navigateUp,
                   tooltip: AppLocalizations.of(context).mediaScanGoUp,
                   visualDensity: VisualDensity.compact,
@@ -596,9 +619,15 @@ class _FolderPickerSheetState extends State<_FolderPickerSheet> {
                           final folder = _subFolders[index];
                           return ListTile(
                             dense: true,
-                            leading: Icon(Icons.folder, color: scheme.primary),
+                            leading: MaterialSymbolIcon(
+                              MaterialSymbol.folder,
+                              color: scheme.primary,
+                            ),
                             title: Text(folder.name),
-                            trailing: const Icon(Icons.chevron_right, size: 18),
+                            trailing: const MaterialSymbolIcon(
+                              MaterialSymbol.chevronRight,
+                              size: 18,
+                            ),
                             onTap: () => _navigateTo(folder.name),
                           );
                         },
@@ -610,7 +639,7 @@ class _FolderPickerSheetState extends State<_FolderPickerSheet> {
           // 确认选择当前文件夹按钮
           FilledButton.icon(
             onPressed: () => Navigator.of(context).pop(_currentPath),
-            icon: const Icon(Icons.check),
+            icon: const MaterialSymbolIcon(MaterialSymbol.check),
             label: Text(
               AppLocalizations.of(context).mediaScanPickCurrentFolder(
                 _folderNameOf(_currentPath),

@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/models/post_process_preset.dart';
 import 'package:moumou/services/post_process_service.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 class PlayerPostProcessPanel extends StatefulWidget {
   const PlayerPostProcessPanel({super.key});
@@ -638,8 +639,8 @@ class _PlayerPostProcessPanelState extends State<PlayerPostProcessPanel> {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               children: [
-                const Icon(
-                  Icons.arrow_back_ios_new,
+                const MaterialSymbolIcon(
+                  MaterialSymbol.arrowBack,
                   size: 14,
                   color: Colors.white70,
                 ),

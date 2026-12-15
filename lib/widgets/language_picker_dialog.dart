@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/services/app_locale_settings.dart';
 import 'package:moumou/utils/app_dialog.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 语言选择弹窗（首启门禁与设置页「语言设置」共用）。
 ///
@@ -58,8 +59,8 @@ class _LanguagePickerDialogState extends State<_LanguagePickerDialog> {
               dense: true,
               title: Text(name),
               trailing: _value == code
-                  ? Icon(
-                      Icons.check,
+                  ? MaterialSymbolIcon(
+                      MaterialSymbol.check,
                       color: Theme.of(context).colorScheme.primary,
                     )
                   : null,

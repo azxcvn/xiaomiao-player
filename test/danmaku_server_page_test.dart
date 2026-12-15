@@ -4,6 +4,7 @@ import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/models/danmaku_server.dart';
 import 'package:moumou/pages/settings/danmaku_server_page.dart';
 import 'package:moumou/services/danmaku_server_settings.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n_test_helper.dart';
@@ -31,6 +32,13 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  /// 服务器卡片右上角的「更多操作」图标（Material Symbols）
+  Finder moreVertIcon() => find.byWidgetPredicate(
+        (widget) =>
+            widget is MaterialSymbolIcon &&
+            widget.symbol == MaterialSymbol.moreVert,
+      );
 
   /// 「切集自动匹配弹幕」那一行的 Switch（服务器卡片也有 Switch，按行定位）
   Switch autoMatchSwitch(WidgetTester tester) => tester.widget<Switch>(
@@ -184,7 +192,7 @@ void main() {
   testWidgets('默认服务器没有「更多操作」菜单（内置不可编辑、不可删除）', (tester) async {
     await pumpPage(tester);
 
-    expect(find.byIcon(Icons.more_vert), findsNothing);
+    expect(moreVertIcon(), findsNothing);
     expect(find.text('内置服务器，不可编辑、删除'), findsOneWidget);
   });
 
@@ -192,7 +200,7 @@ void main() {
     await settings.addServer('自建', 'https://self.example.com');
     await pumpPage(tester);
 
-    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.tap(moreVertIcon());
     await tester.pumpAndSettle();
     expect(find.text('编辑'), findsOneWidget);
     expect(find.text('删除'), findsOneWidget);
@@ -219,7 +227,7 @@ void main() {
     await settings.addServer('自建', 'https://self.example.com');
     await pumpPage(tester);
 
-    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.tap(moreVertIcon());
     await tester.pumpAndSettle();
     await tester.tap(find.text('删除'));
     await tester.pumpAndSettle();
@@ -231,7 +239,7 @@ void main() {
     expect(settings.servers.length, 2, reason: '取消不删');
 
     // 再来一次并确认 → 真的删掉（只剩内置默认服务器）
-    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.tap(moreVertIcon());
     await tester.pumpAndSettle();
     await tester.tap(find.text('删除'));
     await tester.pumpAndSettle();
@@ -240,7 +248,7 @@ void main() {
 
     expect(settings.servers.length, 1);
     expect(settings.servers.single.isDefault, isTrue);
-    expect(find.byIcon(Icons.more_vert), findsNothing);
+    expect(moreVertIcon(), findsNothing);
   });
 
   testWidgets('添加弹窗仍为「添加」模式（标题与主按钮未被编辑模式带偏）', (tester) async {

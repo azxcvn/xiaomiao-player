@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:moumou/l10n/app_localizations.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -286,8 +287,8 @@ class _LicenseEntryTile extends StatelessWidget {
             color: scheme.primaryContainer,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(
-            Icons.code_rounded,
+          child: MaterialSymbolIcon(
+            MaterialSymbol.code,
             size: 18,
             color: scheme.onPrimaryContainer,
           ),
@@ -302,7 +303,10 @@ class _LicenseEntryTile extends StatelessWidget {
           l10n.settingsLicenseParagraphCount(entry.paragraphs.length),
           style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
         ),
-        trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+        trailing: MaterialSymbolIcon(
+          MaterialSymbol.chevronRight,
+          color: scheme.onSurfaceVariant,
+        ),
         onTap: onTap,
       ),
     );
@@ -331,7 +335,7 @@ class LicenseDetailPage extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: l10n.settingsLicenseCopy,
-            icon: const Icon(Icons.copy_rounded),
+            icon: const MaterialSymbolIcon(MaterialSymbol.contentCopy),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: licenseText));
               ScaffoldMessenger.of(context)
@@ -366,8 +370,11 @@ class LicenseDetailPage extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.description_outlined,
-                        size: 20, color: scheme.primary),
+                    MaterialSymbolIcon(
+                      MaterialSymbol.description,
+                      size: 20,
+                      color: scheme.primary,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -415,7 +422,11 @@ class _ErrorView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline_rounded, size: 48, color: scheme.error),
+          MaterialSymbolIcon(
+            MaterialSymbol.error,
+            size: 48,
+            color: scheme.error,
+          ),
           const SizedBox(height: 12),
           Text(
             l10n.settingsLicenseLoadFailed,

@@ -3,6 +3,7 @@ import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/models/device_decoder.dart';
 import 'package:moumou/pages/settings/decoder_detail_page.dart';
 import 'package:moumou/services/device_services.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 
 /// 设备硬件与编解码能力检测页（工作.md 迁移功能）。
@@ -182,7 +183,11 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: 48, color: scheme.onSurfaceVariant),
+          MaterialSymbolIcon(
+            MaterialSymbol.error,
+            size: 48,
+            color: scheme.onSurfaceVariant,
+          ),
           const SizedBox(height: 12),
           Text(
             AppLocalizations.of(context).settingsDeviceCapabilityError,
@@ -298,7 +303,11 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
           color: color.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(Icons.videocam_outlined, size: 22, color: color),
+        child: MaterialSymbolIcon(
+          MaterialSymbol.videocam,
+          size: 22,
+          color: color,
+        ),
       ),
       title: Text(
         k.formatName,
@@ -395,7 +404,10 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
                     hintText: AppLocalizations.of(
                       context,
                     ).settingsDeviceSearchHint,
-                    prefixIcon: const Icon(Icons.search, size: 20),
+                    prefixIcon: const MaterialSymbolIcon(
+                      MaterialSymbol.search,
+                      size: 20,
+                    ),
                     isDense: true,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -505,10 +517,10 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
                     .withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(
+              child: MaterialSymbolIcon(
                 d.mediaType == 'video'
-                    ? Icons.videocam_outlined
-                    : Icons.audiotrack_outlined,
+                    ? MaterialSymbol.videocam
+                    : MaterialSymbol.audiotrack,
                 size: 16,
                 color: d.isHardware ? scheme.primary : scheme.tertiary,
               ),
@@ -587,8 +599,8 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
               ),
             ),
             const SizedBox(width: 6),
-            Icon(
-              Icons.chevron_right,
+            MaterialSymbolIcon(
+              MaterialSymbol.chevronRight,
               size: 20,
               color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
             ),

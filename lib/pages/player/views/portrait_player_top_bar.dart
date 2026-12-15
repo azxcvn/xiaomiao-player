@@ -5,6 +5,7 @@ import 'package:moumou/models/player_action.dart';
 import 'package:moumou/pages/player/player_metrics.dart';
 import 'package:moumou/pages/player/views/player_pressable.dart';
 import 'package:moumou/services/player_controls_settings.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 
 /// 竖屏播放页顶栏：两行布局。
 ///
@@ -64,7 +65,7 @@ class PortraitPlayerTopBar extends StatelessWidget {
             Row(
               children: [
                 _PortraitTopIconButton(
-                  icon: Icons.arrow_back,
+                  symbol: MaterialSymbol.arrowBack,
                   tooltip: l10n.commonBack,
                   showBackground: showBg,
                   onPressed: onBack,
@@ -146,17 +147,19 @@ class PortraitPlayerTopBar extends StatelessWidget {
 /// 尺寸恒定（竖屏不跟「控制栏按钮大小」走：竖屏顶栏按槽位均分宽度、底栏
 /// 本来就紧，工作.md v3 溢出修复 —— 缩放只对横屏生效）。
 class _PortraitTopIconButton extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final MaterialSymbol? symbol;
   final String tooltip;
   final bool showBackground;
   final VoidCallback onPressed;
 
   const _PortraitTopIconButton({
-    required this.icon,
+    this.icon,
+    this.symbol,
     required this.tooltip,
     required this.showBackground,
     required this.onPressed,
-  });
+  }) : assert(icon != null || symbol != null);
 
   /// 图标边长（无底衬 / 有底衬都一样）
   static const double _iconSize = 22;
@@ -166,6 +169,14 @@ class _PortraitTopIconButton extends StatelessWidget {
 
   /// 底衬直径比图标直径大的量
   static const double _bgPadding = 6;
+
+  Widget _buildIcon(double iconSize) {
+    final s = symbol;
+    if (s != null) {
+      return MaterialSymbolIcon(s, color: Colors.white, size: iconSize);
+    }
+    return Icon(icon, color: Colors.white, size: iconSize);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -187,14 +198,10 @@ class _PortraitTopIconButton extends StatelessWidget {
                     ),
                     // Center：不让圆底的 tight 约束把 Icon 渲染盒撑到圆底大小
                     child: Center(
-                      child: Icon(
-                        icon,
-                        color: Colors.white,
-                        size: _iconSize,
-                      ),
+                      child: _buildIcon(_iconSize),
                     ),
                   )
-                : Icon(icon, color: Colors.white, size: _iconSize),
+                : _buildIcon(_iconSize),
           ),
         ),
       ),

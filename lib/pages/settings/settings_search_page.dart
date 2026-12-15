@@ -24,6 +24,7 @@ import 'package:moumou/services/bilibili/bili_account.dart';
 import 'package:moumou/services/settings_search_history.dart';
 import 'package:moumou/theme/theme_controller.dart';
 import 'package:moumou/widgets/language_picker_dialog.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_search_anchor.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 
@@ -94,12 +95,12 @@ class _SettingsSearchPageState extends State<SettingsSearchPage> {
               },
               decoration: InputDecoration(
                 hintText: l10n.settingsSearchHint,
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const MaterialSymbolIcon(MaterialSymbol.search),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
                         tooltip: l10n.commonClearSearch,
-                        icon: const Icon(Icons.clear),
+                        icon: const MaterialSymbolIcon(MaterialSymbol.clear),
                         onPressed: () => _setQuery(''),
                       ),
                 filled: true,
@@ -162,7 +163,10 @@ class _SettingsSearchPageState extends State<SettingsSearchPage> {
           children: [
             for (final query in entries)
               ActionChip(
-                avatar: const Icon(Icons.history, size: 16),
+                avatar: const MaterialSymbolIcon(
+                  MaterialSymbol.history,
+                  size: 16,
+                ),
                 label: Text(query),
                 onPressed: () => _setQuery(query),
               ),
@@ -180,8 +184,8 @@ class _SettingsSearchPageState extends State<SettingsSearchPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.search_off,
+            MaterialSymbolIcon(
+              MaterialSymbol.searchOff,
               size: 56,
               color: scheme.primary.withValues(alpha: 0.5),
             ),
@@ -223,8 +227,8 @@ class _SettingsSearchPageState extends State<SettingsSearchPage> {
                   color: scheme.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  Icons.settings_outlined,
+                child: MaterialSymbolIcon(
+                  MaterialSymbol.settings,
                   size: 21,
                   color: scheme.onPrimaryContainer,
                 ),
@@ -265,8 +269,8 @@ class _SettingsSearchPageState extends State<SettingsSearchPage> {
                   ),
                 ],
               ),
-              trailing: Icon(
-                Icons.chevron_right,
+              trailing: MaterialSymbolIcon(
+                MaterialSymbol.chevronRight,
                 color: scheme.onSurfaceVariant,
               ),
               onTap: () => _open(item),

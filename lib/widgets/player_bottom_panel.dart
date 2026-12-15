@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/services/player_controls_settings.dart';
 import 'package:moumou/widgets/app_frame.dart';
+import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 import 'package:moumou/widgets/player_panel.dart'
     show PlayerPanelPage, PlayerPanelDim, panelHeaderTitle;
@@ -241,7 +242,10 @@ class _PlayerBottomPanelState extends State<PlayerBottomPanel> {
           children: [
             if (_navigator.canPop)
               IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                icon: const MaterialSymbolIcon(
+                  MaterialSymbol.arrowBack,
+                  color: Colors.white,
+                ),
                 tooltip: l10n.commonBack,
                 onPressed: _navigator.pop,
               ),
