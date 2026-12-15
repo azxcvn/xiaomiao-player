@@ -55,21 +55,19 @@ class AppearancePage extends StatelessWidget {
               children: [
               // 外观模式
               SettingsGroupTitle(title: l10n.settingsAppearanceMode),
-              SettingsSearchAnchor(
-                id: 'appearance.mode',
-                child: SettingsCard(
-                  child: Column(
-                    children: [
-                      for (final mode in AppThemeMode.values)
-                        SettingsRadioTile(
-                          symbol: _modeIcon(mode),
-                          title: appThemeModeLabel(l10n, mode),
-                          selected: controller.mode == mode,
-                          onTap: () => controller.setMode(mode),
-                        ),
-                    ],
-                  ),
-                ),
+              SettingsTileGroup(
+                children: [
+                  for (final mode in AppThemeMode.values)
+                    SettingsSearchAnchor(
+                      id: 'appearance.mode',
+                      child: SettingsRadioTile(
+                        symbol: _modeIcon(mode),
+                        title: appThemeModeLabel(l10n, mode),
+                        selected: controller.mode == mode,
+                        onTap: () => controller.setMode(mode),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 20),
               // 主题色：纯代表色块 + 名称（固定 4 列网格，卡片包裹）
@@ -748,108 +746,115 @@ class _WallpaperCard extends StatelessWidget {
         final l10n = AppLocalizations.of(context);
         final path = settings.path;
         final hasWallpaper = settings.active;
-        return SettingsCard(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    _thumbnail(scheme, path),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.settingsAppearanceWallpaperTitle,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+        return SettingsTileGroup(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      _thumbnail(scheme, path),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.settingsAppearanceWallpaperTitle,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            hasWallpaper
-                                ? l10n.settingsAppearanceWallpaperActiveDesc
-                                : l10n.settingsAppearanceWallpaperPickDesc,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: scheme.onSurfaceVariant,
+                            const SizedBox(height: 2),
+                            Text(
+                              hasWallpaper
+                                  ? l10n.settingsAppearanceWallpaperActiveDesc
+                                  : l10n.settingsAppearanceWallpaperPickDesc,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: scheme.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.tonal(
-                        onPressed: () => _pick(context),
-                        child: Text(
-                          hasWallpaper
-                              ? l10n.settingsAppearanceReplaceWallpaper
-                              : l10n.settingsAppearanceChooseWallpaper,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          ],
                         ),
                       ),
-                    ),
-                    if (hasWallpaper) ...[
-                      const SizedBox(width: 8),
-                      OutlinedButton(
-                        onPressed: () => _adjust(context),
-                        child: Text(l10n.settingsAppearanceAdjustWallpaper),
-                      ),
-                      const SizedBox(width: 4),
-                      TextButton(
-                        onPressed: settings.clear,
-                        child: Text(l10n.commonClear),
-                      ),
                     ],
-                  ],
-                ),
-                const SizedBox(height: 6),
-                const Divider(height: 1),
-                const SizedBox(height: 10),
-                Text(
-                  l10n.settingsAppearanceCardOpacity,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  hasWallpaper
-                      ? l10n.settingsAppearanceCardOpacityDesc(
-                          (settings.cardOpacity * 100).round(),
-                        )
-                      : l10n.settingsAppearanceCardOpacityInactive,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: scheme.onSurfaceVariant,
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.tonal(
+                          onPressed: () => _pick(context),
+                          child: Text(
+                            hasWallpaper
+                                ? l10n.settingsAppearanceReplaceWallpaper
+                                : l10n.settingsAppearanceChooseWallpaper,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      if (hasWallpaper) ...[
+                        const SizedBox(width: 8),
+                        OutlinedButton(
+                          onPressed: () => _adjust(context),
+                          child: Text(l10n.settingsAppearanceAdjustWallpaper),
+                        ),
+                        const SizedBox(width: 4),
+                        TextButton(
+                          onPressed: settings.clear,
+                          child: Text(l10n.commonClear),
+                        ),
+                      ],
+                    ],
                   ),
-                ),
-                SliderTheme(
-                  data: kazumiSliderTheme(scheme),
-                  child: Slider(
-                    value: settings.cardOpacity,
-                    min: WallpaperSettings.minCardOpacity,
-                    max: WallpaperSettings.maxCardOpacity,
-                    divisions: WallpaperSettings.cardOpacityDivisions,
-                    onChanged: hasWallpaper
-                        ? (v) => settings.setCardOpacity(v)
-                        : null,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.settingsAppearanceCardOpacity,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    hasWallpaper
+                        ? l10n.settingsAppearanceCardOpacityDesc(
+                            (settings.cardOpacity * 100).round(),
+                          )
+                        : l10n.settingsAppearanceCardOpacityInactive,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  SliderTheme(
+                    data: kazumiSliderTheme(scheme),
+                    child: Slider(
+                      value: settings.cardOpacity,
+                      min: WallpaperSettings.minCardOpacity,
+                      max: WallpaperSettings.maxCardOpacity,
+                      divisions: WallpaperSettings.cardOpacityDivisions,
+                      onChanged: hasWallpaper
+                          ? (v) => settings.setCardOpacity(v)
+                          : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         );
       },
     );

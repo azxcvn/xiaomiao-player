@@ -1327,6 +1327,23 @@
     }
   },
   "settingsDeviceCapabilityError": "无法读取设备能力（可能为不支持的原生通道）",
+  "settingsDeviceGroupSoftware": "软件版本",
+  "settingsDeviceGroupSystem": "系统规格",
+  "settingsDeviceAppVersion": "应用版本",
+  "settingsDeviceBrand": "品牌",
+  "settingsDeviceCodename": "设备代号",
+  "settingsDeviceCpuAbi": "CPU ABI",
+  "settingsDeviceCpuCores": "CPU 核心数",
+  "settingsDeviceRam": "内存",
+  "settingsDeviceOpenGlEs": "OpenGL ES",
+  "settingsDeviceMpvRendererBuild": "mpv 渲染后端",
+  "settingsDeviceVulkan": "Vulkan",
+  "settingsDeviceGpuRenderer": "GPU 渲染器",
+  "settingsDeviceBoard": "主板",
+  "settingsDeviceKernel": "内核",
+  "settingsDeviceMpvVersion": "MPV 版本",
+  "settingsDeviceFfmpegVersion": "FFmpeg 版本",
+  "settingsDeviceLibplaceboVersion": "libplacebo 版本",
   "commonClear": "清除",
   "@commonClear": {
     "description": "通用按钮：清除（历史记录 / 壁纸等）"

@@ -94,29 +94,29 @@ class _SubtitleSettingsSectionState extends State<SubtitleSettingsSection> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SettingsGroupTitle(title: l10n.subtitleSourceSection),
-            SettingsSearchAnchor(
-              id: 'subtitle.source',
-              child: SettingsCard(
-                child: Column(
-                  children: [
-                    SettingsRadioTile(
-                      icon: Icons.cloud_outlined,
-                      title: l10n.subtitleSourceWyzie,
-                      subtitle: Text(l10n.subtitleWyzieDesc),
-                      selected: !custom,
-                      onTap: () => _source.setKind(SubtitleSourceKind.wyzie),
-                    ),
-                    const Divider(height: 1),
-                    SettingsRadioTile(
-                      icon: Icons.link,
-                      title: l10n.subtitleSourceCustom,
-                      subtitle: Text(l10n.subtitleCustomDesc),
-                      selected: custom,
-                      onTap: () => _source.setKind(SubtitleSourceKind.custom),
-                    ),
-                  ],
+            SettingsTileGroup(
+              children: [
+                SettingsSearchAnchor(
+                  id: 'subtitle.source',
+                  child: SettingsRadioTile(
+                    icon: Icons.cloud_outlined,
+                    title: l10n.subtitleSourceWyzie,
+                    subtitle: Text(l10n.subtitleWyzieDesc),
+                    selected: !custom,
+                    onTap: () => _source.setKind(SubtitleSourceKind.wyzie),
+                  ),
                 ),
-              ),
+                SettingsSearchAnchor(
+                  id: 'subtitle.source',
+                  child: SettingsRadioTile(
+                    icon: Icons.link,
+                    title: l10n.subtitleSourceCustom,
+                    subtitle: Text(l10n.subtitleCustomDesc),
+                    selected: custom,
+                    onTap: () => _source.setKind(SubtitleSourceKind.custom),
+                  ),
+                ),
+              ],
             ),
             if (custom) ...[
               if (sources.isEmpty) ...[
@@ -153,9 +153,7 @@ class _SubtitleSettingsSectionState extends State<SubtitleSettingsSection> {
             ] else ...[
               const SizedBox(height: 16),
               SettingsGroupTitle(title: l10n.subtitleWyzieParams),
-              SettingsCard(
-                child: Column(children: _wyzieTiles()),
-              ),
+              SettingsTileGroup(children: _wyzieTiles()),
             ],
           ],
         );
@@ -178,7 +176,6 @@ class _SubtitleSettingsSectionState extends State<SubtitleSettingsSection> {
             onTap: _editApiKey,
           ),
         ),
-        const Divider(height: 1),
         SettingsSearchAnchor(
           id: 'subtitle.wyzie_sources',
           child: SettingsTile(
@@ -188,7 +185,6 @@ class _SubtitleSettingsSectionState extends State<SubtitleSettingsSection> {
             onTap: _editSources,
           ),
         ),
-        const Divider(height: 1),
         SettingsSearchAnchor(
           id: 'subtitle.language',
           child: SettingsTile(
@@ -198,7 +194,6 @@ class _SubtitleSettingsSectionState extends State<SubtitleSettingsSection> {
             onTap: _editLanguages,
           ),
         ),
-        const Divider(height: 1),
         SettingsSearchAnchor(
           id: 'subtitle.format',
           child: SettingsTile(
@@ -208,7 +203,6 @@ class _SubtitleSettingsSectionState extends State<SubtitleSettingsSection> {
             onTap: _editFormats,
           ),
         ),
-        const Divider(height: 1),
         SettingsSearchAnchor(
           id: 'subtitle.encoding',
           child: SettingsTile(
@@ -486,7 +480,7 @@ class _CustomEndpointCard extends StatelessWidget {
       elevation: 0,
       margin: EdgeInsets.zero,
       color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

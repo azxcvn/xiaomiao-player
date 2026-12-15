@@ -131,43 +131,40 @@ class _PlaybackHistoryPageState extends State<PlaybackHistoryPage> {
               // ── 两个开关：历史记录（主）+ 删除时是否级联清进度（从）──
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                child: SettingsCard(
-                  child: Column(
-                    children: [
-                      SettingsSwitchTile(
-                        symbol: MaterialSymbol.history,
-                        title: l10n.settingsHistoryEnabled,
-                        subtitle: Text(l10n.settingsHistoryEnabledDesc),
-                        value: _history.enabled,
-                        onChanged: (v) => _history.setEnabled(v),
-                      ),
-                      const Divider(height: 1, indent: 16, endIndent: 16),
-                      // 依赖主开关：历史记录关掉后列表为空、没有"删除"这个动作，
-                      // 置灰并说明原因（只置灰会让用户以为坏了）。
-                      SettingsSwitchTile(
-                        symbol: MaterialSymbol.deleteForever,
-                        title: l10n.settingsHistoryClearProgressOnDelete,
-                        subtitle: Text(l10n.settingsHistoryClearProgressOnDeleteDesc),
-                        value: _history.clearProgressOnDelete,
-                        onChanged: _history.canClearProgressOnDelete
-                            ? (v) => _history.setClearProgressOnDelete(v)
-                            : null,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                        child: Text(
-                          _history.canClearProgressOnDelete
-                              ? l10n.settingsHistoryClearProgressOnDesc
-                              : l10n.settingsHistoryClearProgressBlocked,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: _history.canClearProgressOnDelete
-                                ? Theme.of(context).colorScheme.onSurfaceVariant
-                                : Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ),
-                    ],
+                child: SettingsTileGroup(
+                  children: [
+                    SettingsSwitchTile(
+                      symbol: MaterialSymbol.history,
+                      title: l10n.settingsHistoryEnabled,
+                      subtitle: Text(l10n.settingsHistoryEnabledDesc),
+                      value: _history.enabled,
+                      onChanged: (v) => _history.setEnabled(v),
+                    ),
+                    // 依赖主开关：历史记录关掉后列表为空、没有"删除"这个动作，
+                    // 置灰并说明原因（只置灰会让用户以为坏了）。
+                    SettingsSwitchTile(
+                      symbol: MaterialSymbol.deleteForever,
+                      title: l10n.settingsHistoryClearProgressOnDelete,
+                      subtitle: Text(l10n.settingsHistoryClearProgressOnDeleteDesc),
+                      value: _history.clearProgressOnDelete,
+                      onChanged: _history.canClearProgressOnDelete
+                          ? (v) => _history.setClearProgressOnDelete(v)
+                          : null,
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 6, 28, 0),
+                child: Text(
+                  _history.canClearProgressOnDelete
+                      ? l10n.settingsHistoryClearProgressOnDesc
+                      : l10n.settingsHistoryClearProgressBlocked,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: _history.canClearProgressOnDelete
+                        ? Theme.of(context).colorScheme.onSurfaceVariant
+                        : Theme.of(context).colorScheme.error,
                   ),
                 ),
               ),

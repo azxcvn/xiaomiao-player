@@ -131,95 +131,76 @@ class _FontSettingsPageState extends State<FontSettingsPage> {
                 ),
                 const SizedBox(height: 20),
                 SettingsGroupTitle(title: l10n.settingsFontGroupFont),
-                SettingsCard(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    children: [
-                      if (hasFont) ...[
-                        SettingsSliderRow(
-                          label: l10n.settingsFontSizeLabel,
-                          display: '${s.textScale.toStringAsFixed(2)}x',
-                          value: s.textScale,
-                          min: AppFontSettings.minTextScale,
-                          max: AppFontSettings.maxTextScale,
-                          onChanged: (v) => s.setTextScale(v),
-                        ),
-                        const Divider(
-                          height: 1,
-                          indent: 16,
-                          endIndent: 16,
-                        ),
-                        SettingsSliderRow(
-                          label: l10n.settingsFontWeightLabel,
-                          display: appFontWeightLabel(
-                            l10n,
-                            s.fontWeightIndex,
-                          ),
-                          value: s.fontWeightIndex.toDouble(),
-                          min: -1,
-                          max: 8,
-                          divisions: 9,
-                          onChanged: (v) => s.setFontWeightIndex(v.round()),
-                        ),
-                        const Divider(
-                          height: 1,
-                          indent: 16,
-                          endIndent: 16,
-                        ),
-                      ],
-                      // 导入字体放在字重下方：拖动滑杆时无需上下滑动即可换字体
-                      SettingsTile(
-                        symbol: MaterialSymbol.uploadFile,
-                        title: _importing
-                            ? l10n.settingsFontImporting
-                            : l10n.settingsFontImport,
-                        subtitle: Text(
-                          hasFont
-                              ? l10n.settingsFontCurrent(s.family!)
-                              : l10n.settingsFontPickHint,
-                        ),
-                        trailing: hasFont
-                            ? IconButton(
-                                icon: const MaterialSymbolIcon(
-                                  MaterialSymbol.refresh,
-                                  color: Colors.grey,
-                                ),
-                                tooltip: l10n.settingsFontReselect,
-                                onPressed: _importing ? null : _pickFont,
-                              )
-                            : null,
-                        onTap: _importing ? null : _pickFont,
+                SettingsTileGroup(
+                  children: [
+                    if (hasFont)
+                      SettingsSliderRow(
+                        label: l10n.settingsFontSizeLabel,
+                        display: '${s.textScale.toStringAsFixed(2)}x',
+                        value: s.textScale,
+                        min: AppFontSettings.minTextScale,
+                        max: AppFontSettings.maxTextScale,
+                        onChanged: (v) => s.setTextScale(v),
                       ),
-                      if (hasFont) ...[
-                        const Divider(
-                          height: 1,
-                          indent: 16,
-                          endIndent: 16,
+                    if (hasFont)
+                      SettingsSliderRow(
+                        label: l10n.settingsFontWeightLabel,
+                        display: appFontWeightLabel(
+                          l10n,
+                          s.fontWeightIndex,
                         ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                            child: TextButton.icon(
-                              onPressed: () async {
-                                await s.setTextScale(1.0);
-                                await s.setFontWeightIndex(-1);
-                              },
+                        value: s.fontWeightIndex.toDouble(),
+                        min: -1,
+                        max: 8,
+                        divisions: 9,
+                        onChanged: (v) => s.setFontWeightIndex(v.round()),
+                      ),
+                    // 导入字体放在字重下方：拖动滑杆时无需上下滑动即可换字体
+                    SettingsTile(
+                      symbol: MaterialSymbol.uploadFile,
+                      title: _importing
+                          ? l10n.settingsFontImporting
+                          : l10n.settingsFontImport,
+                      subtitle: Text(
+                        hasFont
+                            ? l10n.settingsFontCurrent(s.family!)
+                            : l10n.settingsFontPickHint,
+                      ),
+                      trailing: hasFont
+                          ? IconButton(
                               icon: const MaterialSymbolIcon(
-                                MaterialSymbol.restartAlt,
-                                size: 16,
+                                MaterialSymbol.refresh,
+                                color: Colors.grey,
                               ),
-                              label: Text(l10n.settingsFontReset),
-                              style: TextButton.styleFrom(
-                                foregroundColor: scheme.primary,
-                                visualDensity: VisualDensity.compact,
-                              ),
+                              tooltip: l10n.settingsFontReselect,
+                              onPressed: _importing ? null : _pickFont,
+                            )
+                          : null,
+                      onTap: _importing ? null : _pickFont,
+                    ),
+                    if (hasFont)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                          child: TextButton.icon(
+                            onPressed: () async {
+                              await s.setTextScale(1.0);
+                              await s.setFontWeightIndex(-1);
+                            },
+                            icon: const MaterialSymbolIcon(
+                              MaterialSymbol.restartAlt,
+                              size: 16,
+                            ),
+                            label: Text(l10n.settingsFontReset),
+                            style: TextButton.styleFrom(
+                              foregroundColor: scheme.primary,
+                              visualDensity: VisualDensity.compact,
                             ),
                           ),
                         ),
-                      ],
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
               ],
             ],

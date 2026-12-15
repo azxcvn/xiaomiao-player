@@ -48,91 +48,90 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
               children: [
               // ── 扫描规则 ──────────────────────────────────────────
               SettingsGroupTitle(title: l10n.mediaScanGroupRules),
-              SettingsCard(
-                child: Column(
-                  children: [
-                    SettingsSearchAnchor(
-                      id: 'mediascan.nomedia',
-                      child: SettingsSwitchTile(
-                        symbol: MaterialSymbol.visibilityOff,
-                        title: l10n.mediaScanNoMedia,
-                        subtitle: Text(l10n.mediaScanNoMediaDesc),
-                        value: settings.scanNoMedia,
-                        onChanged: (val) async {
-                          if (val) {
-                            final confirmed =
-                                await _showNoMediaWarningDialog(context);
-                            if (!confirmed) return;
-                          }
-                          await settings.setScanNoMedia(val);
-                          VideoScanner.clearCache();
-                        },
-                      ),
+              SettingsTileGroup(
+                children: [
+                  SettingsSearchAnchor(
+                    id: 'mediascan.nomedia',
+                    child: SettingsSwitchTile(
+                      symbol: MaterialSymbol.visibilityOff,
+                      title: l10n.mediaScanNoMedia,
+                      subtitle: Text(l10n.mediaScanNoMediaDesc),
+                      value: settings.scanNoMedia,
+                      onChanged: (val) async {
+                        if (val) {
+                          final confirmed =
+                              await _showNoMediaWarningDialog(context);
+                          if (!confirmed) return;
+                        }
+                        await settings.setScanNoMedia(val);
+                        VideoScanner.clearCache();
+                      },
                     ),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsSearchAnchor(
-                      id: 'mediascan.hidden_folders',
-                      child: SettingsSwitchTile(
-                        symbol: MaterialSymbol.folderSpecial,
-                        title: l10n.mediaScanHiddenFolders,
-                        subtitle: Text(l10n.mediaScanHiddenFoldersDesc),
-                        value: settings.scanHiddenFolders,
-                        onChanged: (val) async {
-                          await settings.setScanHiddenFolders(val);
-                          VideoScanner.clearCache();
-                        },
-                      ),
+                  ),
+                  SettingsSearchAnchor(
+                    id: 'mediascan.hidden_folders',
+                    child: SettingsSwitchTile(
+                      symbol: MaterialSymbol.folderSpecial,
+                      title: l10n.mediaScanHiddenFolders,
+                      subtitle: Text(l10n.mediaScanHiddenFoldersDesc),
+                      value: settings.scanHiddenFolders,
+                      onChanged: (val) async {
+                        await settings.setScanHiddenFolders(val);
+                        VideoScanner.clearCache();
+                      },
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
 
               const SizedBox(height: 16),
 
               // ── 文件夹过滤模式 ────────────────────────────────────
               SettingsGroupTitle(title: l10n.mediaScanGroupFilterMode),
-              SettingsSearchAnchor(
-                id: 'mediascan.filter_mode',
-                child: SettingsCard(
-                  child: Column(
-                    children: [
-                      SettingsRadioTile(
-                        symbol: MaterialSymbol.allInclusive,
-                        title: l10n.mediaScanAll,
-                        subtitle: Text(l10n.mediaScanAllDesc),
-                        selected: mode == FolderFilterMode.none,
-                        onTap: () async {
-                          await settings.setFilterMode(FolderFilterMode.none);
-                          VideoScanner.clearCache();
-                        },
-                      ),
-                      const Divider(height: 1, indent: 16, endIndent: 16),
-                      SettingsRadioTile(
-                        symbol: MaterialSymbol.block,
-                        title: l10n.mediaScanBlacklist,
-                        subtitle: Text(l10n.mediaScanBlacklistDesc),
-                        selected: mode == FolderFilterMode.blacklist,
-                        onTap: () async {
-                          await settings
-                              .setFilterMode(FolderFilterMode.blacklist);
-                          VideoScanner.clearCache();
-                        },
-                      ),
-                      const Divider(height: 1, indent: 16, endIndent: 16),
-                      SettingsRadioTile(
-                        symbol: MaterialSymbol.checkBox,
-                        title: l10n.mediaScanWhitelist,
-                        subtitle: Text(l10n.mediaScanWhitelistDesc),
-                        selected: mode == FolderFilterMode.whitelist,
-                        onTap: () async {
-                          await settings
-                              .setFilterMode(FolderFilterMode.whitelist);
-                          VideoScanner.clearCache();
-                        },
-                      ),
-                    ],
+              SettingsTileGroup(
+                children: [
+                  SettingsSearchAnchor(
+                    id: 'mediascan.filter_mode',
+                    child: SettingsRadioTile(
+                      symbol: MaterialSymbol.allInclusive,
+                      title: l10n.mediaScanAll,
+                      subtitle: Text(l10n.mediaScanAllDesc),
+                      selected: mode == FolderFilterMode.none,
+                      onTap: () async {
+                        await settings.setFilterMode(FolderFilterMode.none);
+                        VideoScanner.clearCache();
+                      },
+                    ),
                   ),
-                ),
+                  SettingsSearchAnchor(
+                    id: 'mediascan.filter_mode',
+                    child: SettingsRadioTile(
+                      symbol: MaterialSymbol.block,
+                      title: l10n.mediaScanBlacklist,
+                      subtitle: Text(l10n.mediaScanBlacklistDesc),
+                      selected: mode == FolderFilterMode.blacklist,
+                      onTap: () async {
+                        await settings
+                            .setFilterMode(FolderFilterMode.blacklist);
+                        VideoScanner.clearCache();
+                      },
+                    ),
+                  ),
+                  SettingsSearchAnchor(
+                    id: 'mediascan.filter_mode',
+                    child: SettingsRadioTile(
+                      symbol: MaterialSymbol.checkBox,
+                      title: l10n.mediaScanWhitelist,
+                      subtitle: Text(l10n.mediaScanWhitelistDesc),
+                      selected: mode == FolderFilterMode.whitelist,
+                      onTap: () async {
+                        await settings
+                            .setFilterMode(FolderFilterMode.whitelist);
+                        VideoScanner.clearCache();
+                      },
+                    ),
+                  ),
+                ],
               ),
 
               // ── 黑/白名单文件夹列表管理 ────────────────────────────
@@ -177,65 +176,60 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
                     ),
                   )
                 else
-                  SettingsCard(
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < currentList.length; i++) ...[
-                          if (i > 0)
-                            const Divider(height: 1, indent: 16, endIndent: 16),
-                          ListTile(
-                            leading: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: isBlacklist
-                                    ? scheme.errorContainer
-                                    : scheme.primaryContainer,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: MaterialSymbolIcon(
-                                isBlacklist
-                                    ? MaterialSymbol.folderOff
-                                    : MaterialSymbol.folder,
-                                size: 20,
-                                color: isBlacklist
-                                    ? scheme.onErrorContainer
-                                    : scheme.onPrimaryContainer,
-                              ),
+                  SettingsTileGroup(
+                    children: [
+                      for (var i = 0; i < currentList.length; i++)
+                        ListTile(
+                          leading: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: isBlacklist
+                                  ? scheme.errorContainer
+                                  : scheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            title: Text(
-                              _folderNameOf(currentList[i]),
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              currentList[i],
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                            trailing: IconButton(
-                              icon: const MaterialSymbolIcon(
-                                MaterialSymbol.delete,
-                                size: 20,
-                              ),
-                              color: scheme.error,
-                              onPressed: () async {
-                                if (isBlacklist) {
-                                  await settings.removeBlacklistFolder(currentList[i]);
-                                } else {
-                                  await settings.removeWhitelistFolder(currentList[i]);
-                                }
-                                VideoScanner.clearCache();
-                              },
+                            child: MaterialSymbolIcon(
+                              isBlacklist
+                                  ? MaterialSymbol.folderOff
+                                  : MaterialSymbol.folder,
+                              size: 20,
+                              color: isBlacklist
+                                  ? scheme.onErrorContainer
+                                  : scheme.onPrimaryContainer,
                             ),
                           ),
-                        ],
-                      ],
-                    ),
+                          title: Text(
+                            _folderNameOf(currentList[i]),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: Text(
+                            currentList[i],
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          trailing: IconButton(
+                            icon: const MaterialSymbolIcon(
+                              MaterialSymbol.delete,
+                              size: 20,
+                            ),
+                            color: scheme.error,
+                            onPressed: () async {
+                              if (isBlacklist) {
+                                await settings.removeBlacklistFolder(currentList[i]);
+                              } else {
+                                await settings.removeWhitelistFolder(currentList[i]);
+                              }
+                              VideoScanner.clearCache();
+                            },
+                          ),
+                        ),
+                    ],
                   ),
               ],
             ],

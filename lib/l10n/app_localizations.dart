@@ -3159,6 +3159,108 @@ abstract class AppLocalizations {
   /// **'无法读取设备能力（可能为不支持的原生通道）'**
   String get settingsDeviceCapabilityError;
 
+  /// No description provided for @settingsDeviceGroupSoftware.
+  ///
+  /// In zh, this message translates to:
+  /// **'软件版本'**
+  String get settingsDeviceGroupSoftware;
+
+  /// No description provided for @settingsDeviceGroupSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统规格'**
+  String get settingsDeviceGroupSystem;
+
+  /// No description provided for @settingsDeviceAppVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用版本'**
+  String get settingsDeviceAppVersion;
+
+  /// No description provided for @settingsDeviceBrand.
+  ///
+  /// In zh, this message translates to:
+  /// **'品牌'**
+  String get settingsDeviceBrand;
+
+  /// No description provided for @settingsDeviceCodename.
+  ///
+  /// In zh, this message translates to:
+  /// **'设备代号'**
+  String get settingsDeviceCodename;
+
+  /// No description provided for @settingsDeviceCpuAbi.
+  ///
+  /// In zh, this message translates to:
+  /// **'CPU ABI'**
+  String get settingsDeviceCpuAbi;
+
+  /// No description provided for @settingsDeviceCpuCores.
+  ///
+  /// In zh, this message translates to:
+  /// **'CPU 核心数'**
+  String get settingsDeviceCpuCores;
+
+  /// No description provided for @settingsDeviceRam.
+  ///
+  /// In zh, this message translates to:
+  /// **'内存'**
+  String get settingsDeviceRam;
+
+  /// No description provided for @settingsDeviceOpenGlEs.
+  ///
+  /// In zh, this message translates to:
+  /// **'OpenGL ES'**
+  String get settingsDeviceOpenGlEs;
+
+  /// No description provided for @settingsDeviceMpvRendererBuild.
+  ///
+  /// In zh, this message translates to:
+  /// **'mpv 渲染后端'**
+  String get settingsDeviceMpvRendererBuild;
+
+  /// No description provided for @settingsDeviceVulkan.
+  ///
+  /// In zh, this message translates to:
+  /// **'Vulkan'**
+  String get settingsDeviceVulkan;
+
+  /// No description provided for @settingsDeviceGpuRenderer.
+  ///
+  /// In zh, this message translates to:
+  /// **'GPU 渲染器'**
+  String get settingsDeviceGpuRenderer;
+
+  /// No description provided for @settingsDeviceBoard.
+  ///
+  /// In zh, this message translates to:
+  /// **'主板'**
+  String get settingsDeviceBoard;
+
+  /// No description provided for @settingsDeviceKernel.
+  ///
+  /// In zh, this message translates to:
+  /// **'内核'**
+  String get settingsDeviceKernel;
+
+  /// No description provided for @settingsDeviceMpvVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'MPV 版本'**
+  String get settingsDeviceMpvVersion;
+
+  /// No description provided for @settingsDeviceFfmpegVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'FFmpeg 版本'**
+  String get settingsDeviceFfmpegVersion;
+
+  /// No description provided for @settingsDeviceLibplaceboVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'libplacebo 版本'**
+  String get settingsDeviceLibplaceboVersion;
+
   /// 通用按钮：清除（历史记录 / 壁纸等）
   ///
   /// In zh, this message translates to:

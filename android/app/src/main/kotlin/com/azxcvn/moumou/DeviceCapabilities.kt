@@ -1,6 +1,8 @@
 package com.azxcvn.moumou
 
+import android.app.ActivityManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.os.Build
@@ -12,10 +14,11 @@ import android.view.WindowManager
  * 设备硬件与编解码能力检测（对齐参考项目 mpvRx 的 `CodecCapabilitiesScreen`
  * 与 `VideoCodecSupport`，以及老项目 `DeviceInfoDetector`）。
  *
- * 产出三类信息的结构化 Map，供 Flutter「设备信息」页可视化：
- * 1. 屏幕 HDR 能力（Display.getHdrCapabilities：HDR10/HDR10+/HLG/杜比视界）；
- * 2. 关键视频编解码器硬解/软解支持（H.264/H.265/AV1/VP9/杜比视界 等）；
- * 3. 系统全部**解码器**清单（硬解/软解、视频/音频、profile/level、最大分辨率等）。
+ * 产出结构化 Map，供 Flutter「设备信息」页可视化：
+ * 1. 设备与系统规格（品牌/型号/代号、CPU ABI 与核心数、内存、OpenGL ES、Vulkan 等）；
+ * 2. 屏幕 HDR 能力（Display.getHdrCapabilities：HDR10/HDR10+/HLG/杜比视界）；
+ * 3. 关键视频编解码器硬解/软解支持（H.264/H.265/AV1/VP9/杜比视界 等）；
+ * 4. 系统全部**解码器**清单（硬解/软解、视频/音频、profile/level、最大分辨率等）。
  */
 object DeviceCapabilities {
 
@@ -37,20 +40,74 @@ object DeviceCapabilities {
     /** Flutter 侧调用的统一入口：返回可序列化的 Map。 */
     fun inspect(context: Context): Map<String, Any?> {
         return mapOf(
-            "device" to deviceInfo(),
+            "device" to deviceInfo(context),
             "hdrCapabilities" to hdrCapabilities(context),
             "keyCodecs" to keyCodecs(),
             "decoders" to allDecoders(),
         )
     }
 
-    private fun deviceInfo(): Map<String, String> = mapOf(
-        "manufacturer" to (Build.MANUFACTURER ?: ""),
-        "model" to (Build.MODEL ?: ""),
-        "brand" to (Build.BRAND ?: ""),
-        "release" to (Build.VERSION.RELEASE ?: ""),
-        "sdkInt" to Build.VERSION.SDK_INT.toString(),
-    )
+    private fun deviceInfo(context: Context): Map<String, Any?> {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val memoryInfo = ActivityManager.MemoryInfo()
+        val ramBytes = try {
+            am?.getMemoryInfo(memoryInfo)
+            memoryInfo.totalMem
+        } catch (_: Exception) {
+            0L
+        }
+        val glEsVersion = try {
+            val config = am?.deviceConfigurationInfo
+            if (config == null || config.reqGlEsVersion == 0) "" else config.glEsVersion
+        } catch (_: Exception) {
+            ""
+        }
+        return mapOf(
+            "manufacturer" to (Build.MANUFACTURER ?: ""),
+            "model" to (Build.MODEL ?: ""),
+            "brand" to (Build.BRAND ?: ""),
+            "device" to (Build.DEVICE ?: ""),
+            "release" to (Build.VERSION.RELEASE ?: ""),
+            "sdkInt" to Build.VERSION.SDK_INT.toString(),
+            "supportedAbis" to Build.SUPPORTED_ABIS.take(2).toList(),
+            "cores" to Runtime.getRuntime().availableProcessors(),
+            "ramBytes" to ramBytes,
+            "glEsVersion" to glEsVersion,
+            "vulkan" to vulkanVersion(context),
+            "gpuRenderer" to (Build.HARDWARE ?: ""),
+            "board" to (Build.BOARD ?: ""),
+            "kernel" to (System.getProperty("os.version") ?: ""),
+        )
+    }
+
+    /** Vulkan 硬件能力（对齐 mpvRx 的 `collectSystemStats`）。 */
+    private fun vulkanVersion(context: Context): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return ""
+        val pm = context.packageManager
+        return try {
+            if (pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL, 1)) {
+                val feature = pm.systemAvailableFeatures.firstOrNull {
+                    it.name?.startsWith("android.hardware.vulkan.version") == true
+                }
+                val version = feature?.version
+                if (version != null) {
+                    val major = (version shr 22) and 0x3FF
+                    val minor = (version shr 12) and 0x3FF
+                    "Vulkan $major.$minor (Level 1)"
+                } else {
+                    "Vulkan 1.1+ (Level 1)"
+                }
+            } else if (pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL, 0)) {
+                "Vulkan 1.0 (Level 0)"
+            } else if (pm.hasSystemFeature("android.hardware.vulkan.compute")) {
+                "Vulkan (compute)"
+            } else {
+                ""
+            }
+        } catch (_: Exception) {
+            ""
+        }
+    }
 
     /** 屏幕 HDR 能力：HDR10 / HDR10+ / HLG / 杜比视界（Dolby Vision）。 */
     private fun hdrCapabilities(context: Context): List<String> {

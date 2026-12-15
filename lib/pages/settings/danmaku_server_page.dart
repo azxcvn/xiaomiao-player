@@ -69,20 +69,17 @@ class DanmakuServerPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              SettingsCard(
-                child: Column(
-                  children: [
-                    SettingsSearchAnchor(
-                      id: 'danmaku.dedupe',
-                      child: _SearchDedupeTile(settings: settings),
-                    ),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsSearchAnchor(
-                      id: 'danmaku.auto_match',
-                      child: _AutoMatchTile(settings: settings),
-                    ),
-                  ],
-                ),
+              SettingsTileGroup(
+                children: [
+                  SettingsSearchAnchor(
+                    id: 'danmaku.dedupe',
+                    child: _SearchDedupeTile(settings: settings),
+                  ),
+                  SettingsSearchAnchor(
+                    id: 'danmaku.auto_match',
+                    child: _AutoMatchTile(settings: settings),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               SettingsGroupTitle(title: l10n.danmakuServerGroupServers),
@@ -368,7 +365,7 @@ class _DanmakuServerCard extends StatelessWidget {
       elevation: 0,
       margin: EdgeInsets.zero,
       color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

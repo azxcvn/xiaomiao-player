@@ -184,7 +184,7 @@ List<SettingsSearchItem> buildSettingsSearchItems(AppLocalizations l10n) {
     id: 'page.device_info',
     title: l10n.settingsDeviceInfo,
     subtitle: l10n.settingsDeviceInfoDesc,
-    keywords: '设备 信息 解码器 能力 device info codec',
+    keywords: '设备 信息 系统 规格 版本 mpv ffmpeg libplacebo vulkan 内存 cpu 解码器 能力 device info system specs codec',
     category: otherCategory,
     destination: SettingsSearchDestination.deviceInfo,
   );

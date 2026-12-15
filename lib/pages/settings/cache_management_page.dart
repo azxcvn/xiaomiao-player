@@ -146,42 +146,37 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
           children: [
             SettingsGroupTitle(title: l10n.settingsCacheGroupTitle),
-            SettingsCard(
-              child: Column(
-                children: [
-                  for (final category in CacheManagerService.all) ...[
-                    if (category != CacheManagerService.all.first)
-                      const Divider(height: 1, indent: 16, endIndent: 16),
-                    ListTile(
-                      leading: MaterialSymbolIcon(
-                        _icons[category.key] ?? MaterialSymbol.folder,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      title: Text(
-                        cacheCategoryLabel(l10n, category),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      subtitle: Text(
-                        _loading
-                            ? l10n.settingsCacheReading
-                            : formatFileSize(_sizes[category.key] ?? 0),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      trailing: TextButton(
-                        onPressed:
-                            _loading ? null : () => _clearCategory(category),
-                        child: Text(l10n.commonClear),
+            SettingsTileGroup(
+              children: [
+                for (final category in CacheManagerService.all)
+                  ListTile(
+                    leading: MaterialSymbolIcon(
+                      _icons[category.key] ?? MaterialSymbol.folder,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    title: Text(
+                      cacheCategoryLabel(l10n, category),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                  ],
-                ],
-              ),
+                    subtitle: Text(
+                      _loading
+                          ? l10n.settingsCacheReading
+                          : formatFileSize(_sizes[category.key] ?? 0),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    trailing: TextButton(
+                      onPressed:
+                          _loading ? null : () => _clearCategory(category),
+                      child: Text(l10n.commonClear),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 24),
             // 一键清除所有缓存（危险操作，二次确认）

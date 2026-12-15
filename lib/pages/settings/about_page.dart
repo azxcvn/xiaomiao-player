@@ -157,84 +157,78 @@ class _AboutPageState extends State<AboutPage> {
           const SizedBox(height: 24),
           // ── 信息组（第一位）─────────────────────────────
           SettingsGroupTitle(title: l10n.settingsAboutGroupInfo),
-          SettingsCard(
-            child: Column(
-              children: [
-                SettingsSearchAnchor(
-                  id: 'about.licenses',
-                  child: SettingsTile(
-                    symbol: MaterialSymbol.gavel,
-                    title: l10n.settingsAboutLicenses,
-                    subtitle: Text(l10n.settingsAboutLicensesDesc),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          // 前缀引用避免与 Flutter material 内置 LicensePage 冲突
-                          builder: (_) => const app.LicensePage(),
-                        ),
-                      );
-                    },
-                  ),
+          SettingsTileGroup(
+            children: [
+              SettingsSearchAnchor(
+                id: 'about.licenses',
+                child: SettingsTile(
+                  symbol: MaterialSymbol.gavel,
+                  title: l10n.settingsAboutLicenses,
+                  subtitle: Text(l10n.settingsAboutLicensesDesc),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        // 前缀引用避免与 Flutter material 内置 LicensePage 冲突
+                        builder: (_) => const app.LicensePage(),
+                      ),
+                    );
+                  },
                 ),
-                const Divider(height: 1, indent: 16, endIndent: 16),
-                // 用户协议并入信息组（工作.md：隐私政策功能）
-                SettingsSearchAnchor(
-                  id: 'about.user_agreement',
-                  child: SettingsTile(
-                    symbol: MaterialSymbol.policy,
-                    title: l10n.settingsAboutUserAgreement,
-                    subtitle: Text(l10n.settingsAboutUserAgreementDesc),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const PrivacyPolicyPage(),
-                        ),
-                      );
-                    },
-                  ),
+              ),
+              // 用户协议并入信息组（工作.md：隐私政策功能）
+              SettingsSearchAnchor(
+                id: 'about.user_agreement',
+                child: SettingsTile(
+                  symbol: MaterialSymbol.policy,
+                  title: l10n.settingsAboutUserAgreement,
+                  subtitle: Text(l10n.settingsAboutUserAgreementDesc),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const PrivacyPolicyPage(),
+                      ),
+                    );
+                  },
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           // ── 工具组（正中间）─────────────────────────────
           SettingsGroupTitle(title: l10n.settingsAboutGroupTools),
-          SettingsCard(
-            child: Column(
-              children: [
-                SettingsSearchAnchor(
-                  id: 'about.cache_management',
-                  child: SettingsTile(
-                    symbol: MaterialSymbol.cleaningServices,
-                    title: l10n.settingsAboutCacheManagement,
-                    subtitle: Text(l10n.settingsAboutCacheManagementDesc),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const CacheManagementPage(),
-                        ),
-                      );
-                    },
-                  ),
+          SettingsTileGroup(
+            children: [
+              SettingsSearchAnchor(
+                id: 'about.cache_management',
+                child: SettingsTile(
+                  symbol: MaterialSymbol.cleaningServices,
+                  title: l10n.settingsAboutCacheManagement,
+                  subtitle: Text(l10n.settingsAboutCacheManagementDesc),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const CacheManagementPage(),
+                      ),
+                    );
+                  },
                 ),
-                const Divider(height: 1, indent: 16, endIndent: 16),
-                SettingsSearchAnchor(
-                  id: 'about.error_log',
-                  child: SettingsTile(
-                    symbol: MaterialSymbol.receiptLong,
-                    title: l10n.settingsErrorLogTitle,
-                    subtitle: Text(l10n.settingsAboutErrorLogDesc),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const ErrorLogPage(),
-                        ),
-                      );
-                    },
-                  ),
+              ),
+              SettingsSearchAnchor(
+                id: 'about.error_log',
+                child: SettingsTile(
+                  symbol: MaterialSymbol.receiptLong,
+                  title: l10n.settingsErrorLogTitle,
+                  subtitle: Text(l10n.settingsAboutErrorLogDesc),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ErrorLogPage(),
+                      ),
+                    );
+                  },
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           // ── 更新组 ──────────────────────────────────────
@@ -243,31 +237,28 @@ class _AboutPageState extends State<AboutPage> {
             listenable: UpdateSettings.instance,
             builder: (context, _) {
               final update = UpdateSettings.instance;
-              return SettingsCard(
-                child: Column(
-                  children: [
-                    SettingsSearchAnchor(
-                      id: 'about.check_update',
-                      child: SettingsTile(
-                        symbol: MaterialSymbol.systemUpdate,
-                        title: l10n.settingsAboutCheckUpdate,
-                        subtitle: Text(l10n.settingsAboutCheckUpdateDesc),
-                        onTap: _checkForUpdate,
-                      ),
+              return SettingsTileGroup(
+                children: [
+                  SettingsSearchAnchor(
+                    id: 'about.check_update',
+                    child: SettingsTile(
+                      symbol: MaterialSymbol.systemUpdate,
+                      title: l10n.settingsAboutCheckUpdate,
+                      subtitle: Text(l10n.settingsAboutCheckUpdateDesc),
+                      onTap: _checkForUpdate,
                     ),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    SettingsSearchAnchor(
-                      id: 'about.auto_check_update',
-                      child: SettingsSwitchTile(
-                        symbol: MaterialSymbol.update,
-                        title: l10n.settingsAboutAutoCheckUpdate,
-                        subtitle: Text(l10n.settingsAboutAutoCheckUpdateDesc),
-                        value: update.autoUpdateEnabled,
-                        onChanged: (v) => update.setAutoUpdateEnabled(v),
-                      ),
+                  ),
+                  SettingsSearchAnchor(
+                    id: 'about.auto_check_update',
+                    child: SettingsSwitchTile(
+                      symbol: MaterialSymbol.update,
+                      title: l10n.settingsAboutAutoCheckUpdate,
+                      subtitle: Text(l10n.settingsAboutAutoCheckUpdateDesc),
+                      value: update.autoUpdateEnabled,
+                      onChanged: (v) => update.setAutoUpdateEnabled(v),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               );
             },
           ),

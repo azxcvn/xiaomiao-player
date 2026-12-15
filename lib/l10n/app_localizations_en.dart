@@ -1679,6 +1679,57 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not read device capabilities (the native channel may be unsupported)';
 
   @override
+  String get settingsDeviceGroupSoftware => 'Software versions';
+
+  @override
+  String get settingsDeviceGroupSystem => 'System specs';
+
+  @override
+  String get settingsDeviceAppVersion => 'App version';
+
+  @override
+  String get settingsDeviceBrand => 'Brand';
+
+  @override
+  String get settingsDeviceCodename => 'Device codename';
+
+  @override
+  String get settingsDeviceCpuAbi => 'CPU ABI';
+
+  @override
+  String get settingsDeviceCpuCores => 'CPU cores';
+
+  @override
+  String get settingsDeviceRam => 'RAM';
+
+  @override
+  String get settingsDeviceOpenGlEs => 'OpenGL ES';
+
+  @override
+  String get settingsDeviceMpvRendererBuild => 'mpv renderer backend';
+
+  @override
+  String get settingsDeviceVulkan => 'Vulkan';
+
+  @override
+  String get settingsDeviceGpuRenderer => 'GPU renderer';
+
+  @override
+  String get settingsDeviceBoard => 'Board';
+
+  @override
+  String get settingsDeviceKernel => 'Kernel';
+
+  @override
+  String get settingsDeviceMpvVersion => 'MPV version';
+
+  @override
+  String get settingsDeviceFfmpegVersion => 'FFmpeg version';
+
+  @override
+  String get settingsDeviceLibplaceboVersion => 'libplacebo version';
+
+  @override
   String get commonClear => 'Clear';
 
   @override

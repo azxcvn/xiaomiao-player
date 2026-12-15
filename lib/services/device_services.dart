@@ -889,7 +889,7 @@ class DeviceServices {
 
   // ── 设备硬件与编解码能力检测（工作.md 迁移功能）────────────
 
-  /// 读取设备硬件与编解码能力（屏幕 HDR / 关键编码器 / 解码器清单）。
+  /// 读取系统规格、屏幕 HDR、关键编码器与解码器清单。
   /// 返回原生结构化 Map（见 `DeviceCapabilities.kt`）；失败返回 null。
   static Future<Map<String, dynamic>?> getDeviceCapabilities() async {
     try {

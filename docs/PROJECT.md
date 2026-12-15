@@ -127,6 +127,7 @@ lib/
 │   ├── fast_thumbnails.dart   # 快速缩略图引擎（FFI 直连自建 libmpv.so 的 mk_thumbnail_*，长驻 worker + 单飞顶旧调度）
 │   ├── crash_log_service.dart # 崩溃日志：列表/读取/删除/清空/导出
 │   ├── build_info_service.dart # 构建信息（提交哈希读取 + 复制提示码）
+│   ├── media_runtime_versions.dart # libmpv / FFmpeg / libplacebo 运行时版本探测（无画面 mpv 实例，读后缓存）
 │   ├── cache_manager_service.dart # 缓存管理：列表封面磁盘缓存 + 网络弹幕缓存的查询与清除
 │   ├── bili_image_cache_service.dart # 哔哩哔哩封面磁盘缓存（按 URL 落盘，二次进入不重下）
 │   ├── super_resolution_service.dart   # 超分：模式持久化、着色器安装期优化后拷贝、mpv 应用
@@ -354,7 +355,7 @@ lib/
 │   │   ├── about_page.dart           # 关于页（信息 / 工具 / 更新 / 支持）
 │   │   ├── license_page.dart         # 许可证书页
 │   │   ├── privacy_policy_page.dart  # 用户协议页
-│   │   ├── device_info_page.dart     # 设备硬件与编解码能力检测页
+│   │   ├── device_info_page.dart     # 设备硬件、系统规格、运行时版本与编解码能力检测页
 │   │   ├── decoder_detail_page.dart  # 解码器详情页
 │   │   ├── error_log_page.dart       # 错误日志页
 │   │   └── cache_management_page.dart# 缓存管理页
@@ -542,7 +543,7 @@ utils（纯工具）    → 只依赖 models
 - **投屏**：`CastService` 通过 SSDP 发现 DLNA 渲染器并推送播放地址；`LanMediaServer` 提供局域网媒体服务（Range / CORS）。
 - **更新**：`UpdateService.checkForUpdate` 比对本地版本与 GitHub Releases 最新版本；`UpdateSettings` 记录自动检查开关与忽略版本。
 - **隐私**：`PrivacyPolicySettings` 首次启动门禁（倒计时 + 勾选同意）；长文正文按语言分文件，入口是 `lib/l10n/legal.dart` 的 `legalTextsFor`。
-- **设备能力**：原生 `DeviceCapabilities` 探测屏幕 HDR、关键编解码器与系统解码器清单。
+- **设备能力**：原生 `DeviceCapabilities` 探测系统规格（CPU ABI/核心数、内存、OpenGL ES、Vulkan、GPU 渲染器、主板、内核）、屏幕 HDR、关键编解码器与系统解码器清单；`MediaRuntimeVersions` 通过无画面的临时 libmpv 实例读取 MPV / FFmpeg / libplacebo 版本。
 - **支持**：关于页「支持」组的「请我喝咖啡」弹窗并排展示微信 / 支付宝收款码，可逐张保存到相册，并提示核对头像与收款人姓名末位；纯自愿，不解锁任何功能。
 
 ### 5.11 多语言（l10n）
@@ -565,7 +566,7 @@ utils（纯工具）    → 只依赖 models
 |---|---|
 | `MainActivity.kt` | MethodChannel `moumou/video_info` 的宿主：媒体库查询、视频信息与缩略图、媒体信息、杜比视界检测、设备能力、系统音量/亮度、画中画、`content://` 解析、B 站双流合并、整应用重启、壁纸取色、目录列举、存储卷枚举、播放 surface 帧率提示 |
 | `MediaInfoHelper.kt` | MediaInfoLib 封装：快速元数据（帧率 / 内嵌字幕 / 时长）、完整媒体信息、杜比视界检测 |
-| `DeviceCapabilities.kt` | 屏幕 HDR 能力、关键编码器、系统解码器清单 |
+| `DeviceCapabilities.kt` | 系统规格、屏幕 HDR 能力、关键编码器、系统解码器清单 |
 | `VideoFsWalker.kt` | 媒体库整盘补扫（预算内 BFS + 跳过名单 + 黑白名单剪枝 + `filesDir` 持久化索引续扫），边扫边推增量、结束推完整快照 |
 | `BackgroundPlaybackService.kt` | 听视频后台播放的前台服务 |
 | `CrashHandler.kt` | 未捕获异常写入 `files/crash_logs/` |

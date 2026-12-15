@@ -1609,6 +1609,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDeviceCapabilityError => '无法读取设备能力（可能为不支持的原生通道）';
 
   @override
+  String get settingsDeviceGroupSoftware => '软件版本';
+
+  @override
+  String get settingsDeviceGroupSystem => '系统规格';
+
+  @override
+  String get settingsDeviceAppVersion => '应用版本';
+
+  @override
+  String get settingsDeviceBrand => '品牌';
+
+  @override
+  String get settingsDeviceCodename => '设备代号';
+
+  @override
+  String get settingsDeviceCpuAbi => 'CPU ABI';
+
+  @override
+  String get settingsDeviceCpuCores => 'CPU 核心数';
+
+  @override
+  String get settingsDeviceRam => '内存';
+
+  @override
+  String get settingsDeviceOpenGlEs => 'OpenGL ES';
+
+  @override
+  String get settingsDeviceMpvRendererBuild => 'mpv 渲染后端';
+
+  @override
+  String get settingsDeviceVulkan => 'Vulkan';
+
+  @override
+  String get settingsDeviceGpuRenderer => 'GPU 渲染器';
+
+  @override
+  String get settingsDeviceBoard => '主板';
+
+  @override
+  String get settingsDeviceKernel => '内核';
+
+  @override
+  String get settingsDeviceMpvVersion => 'MPV 版本';
+
+  @override
+  String get settingsDeviceFfmpegVersion => 'FFmpeg 版本';
+
+  @override
+  String get settingsDeviceLibplaceboVersion => 'libplacebo 版本';
+
+  @override
   String get commonClear => '清除';
 
   @override
@@ -7000,6 +7051,57 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsDeviceCapabilityError => '無法讀取裝置能力（可能為不支援的原生通道）';
+
+  @override
+  String get settingsDeviceGroupSoftware => '軟體版本';
+
+  @override
+  String get settingsDeviceGroupSystem => '系統規格';
+
+  @override
+  String get settingsDeviceAppVersion => '應用程式版本';
+
+  @override
+  String get settingsDeviceBrand => '品牌';
+
+  @override
+  String get settingsDeviceCodename => '裝置代號';
+
+  @override
+  String get settingsDeviceCpuAbi => 'CPU ABI';
+
+  @override
+  String get settingsDeviceCpuCores => 'CPU 核心數';
+
+  @override
+  String get settingsDeviceRam => '記憶體';
+
+  @override
+  String get settingsDeviceOpenGlEs => 'OpenGL ES';
+
+  @override
+  String get settingsDeviceMpvRendererBuild => 'mpv 渲染後端';
+
+  @override
+  String get settingsDeviceVulkan => 'Vulkan';
+
+  @override
+  String get settingsDeviceGpuRenderer => 'GPU 渲染器';
+
+  @override
+  String get settingsDeviceBoard => '主機板';
+
+  @override
+  String get settingsDeviceKernel => '核心';
+
+  @override
+  String get settingsDeviceMpvVersion => 'MPV 版本';
+
+  @override
+  String get settingsDeviceFfmpegVersion => 'FFmpeg 版本';
+
+  @override
+  String get settingsDeviceLibplaceboVersion => 'libplacebo 版本';
 
   @override
   String get commonClear => '清除';

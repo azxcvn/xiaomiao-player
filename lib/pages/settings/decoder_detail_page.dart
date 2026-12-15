@@ -64,36 +64,34 @@ class DecoderDetailPage extends StatelessWidget {
           ),
           // 基本信息
           SettingsGroupTitle(title: l10n.settingsDecoderBasicInfo),
-          SettingsCard(
-            child: Column(
-              children: [
-                _kvRow(scheme, l10n.settingsDecoderMimeType, d.mimeType),
-                if (d.canonicalName.isNotEmpty && d.canonicalName != d.name)
-                  _kvRow(
-                    scheme,
-                    l10n.settingsDecoderCanonicalName,
-                    d.canonicalName,
-                  ),
+          SettingsTileGroup(
+            children: [
+              _kvRow(scheme, l10n.settingsDecoderMimeType, d.mimeType),
+              if (d.canonicalName.isNotEmpty && d.canonicalName != d.name)
                 _kvRow(
                   scheme,
-                  l10n.settingsDecoderType,
-                  isVideo
-                      ? l10n.settingsDecoderVideoCodec
-                      : l10n.settingsDecoderAudioCodec,
+                  l10n.settingsDecoderCanonicalName,
+                  d.canonicalName,
                 ),
-                _kvRow(
-                  scheme,
-                  l10n.settingsDecoderAcceleration,
-                  d.isHardware
-                      ? l10n.settingsDecoderHardwareAcceleration
-                      : l10n.settingsDecoderSoftware,
-                ),
-                if (d.isAlias)
-                  _kvRow(scheme, l10n.settingsDecoderAlias, l10n.settingsDecoderYes),
-                if (d.bitrateRange.isNotEmpty)
-                  _kvRow(scheme, l10n.settingsDecoderBitrateRange, d.bitrateRange),
-              ],
-            ),
+              _kvRow(
+                scheme,
+                l10n.settingsDecoderType,
+                isVideo
+                    ? l10n.settingsDecoderVideoCodec
+                    : l10n.settingsDecoderAudioCodec,
+              ),
+              _kvRow(
+                scheme,
+                l10n.settingsDecoderAcceleration,
+                d.isHardware
+                    ? l10n.settingsDecoderHardwareAcceleration
+                    : l10n.settingsDecoderSoftware,
+              ),
+              if (d.isAlias)
+                _kvRow(scheme, l10n.settingsDecoderAlias, l10n.settingsDecoderYes),
+              if (d.bitrateRange.isNotEmpty)
+                _kvRow(scheme, l10n.settingsDecoderBitrateRange, d.bitrateRange),
+            ],
           ),
           // 分辨率 / 对齐 / 实例（仅视频）
           if (isVideo)
@@ -101,31 +99,29 @@ class DecoderDetailPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SettingsGroupTitle(title: l10n.settingsDecoderResolutionCapability),
-                SettingsCard(
-                  child: Column(
-                    children: [
-                      if (d.maxResolution.isNotEmpty)
-                        _kvRow(
-                          scheme,
-                          l10n.settingsDecoderMaxResolution,
-                          d.maxResolution,
-                        ),
-                      if (d.minResolution.isNotEmpty)
-                        _kvRow(
-                          scheme,
-                          l10n.settingsDecoderMinResolution,
-                          d.minResolution,
-                        ),
-                      if (d.alignment.isNotEmpty)
-                        _kvRow(scheme, l10n.settingsDecoderAlignment, d.alignment),
-                      if (d.maxInstances > 0)
-                        _kvRow(
-                          scheme,
-                          l10n.settingsDecoderMaxInstances,
-                          '${d.maxInstances}',
-                        ),
-                    ],
-                  ),
+                SettingsTileGroup(
+                  children: [
+                    if (d.maxResolution.isNotEmpty)
+                      _kvRow(
+                        scheme,
+                        l10n.settingsDecoderMaxResolution,
+                        d.maxResolution,
+                      ),
+                    if (d.minResolution.isNotEmpty)
+                      _kvRow(
+                        scheme,
+                        l10n.settingsDecoderMinResolution,
+                        d.minResolution,
+                      ),
+                    if (d.alignment.isNotEmpty)
+                      _kvRow(scheme, l10n.settingsDecoderAlignment, d.alignment),
+                    if (d.maxInstances > 0)
+                      _kvRow(
+                        scheme,
+                        l10n.settingsDecoderMaxInstances,
+                        '${d.maxInstances}',
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -135,16 +131,14 @@ class DecoderDetailPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SettingsGroupTitle(title: l10n.settingsDecoderAudioCapability),
-                SettingsCard(
-                  child: Column(
-                    children: [
-                      _kvRow(
-                        scheme,
-                        l10n.settingsDecoderMaxChannels,
-                        '${d.maxChannels}',
-                      ),
-                    ],
-                  ),
+                SettingsTileGroup(
+                  children: [
+                    _kvRow(
+                      scheme,
+                      l10n.settingsDecoderMaxChannels,
+                      '${d.maxChannels}',
+                    ),
+                  ],
                 ),
               ],
             ),

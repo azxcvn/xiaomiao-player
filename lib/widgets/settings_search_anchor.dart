@@ -101,7 +101,7 @@ class _SettingsSearchAnchorState extends State<SettingsSearchAnchor> {
         color: _highlighted
             ? scheme.primaryContainer.withValues(alpha: 0.55)
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(28),
       ),
       child: widget.child,
     );

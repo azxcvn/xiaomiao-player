@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moumou/pages/settings/device_info_page.dart';
+import 'package:moumou/services/media_runtime_versions.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'l10n_test_helper.dart';
 
@@ -16,8 +18,18 @@ void main() {
         'device': {
           'manufacturer': 'Xiaomi',
           'model': '13',
+          'brand': 'Xiaomi',
+          'device': 'fuxi',
           'release': '14',
           'sdkInt': '34',
+          'supportedAbis': ['arm64-v8a', 'armeabi-v7a'],
+          'cores': 8,
+          'ramBytes': 8 * 1024 * 1024 * 1024,
+          'glEsVersion': '3.2',
+          'vulkan': 'Vulkan 1.1 (Level 1)',
+          'gpuRenderer': 'qcom',
+          'board': 'fuxi',
+          'kernel': '6.1.0-test',
         },
         'hdrCapabilities': ['HDR10', 'HDR10+', 'HLG'],
         'keyCodecs': [
@@ -84,17 +96,87 @@ void main() {
         ],
       };
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    Future<MediaRuntimeVersions> Function()? runtimeVersionsLoader,
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
         locale: kTestLocaleZh,
         localizationsDelegates: kTestLocalizationDelegates,
         supportedLocales: kTestSupportedLocales,
-        home: const DeviceInfoPage(),
+        home: DeviceInfoPage(
+          runtimeVersionsLoader: runtimeVersionsLoader,
+        ),
       ),
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('软件版本与系统规格：读取 libmpv 版本并展示硬件项', (tester) async {
+    PackageInfo.setMockInitialValues(
+      appName: 'moumou',
+      packageName: 'com.azxcvn.moumou',
+      version: '1.4.0',
+      buildNumber: '8',
+      buildSignature: '',
+      installerStore: null,
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'getDeviceCapabilities') return sampleCaps();
+      return null;
+    });
+    await pumpPage(
+      tester,
+      runtimeVersionsLoader: () async => const MediaRuntimeVersions(
+        mpv: 'mpv 0.42.0-dev',
+        ffmpeg: 'a44e203',
+        libplacebo: '7.415.0',
+      ),
+    );
+
+    expect(find.text('Xiaomi 13'), findsOneWidget);
+    expect(find.text('Android 14'), findsOneWidget);
+    expect(find.text('API 34'), findsOneWidget);
+    expect(find.text('软件版本'), findsOneWidget);
+    expect(find.text('应用版本'), findsOneWidget);
+    expect(find.text('v1.4.0'), findsOneWidget);
+    expect(find.text('MPV 版本'), findsOneWidget);
+    expect(find.text('mpv 0.42.0-dev'), findsOneWidget);
+    expect(find.text('FFmpeg 版本'), findsOneWidget);
+    expect(find.text('a44e203'), findsOneWidget);
+    expect(find.text('libplacebo 版本'), findsOneWidget);
+    expect(find.text('7.415.0'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('系统规格'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('系统规格'), findsOneWidget);
+    expect(find.text('品牌'), findsOneWidget);
+    expect(find.text('设备代号'), findsOneWidget);
+    expect(find.text('fuxi'), findsWidgets);
+    expect(find.text('CPU ABI'), findsOneWidget);
+    expect(find.text('arm64-v8a, armeabi-v7a'), findsOneWidget);
+    expect(find.text('CPU 核心数'), findsOneWidget);
+    expect(find.text('8'), findsWidgets);
+    expect(find.text('内存'), findsOneWidget);
+    expect(find.text('8.0 GB'), findsOneWidget);
+    expect(find.text('OpenGL ES'), findsOneWidget);
+    expect(find.text('3.2'), findsOneWidget);
+    expect(find.text('mpv 渲染后端'), findsOneWidget);
+    expect(find.text('OpenGL + Vulkan'), findsOneWidget);
+    expect(find.text('Vulkan'), findsOneWidget);
+    expect(find.text('Vulkan 1.1 (Level 1)'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('内核'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('6.1.0-test'), findsOneWidget);
+  });
 
   // ⚠️ B14/P2-38 skip：解码器清单改 SliverList 懒构建后，屏幕外条目不在 widget 树上，
   // 本用例直接断言屏幕外的 AAC 故失败——属测试假设过时（产品行为正确）。
@@ -107,7 +189,8 @@ void main() {
     });
     await pumpPage(tester);
     expect(find.text('Xiaomi 13'), findsOneWidget);
-    expect(find.text('Android 14 · API 34'), findsOneWidget);
+    expect(find.text('Android 14'), findsOneWidget);
+    expect(find.text('API 34'), findsOneWidget);
     expect(find.text('屏幕 HDR 能力'), findsOneWidget);
     expect(find.text('HDR10'), findsOneWidget);
     expect(find.text('关键视频编码器'), findsOneWidget);
@@ -176,6 +259,11 @@ void main() {
     expect(find.text('最大分辨率'), findsOneWidget);
     expect(find.text('4096x2160 @ 60fps'), findsOneWidget);
     expect(find.text('最大实例数'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('硬件特性'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('硬件特性'), findsOneWidget);
     expect(find.text('Adaptive Res'), findsOneWidget);
     // 滚动到底部验证 Profile / Level 区

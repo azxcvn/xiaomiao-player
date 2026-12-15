@@ -2,23 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/models/device_decoder.dart';
 import 'package:moumou/pages/settings/decoder_detail_page.dart';
+import 'package:moumou/services/build_info_service.dart';
 import 'package:moumou/services/device_services.dart';
+import 'package:moumou/services/media_runtime_versions.dart';
+import 'package:moumou/utils/formatters.dart';
 import 'package:moumou/widgets/material_symbol_icon.dart';
 import 'package:moumou/widgets/settings_ui.dart';
 
 /// 设备硬件与编解码能力检测页（工作.md 迁移功能）。
 ///
-/// 展示三层信息（对齐参考项目 mpvRx 的 `CodecCapabilitiesScreen`、
-/// 老项目 `DeviceInfoScreen`）：
-/// 1. **屏幕 HDR 能力**：HDR10 / HDR10+ / HLG / 杜比视界；
-/// 2. **关键视频编码器**：H.264/H.265/AV1/VP9/杜比视界的硬解/软解支持；
-/// 3. **系统解码器清单**：全部硬解/软解解码器（筛选胶囊两行布局——
+/// 展示信息（对齐参考项目 mpvRx 的设备/系统信息）：
+/// 1. **软件版本**：App 版本与 MPV / FFmpeg / libplacebo 运行时版本；
+/// 2. **系统规格**：品牌、设备代号、CPU ABI / 核心数、内存、OpenGL ES、
+///    mpv 渲染后端、Vulkan、GPU 渲染器、主板与内核；
+/// 3. **屏幕 HDR 能力**：HDR10 / HDR10+ / HLG / 杜比视界；
+/// 4. **关键视频编码器**：H.264/H.265/AV1/VP9/杜比视界的硬解/软解支持；
+/// 5. **系统解码器清单**：全部硬解/软解解码器（筛选胶囊两行布局——
 ///   第一行 音频/硬解/软解/视频 等宽均分，第二行「全部」独占整行对齐）。
 ///
 /// 数据一次从原生读取（[DeviceServices.getDeviceCapabilities]），
 /// 页面内做筛选/搜索，无二次跨进程调用。
 class DeviceInfoPage extends StatefulWidget {
-  const DeviceInfoPage({super.key});
+  /// 测试注入：默认走 [MediaRuntimeVersions.load]（真机从 libmpv 读取版本）。
+  final Future<MediaRuntimeVersions> Function()? runtimeVersionsLoader;
+
+  const DeviceInfoPage({super.key, this.runtimeVersionsLoader});
 
   @override
   State<DeviceInfoPage> createState() => _DeviceInfoPageState();
@@ -36,8 +44,20 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
 
   String _manufacturer = '';
   String _model = '';
+  String _brand = '';
+  String _device = '';
   String _release = '';
   int _sdkInt = 0;
+  List<String> _supportedAbis = const [];
+  int _cores = 0;
+  int _ramBytes = 0;
+  String _glEsVersion = '';
+  String _vulkan = '';
+  String _gpuRenderer = '';
+  String _board = '';
+  String _kernel = '';
+  BuildInfo? _buildInfo;
+  MediaRuntimeVersions? _runtimeVersions;
   List<String> _hdrTypes = const [];
 
   final List<_KeyCodec> _keyCodecs = [];
@@ -58,6 +78,31 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
   void initState() {
     super.initState();
     _load();
+    _loadBuildInfo();
+    _loadRuntimeVersions();
+  }
+
+  Future<void> _loadBuildInfo() async {
+    BuildInfo info;
+    try {
+      info = await BuildInfo.load();
+    } catch (_) {
+      info = const BuildInfo();
+    }
+    if (!mounted) return;
+    setState(() => _buildInfo = info);
+  }
+
+  Future<void> _loadRuntimeVersions() async {
+    final loader = widget.runtimeVersionsLoader ?? MediaRuntimeVersions.load;
+    MediaRuntimeVersions versions;
+    try {
+      versions = await loader();
+    } catch (_) {
+      versions = const MediaRuntimeVersions();
+    }
+    if (!mounted) return;
+    setState(() => _runtimeVersions = versions);
   }
 
   Future<void> _load() async {
@@ -78,10 +123,26 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
       _loading = false;
       final device = caps['device'];
       if (device is Map) {
-        _manufacturer = (device['manufacturer'] as String?) ?? '';
-        _model = (device['model'] as String?) ?? '';
-        _release = (device['release'] as String?) ?? '';
-        _sdkInt = int.tryParse((device['sdkInt'] as String?) ?? '') ?? 0;
+        _manufacturer = _stringOf(device['manufacturer']);
+        _model = _stringOf(device['model']);
+        _brand = _stringOf(device['brand']);
+        _device = _stringOf(device['device']);
+        _release = _stringOf(device['release']);
+        _sdkInt = int.tryParse(_stringOf(device['sdkInt'])) ?? 0;
+        final abis = device['supportedAbis'];
+        _supportedAbis = abis is List
+            ? [
+                for (final a in abis)
+                  if (a is String) a,
+              ]
+            : const [];
+        _cores = _intOf(device['cores']);
+        _ramBytes = _intOf(device['ramBytes']);
+        _glEsVersion = _stringOf(device['glEsVersion']);
+        _vulkan = _stringOf(device['vulkan']);
+        _gpuRenderer = _stringOf(device['gpuRenderer']);
+        _board = _stringOf(device['board']);
+        _kernel = _stringOf(device['kernel']);
       }
       final hdr = caps['hdrCapabilities'];
       _hdrTypes = (hdr is List)
@@ -144,8 +205,9 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).settingsDeviceInfo)),
+      appBar: AppBar(title: Text(l10n.settingsDeviceInfo)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _failed
@@ -159,6 +221,10 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
                   sliver: SliverList.list(
                     children: [
                       _deviceCard(scheme),
+                      const SizedBox(height: 16),
+                      _softwareVersionsSection(),
+                      const SizedBox(height: 16),
+                      _systemSpecsSection(),
                       const SizedBox(height: 16),
                       _hdrCard(scheme),
                       const SizedBox(height: 16),
@@ -204,29 +270,206 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
   }
 
   Widget _deviceCard(ColorScheme scheme) {
+    final l10n = AppLocalizations.of(context);
     final deviceName =
         '${_manufacturer.isNotEmpty ? '$_manufacturer ' : ''}$_model';
+    final name = deviceName.trim().isEmpty
+        ? l10n.settingsDeviceUnknown
+        : deviceName.trim();
+    final release = _release.trim();
+    final androidLabel = release.isEmpty ? null : 'Android $release';
+    final apiLabel = _sdkInt > 0 ? 'API $_sdkInt' : null;
     return SettingsCard(
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+        child: Row(
           children: [
-            Text(
-              deviceName.trim().isEmpty
-                  ? AppLocalizations.of(context).settingsDeviceUnknown
-                  : deviceName.trim(),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: MaterialSymbolIcon(
+                MaterialSymbol.smartphone,
+                size: 28,
+                color: scheme.onPrimaryContainer,
+              ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              'Android $_release · API $_sdkInt',
-              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                    ),
+                  ),
+                  if (androidLabel != null || apiLabel != null) ...[
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        if (androidLabel != null)
+                          _metaChip(
+                            androidLabel,
+                            background: scheme.secondaryContainer,
+                            foreground: scheme.onSecondaryContainer,
+                          ),
+                        if (apiLabel != null)
+                          _metaChip(
+                            apiLabel,
+                            background: scheme.surfaceContainerHighest,
+                            foreground: scheme.onSurfaceVariant,
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _metaChip(
+    String label, {
+    required Color background,
+    required Color foreground,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: foreground,
+        ),
+      ),
+    );
+  }
+
+  /// 本内核的编译期渲染后端能力（与 mpvRx 的 `mpv Renderer Build` 对应）。
+  static const String _mpvRendererBackend = 'OpenGL + Vulkan';
+
+  Widget _softwareVersionsSection() {
+    final l10n = AppLocalizations.of(context);
+    final versions = _runtimeVersions;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsGroupTitle(title: l10n.settingsDeviceGroupSoftware),
+        SettingsTileGroup(
+          children: [
+            _specRow(l10n.settingsDeviceAppVersion, _appVersionText()),
+            _specRow(l10n.settingsDeviceMpvVersion, _dash(versions?.mpv)),
+            _specRow(l10n.settingsDeviceFfmpegVersion, _dash(versions?.ffmpeg)),
+            _specRow(
+              l10n.settingsDeviceLibplaceboVersion,
+              _dash(versions?.libplacebo),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _systemSpecsSection() {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsGroupTitle(title: l10n.settingsDeviceGroupSystem),
+        SettingsTileGroup(
+          children: [
+            _specRow(l10n.settingsDeviceBrand, _dash(_brand)),
+            _specRow(l10n.settingsDeviceCodename, _dash(_device)),
+            _specRow(
+              l10n.settingsDeviceCpuAbi,
+              _dash(_supportedAbis.join(', ')),
+            ),
+            _specRow(
+              l10n.settingsDeviceCpuCores,
+              _cores > 0 ? '$_cores' : '—',
+            ),
+            _specRow(
+              l10n.settingsDeviceRam,
+              _ramBytes > 0 ? formatFileSize(_ramBytes) : '—',
+            ),
+            _specRow(l10n.settingsDeviceOpenGlEs, _dash(_glEsVersion)),
+            _specRow(l10n.settingsDeviceMpvRendererBuild, _mpvRendererBackend),
+            _specRow(l10n.settingsDeviceVulkan, _dash(_vulkan)),
+            _specRow(l10n.settingsDeviceGpuRenderer, _dash(_gpuRenderer)),
+            _specRow(l10n.settingsDeviceBoard, _dash(_board)),
+            _specRow(l10n.settingsDeviceKernel, _dash(_kernel)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// 设备信息页的「标签 + 值」行（标签在左、值在右）。
+  Widget _specRow(String label, String value) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _appVersionText() {
+    final info = _buildInfo;
+    if (info == null || !info.hasVersion) return '—';
+    return info.hasRevision
+        ? '${info.versionLabel} (${info.revisionLabel})'
+        : info.versionLabel;
+  }
+
+  static String _dash(String? value) {
+    final text = value?.trim() ?? '';
+    return text.isEmpty ? '—' : text;
+  }
+
+  static String _stringOf(Object? value) =>
+      value == null ? '' : value.toString();
+
+  static int _intOf(Object? value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? 0;
   }
 
   Widget _hdrCard(ColorScheme scheme) {
@@ -267,15 +510,10 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
         SettingsGroupTitle(
           title: AppLocalizations.of(context).settingsDeviceKeyVideoEncoders,
         ),
-        SettingsCard(
-          child: Column(
-            children: [
-              for (var i = 0; i < _keyCodecs.length; i++) ...[
-                if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
-                _keyCodecTile(scheme, _keyCodecs[i]),
-              ],
-            ],
-          ),
+        SettingsTileGroup(
+          children: [
+            for (final k in _keyCodecs) _keyCodecTile(scheme, k),
+          ],
         ),
       ],
     );

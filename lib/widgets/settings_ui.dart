@@ -140,8 +140,14 @@ class SettingsGroupTitle extends StatelessWidget {
 class SettingsCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
+  final BorderRadius borderRadius;
 
-  const SettingsCard({super.key, required this.child, this.padding = EdgeInsets.zero});
+  const SettingsCard({
+    super.key,
+    required this.child,
+    this.padding = EdgeInsets.zero,
+    this.borderRadius = const BorderRadius.all(Radius.circular(28)),
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -151,9 +157,44 @@ class SettingsCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       // 壁纸生效时半透明（露出壁纸），否则原底色（见 wallpaper_surface.dart）
       color: wallpaperAwareCardColor(context, scheme.surfaceContainerLow),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: borderRadius),
       clipBehavior: Clip.antiAlias,
       child: Padding(padding: padding, child: child),
+    );
+  }
+}
+
+/// 相连的卡片分组：每个设置项独立成卡片，项间留缝，外侧大圆角、
+/// 相接一侧小圆角，整体仍连成一组（替代卡片内的细分割线）。
+class SettingsTileGroup extends StatelessWidget {
+  final List<Widget> children;
+
+  const SettingsTileGroup({super.key, required this.children});
+
+  /// 外角 / 内角 / 项间缝隙（与 mpvrx 的 connected 分组一致）
+  static const double _outerRadius = 28;
+  static const double _innerRadius = 6;
+  static const double _gap = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final last = children.length - 1;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(height: _gap),
+          SettingsCard(
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(i == 0 ? _outerRadius : _innerRadius),
+              topRight: Radius.circular(i == 0 ? _outerRadius : _innerRadius),
+              bottomLeft: Radius.circular(i == last ? _outerRadius : _innerRadius),
+              bottomRight: Radius.circular(i == last ? _outerRadius : _innerRadius),
+            ),
+            child: children[i],
+          ),
+        ],
+      ],
     );
   }
 }

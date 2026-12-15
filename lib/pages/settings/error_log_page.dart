@@ -244,22 +244,17 @@ class _ErrorLogPageState extends State<ErrorLogPage> {
             ),
           )
         else ...[
-          SettingsCard(
-            child: Column(
-              children: [
-                for (final log in _logs) ...[
-                  if (log != _logs.first)
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                  _LogTile(
-                    log: log,
-                    onTap: () => _openLog(log),
-                    onCopy: () => _copyLog(log),
-                    onExport: () => _exportLog(log),
-                    onDelete: () => _deleteLog(log),
-                  ),
-                ],
-              ],
-            ),
+          SettingsTileGroup(
+            children: [
+              for (final log in _logs)
+                _LogTile(
+                  log: log,
+                  onTap: () => _openLog(log),
+                  onCopy: () => _copyLog(log),
+                  onExport: () => _exportLog(log),
+                  onDelete: () => _deleteLog(log),
+                ),
+            ],
           ),
           const SizedBox(height: 24),
           Padding(
