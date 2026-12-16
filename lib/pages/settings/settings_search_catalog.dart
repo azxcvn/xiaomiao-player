@@ -549,6 +549,24 @@ List<SettingsSearchItem> buildSettingsSearchItems(AppLocalizations l10n) {
     anchorId: 'mediascan.hidden_folders',
   );
   add(
+    id: 'mediascan.min_duration',
+    title: l10n.mediaScanMinDuration,
+    subtitle: l10n.mediaScanMinDurationDesc,
+    keywords: '短视频 时长 过滤 short video duration filter',
+    category: mediaCategory,
+    destination: SettingsSearchDestination.mediaScan,
+    anchorId: 'mediascan.min_duration',
+  );
+  add(
+    id: 'mediascan.min_file_size',
+    title: l10n.mediaScanMinFileSize,
+    subtitle: l10n.mediaScanMinFileSizeDesc,
+    keywords: '小文件 大小 过滤 small file size filter',
+    category: mediaCategory,
+    destination: SettingsSearchDestination.mediaScan,
+    anchorId: 'mediascan.min_file_size',
+  );
+  add(
     id: 'mediascan.filter_mode',
     title: l10n.mediaScanGroupFilterMode,
     subtitle:

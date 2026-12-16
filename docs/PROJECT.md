@@ -138,7 +138,7 @@ lib/
 │   ├── chapter_skip_settings.dart # 章节跳段设置（六类片段自动跳过 + 自定义关键词）
 │   ├── intro_outro_settings.dart # 片头片尾全局设置（开关/秒数/范围）
 │   ├── intro_outro_tracker.dart  # 片头片尾跟踪器（就绪/已处理状态 + 恢复点感知 + 动作决策）
-│   ├── media_scan_settings.dart  # 媒体扫描与过滤设置（.nomedia/隐藏文件夹/黑白名单）
+│   ├── media_scan_settings.dart  # 媒体扫描与过滤设置（.nomedia/隐藏文件夹/黑白名单/时长与大小过滤）
 │   ├── pinned_folders_settings.dart # 固定文件夹设置
 │   ├── file_operations_service.dart # 文件管理服务（复制/移动/重命名/删除 + 进度与取消）
 │   ├── file_selection_controller.dart # 页面级多选状态（非单例）
@@ -465,7 +465,7 @@ utils（纯工具）    → 只依赖 models
 
 ### 5.1 媒体库与首页
 
-- **扫描**：`VideoScanner` 查原生 MediaStore；MediaStore 覆盖不到的位置（`.nomedia`、隐藏目录、外置卷）由原生 `FsVideoWalker` 整盘补扫（广度优先 + 跳过名单 + 黑白名单剪枝 + `filesDir` 持久化索引续扫）。先返回索引快照，补扫边扫边推增量、结束时推完整快照；索引记录已扫目录与命中的视频，15 分钟重扫间隔。
+- **扫描**：`VideoScanner` 查原生 MediaStore；MediaStore 覆盖不到的位置（`.nomedia`、隐藏目录、外置卷）由原生 `FsVideoWalker` 整盘补扫（广度优先 + 跳过名单 + 黑白名单剪枝 + `filesDir` 持久化索引续扫）。先返回索引快照，补扫边扫边推增量、结束时推完整快照；索引记录已扫目录与命中的视频，15 分钟重扫间隔。时长 / 大小过滤在合并结果时应用，未知时长或大小保留，阈值调低后无需重扫即可恢复。
 - **时长**：优先取 MediaStore 顺带返回的 `duration`；未知的由卡片按需取（原生 MediaInfoLib 优先、系统抽取器兜底）。
 - **视图**：列表模式（含视频的文件夹）与树状模式（完整目录树），共用 `FolderCard` / `VideoCard`；建树与聚合在后台 isolate。
 - **首页**：`HomePage` 负责「允许管理所有文件」权限门禁、视图分发、搜索、多选与速拨入口；`StorageRootSelector` + 原生 `getStorageRoots` 提供存储卷跳转。

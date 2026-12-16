@@ -12,7 +12,7 @@ import 'package:moumou/widgets/settings_ui.dart';
 import 'package:moumou/widgets/storage_root_selector.dart';
 
 /// 媒体扫描与过滤设置页（对齐 mpvRx 与小喵 player）：
-/// - 扫描规则（.nomedia 目录 / .开头隐藏文件夹）；
+/// - 扫描规则（.nomedia 目录 / .开头隐藏文件夹 / 短视频与小文件过滤）；
 /// - 文件夹黑白名单过滤模式；
 /// - 黑白名单文件夹列表管理与目录选择添加。
 class MediaScanSettingsPage extends StatefulWidget {
@@ -23,6 +23,36 @@ class MediaScanSettingsPage extends StatefulWidget {
 }
 
 class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
+  static const int _bytesPerMb = 1024 * 1024;
+  static const double _maxMinDurationSeconds = 60;
+  static const int _minDurationDivisions = 12;
+  static const double _maxMinFileSizeMb = 5;
+  static const int _minFileSizeDivisions = 10;
+
+  /// 拖动中的草稿值；松手落盘后清空，重新跟随设置里的值
+  double? _draftMinDuration;
+  double? _draftMinFileSizeMb;
+
+  Future<void> _setMinDuration(double value) async {
+    final settings = MediaScanSettings.instance;
+    await settings.setMinVideoDurationSeconds(value.round());
+    if (mounted) setState(() => _draftMinDuration = null);
+    VideoScanner.refilterCached();
+  }
+
+  Future<void> _setMinFileSize(double value) async {
+    final settings = MediaScanSettings.instance;
+    await settings.setMinFileSizeBytes((value * _bytesPerMb).round());
+    if (mounted) setState(() => _draftMinFileSizeMb = null);
+    VideoScanner.refilterCached();
+  }
+
+  static String _formatFileSizeMb(double mb) {
+    final rounded = mb.roundToDouble();
+    if ((mb - rounded).abs() < 0.001) return '${rounded.toStringAsFixed(0)} MB';
+    return '${mb.toStringAsFixed(1)} MB';
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = MediaScanSettings.instance;
@@ -40,6 +70,10 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
           final currentList = isBlacklist
               ? settings.blacklistFolders
               : (isWhitelist ? settings.whitelistFolders : const <String>[]);
+          final minDuration =
+              _draftMinDuration ?? settings.minVideoDurationSeconds.toDouble();
+          final minFileSizeMb =
+              _draftMinFileSizeMb ?? settings.minFileSizeBytes / _bytesPerMb;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
@@ -79,6 +113,39 @@ class _MediaScanSettingsPageState extends State<MediaScanSettingsPage> {
                         await settings.setScanHiddenFolders(val);
                         VideoScanner.clearCache();
                       },
+                    ),
+                  ),
+                  SettingsSearchAnchor(
+                    id: 'mediascan.min_duration',
+                    child: SettingsSliderRow(
+                      label: l10n.mediaScanMinDuration,
+                      subtitle: l10n.mediaScanMinDurationDesc,
+                      display: minDuration <= 0
+                          ? l10n.mediaScanNoLimit
+                          : l10n.commonSecondsValue(minDuration.round()),
+                      value: minDuration,
+                      min: 0,
+                      max: _maxMinDurationSeconds,
+                      divisions: _minDurationDivisions,
+                      onChanged: (v) => setState(() => _draftMinDuration = v),
+                      onChangeEnd: _setMinDuration,
+                    ),
+                  ),
+                  SettingsSearchAnchor(
+                    id: 'mediascan.min_file_size',
+                    child: SettingsSliderRow(
+                      label: l10n.mediaScanMinFileSize,
+                      subtitle: l10n.mediaScanMinFileSizeDesc,
+                      display: minFileSizeMb <= 0
+                          ? l10n.mediaScanNoLimit
+                          : _formatFileSizeMb(minFileSizeMb),
+                      value: minFileSizeMb,
+                      min: 0,
+                      max: _maxMinFileSizeMb,
+                      divisions: _minFileSizeDivisions,
+                      onChanged: (v) =>
+                          setState(() => _draftMinFileSizeMb = v),
+                      onChangeEnd: _setMinFileSize,
                     ),
                   ),
                 ],

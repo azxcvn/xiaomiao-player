@@ -1023,6 +1023,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaScanHiddenFoldersDesc => '扫描隐藏文件';
 
   @override
+  String get mediaScanMinDuration => '过滤短视频';
+
+  @override
+  String get mediaScanMinDurationDesc => '扫描时忽略短于所选时长的视频';
+
+  @override
+  String get mediaScanMinFileSize => '过滤小文件';
+
+  @override
+  String get mediaScanMinFileSizeDesc => '扫描时忽略小于所选大小的文件';
+
+  @override
+  String get mediaScanNoLimit => '不限';
+
+  @override
   String get mediaScanGroupFilterMode => '文件夹过滤模式';
 
   @override
@@ -6465,6 +6480,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get mediaScanHiddenFoldersDesc => '掃描隱藏檔案';
+
+  @override
+  String get mediaScanMinDuration => '過濾短影片';
+
+  @override
+  String get mediaScanMinDurationDesc => '掃描時忽略短於所選時長的影片';
+
+  @override
+  String get mediaScanMinFileSize => '過濾小檔案';
+
+  @override
+  String get mediaScanMinFileSizeDesc => '掃描時忽略小於所選大小的檔案';
+
+  @override
+  String get mediaScanNoLimit => '不限';
 
   @override
   String get mediaScanGroupFilterMode => '資料夾過濾模式';

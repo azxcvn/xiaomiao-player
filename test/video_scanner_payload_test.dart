@@ -244,6 +244,79 @@ void main() {
     });
   });
 
+  group('时长与大小过滤', () {
+    test('过滤短视频与小文件，未知元数据保留，阈值调低后恢复', () async {
+      var getVideosCalls = 0;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        if (call.method != 'getVideos') return null;
+        getVideosCalls++;
+        return <dynamic>[
+          <String, Object?>{
+            'path': '/storage/emulated/0/Movies/a_short.mp4',
+            'name': 'a_short.mp4',
+            'durationMs': 5000,
+            'size': 2 * 1024 * 1024,
+          },
+          <String, Object?>{
+            'path': '/storage/emulated/0/Movies/b_small.mp4',
+            'name': 'b_small.mp4',
+            'durationMs': 60000,
+            'size': 100 * 1024,
+          },
+          <String, Object?>{
+            'path': '/storage/emulated/0/Movies/c_unknown_duration.mp4',
+            'name': 'c_unknown_duration.mp4',
+            'durationMs': 0,
+            'size': 2 * 1024 * 1024,
+          },
+          <String, Object?>{
+            'path': '/storage/emulated/0/Movies/d_unknown_size.mp4',
+            'name': 'd_unknown_size.mp4',
+            'durationMs': 60000,
+            'size': 0,
+          },
+          <String, Object?>{
+            'path': '/storage/emulated/0/Movies/e_ok.mp4',
+            'name': 'e_ok.mp4',
+            'durationMs': 30000,
+            'size': 2 * 1024 * 1024,
+          },
+        ];
+      });
+
+      final s = MediaScanSettings.instance;
+      await s.setMinVideoDurationSeconds(10);
+      await s.setMinFileSizeBytes(1024 * 1024);
+
+      final filtered = await VideoScanner.scanVideos();
+      expect(
+        filtered.map((v) => v.path),
+        [
+          '/storage/emulated/0/Movies/c_unknown_duration.mp4',
+          '/storage/emulated/0/Movies/d_unknown_size.mp4',
+          '/storage/emulated/0/Movies/e_ok.mp4',
+        ],
+        reason: '时长或大小未知的条目不能因为还没解析出元数据就被误过滤',
+      );
+
+      await s.setMinVideoDurationSeconds(0);
+      await s.setMinFileSizeBytes(0);
+      VideoScanner.refilterCached();
+
+      expect(
+        VideoScanner.cachedVideos!.map((v) => v.path),
+        hasLength(5),
+        reason: '阈值调低后，原来被过滤的条目要能直接回来',
+      );
+      expect(
+        getVideosCalls,
+        1,
+        reason: '只改过滤阈值不需要重新查询原生',
+      );
+    });
+  });
+
   group('补扫增量推送（mpvRx 式增量上屏）', () {
     Map<String, Object?> fsVideo(String path, {int size = 1}) => <String, Object?>{
           'path': path,

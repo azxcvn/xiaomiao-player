@@ -15,6 +15,8 @@ void main() {
     expect(s.filterMode, FolderFilterMode.none);
     expect(s.blacklistFolders, isEmpty);
     expect(s.whitelistFolders, isEmpty);
+    expect(s.minVideoDurationSeconds, 0);
+    expect(s.minFileSizeBytes, 0);
   });
 
   test('切换 scanNoMedia 与 scanHiddenFolders 并持久化', () async {
@@ -44,6 +46,42 @@ void main() {
 
     await s.setFilterMode(FolderFilterMode.whitelist);
     expect(s.filterMode, FolderFilterMode.whitelist);
+  });
+
+  test('短视频 / 小文件过滤阈值默认不限，设置后持久化', () async {
+    final s = MediaScanSettings.instance;
+    expect(s.minVideoDurationSeconds, 0);
+    expect(s.minFileSizeBytes, 0);
+
+    await s.setMinVideoDurationSeconds(15);
+    await s.setMinFileSizeBytes(1024 * 1024);
+    expect(s.minVideoDurationSeconds, 15);
+    expect(s.minFileSizeBytes, 1024 * 1024);
+
+    // 模拟应用重启
+    s.reset();
+    await s.load();
+    expect(s.minVideoDurationSeconds, 15);
+    expect(s.minFileSizeBytes, 1024 * 1024);
+
+    // 负值按不限处理
+    await s.setMinVideoDurationSeconds(-5);
+    await s.setMinFileSizeBytes(-1);
+    expect(s.minVideoDurationSeconds, 0);
+    expect(s.minFileSizeBytes, 0);
+  });
+
+  test('时长 / 大小过滤：阈值以下过滤，未知时长或大小保留', () async {
+    final s = MediaScanSettings.instance;
+    await s.setMinVideoDurationSeconds(10);
+    await s.setMinFileSizeBytes(1024 * 1024);
+
+    expect(s.isVideoAllowed(durationMs: 9999, size: 2 * 1024 * 1024), isFalse);
+    expect(s.isVideoAllowed(durationMs: 20000, size: 1023 * 1024), isFalse);
+    expect(s.isVideoAllowed(durationMs: 10000, size: 1024 * 1024), isTrue);
+    expect(s.isVideoAllowed(durationMs: 0, size: 0), isTrue);
+    expect(s.isVideoAllowed(durationMs: 0, size: 2 * 1024 * 1024), isTrue);
+    expect(s.isVideoAllowed(durationMs: 20000, size: 0), isTrue);
   });
 
   test('黑名单模式：添加、去重、移除与路径判定', () async {
@@ -148,6 +186,8 @@ void main() {
       'media_scan_filter_mode': 'whitelist',
       'media_scan_whitelist_folders': ['/storage/emulated/0/Anime'],
       'media_scan_no_media': true,
+      'media_scan_min_video_duration_seconds': 30,
+      'media_scan_min_file_size_bytes': 1024,
     });
 
     final unf = MediaScanSettings.unfiltered;
@@ -159,5 +199,8 @@ void main() {
     expect(unf.whitelistFolders, isEmpty);
     expect(unf.blacklistFolders, isEmpty);
     expect(unf.isPathAllowed('/storage/emulated/0/Other/video.mp4'), isTrue);
+    expect(unf.minVideoDurationSeconds, 0);
+    expect(unf.minFileSizeBytes, 0);
+    expect(unf.isVideoAllowed(durationMs: 1000, size: 1), isTrue);
   });
 }

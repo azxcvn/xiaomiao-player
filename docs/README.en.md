@@ -38,7 +38,7 @@
 ## Features
 
 ### Media library / Home
-List and tree browsing modes · MediaStore scanning (including hidden and `.nomedia` directories — [must read](nomedia-scan-notice.md)) · Configurable sorting and fields · Blacklist/whitelist filtering · Pinned folders · Multi-select batch operations · Search · Speed-dial entry · Playback history · Playback progress · Watched threshold · External video intake · Open link
+List and tree browsing modes · MediaStore scanning (including hidden and `.nomedia` directories — [must read](nomedia-scan-notice.md)) · Configurable sorting and fields · Blacklist/whitelist filtering · Short-video and small-file filtering · Pinned folders · Multi-select batch operations · Search · Speed-dial entry · Playback history · Playback progress · Watched threshold · External video intake · Open link
 
 ### Player
 Immersive landscape playback · Portrait player page · Seamless landscape/portrait switching · Double-tap gestures · Horizontal swipe to seek · Vertical swipe gestures · Long-press speed · Pinch to zoom · Progress bar thumbnails · Chapter name chips · Chapter list · Chapter skip · Intro/outro skipping · Anime4K super resolution · Aspect ratio · Decode mode (hardware decoding+ by default) · One-tap restart after changing profiles · Playback diagnostics · Volume boost (up to 200%) · Screenshot · Lock · Picture-in-picture · Dolby Vision guidance · Top info · Custom control bar · Player settings

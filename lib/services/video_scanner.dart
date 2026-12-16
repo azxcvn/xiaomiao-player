@@ -85,6 +85,15 @@ class VideoScanner {
     _fsIndexDirty = true;
   }
 
+  /// 时长 / 大小过滤阈值变化后，直接用现有原始条目重算合并结果并通知页面。
+  ///
+  /// 原始条目（[_baseVideos] / [_fsVideos]）不做时长 / 大小过滤，所以不需要
+  /// 重新查询原生；阈值调低后原来被过滤的条目也能直接回来。
+  static void refilterCached() {
+    if (_cachedVideos == null) return;
+    _rebuildMerged(notify: true);
+  }
+
   /// 声明「文件操作动过这些路径了」：只把改动过的路径（目录则连整棵子树）从补扫
   /// 那份里摘掉，并让下次扫描通知原生优先重扫它们 —— 不整片清空，只有真正改了
   /// 的地方会更新。
@@ -228,6 +237,12 @@ class VideoScanner {
 
     if (isCustomSettings) {
       final videos = <VideoFile>[...mediaStore, ...fromIndex.values];
+      videos.removeWhere(
+        (v) => !settings.isVideoAllowed(
+          durationMs: v.durationMs,
+          size: v.size,
+        ),
+      );
       videos.sort(_byName);
       return videos;
     }
@@ -273,13 +288,22 @@ class VideoScanner {
   ///
   /// [notify] = true 时通知页面重建（增量推送走这条）。
   static void _rebuildMerged({bool notify = false}) {
+    final settings = MediaScanSettings.instance;
     final seen = <String>{};
     final merged = <VideoFile>[];
     for (final v in _baseVideos) {
-      if (seen.add(v.path)) merged.add(v);
+      if (!seen.add(v.path)) continue;
+      if (!settings.isVideoAllowed(durationMs: v.durationMs, size: v.size)) {
+        continue;
+      }
+      merged.add(v);
     }
     for (final v in _fsVideos.values) {
-      if (seen.add(v.path)) merged.add(v);
+      if (!seen.add(v.path)) continue;
+      if (!settings.isVideoAllowed(durationMs: v.durationMs, size: v.size)) {
+        continue;
+      }
+      merged.add(v);
     }
     merged.sort(_byName);
     _cachedVideos = merged;

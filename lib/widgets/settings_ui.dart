@@ -379,6 +379,9 @@ class SettingsRadioTile extends StatelessWidget {
 class SettingsSliderRow extends StatelessWidget {
   final String label;
 
+  /// 标题下的一行说明（可选）
+  final String? subtitle;
+
   /// 右侧读数（如 `1.5x`、`12%`）；调用方负责格式化
   final String display;
   final double value;
@@ -387,15 +390,20 @@ class SettingsSliderRow extends StatelessWidget {
   final int? divisions;
   final ValueChanged<double> onChanged;
 
+  /// 拖动结束的回调（可选）；需要等松手后再持久化时用
+  final ValueChanged<double>? onChangeEnd;
+
   const SettingsSliderRow({
     super.key,
     required this.label,
+    this.subtitle,
     required this.display,
     required this.value,
     required this.min,
     required this.max,
     required this.onChanged,
     this.divisions,
+    this.onChangeEnd,
   });
 
   @override
@@ -407,17 +415,35 @@ class SettingsSliderRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: scheme.onSurface,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: TextStyle(
+                          color: scheme.onSurfaceVariant,
+                          fontSize: 12,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
+              const SizedBox(width: 12),
               Text(
                 display,
                 style: TextStyle(
@@ -437,6 +463,7 @@ class SettingsSliderRow extends StatelessWidget {
               max: max,
               divisions: divisions,
               onChanged: onChanged,
+              onChangeEnd: onChangeEnd,
             ),
           ),
         ],

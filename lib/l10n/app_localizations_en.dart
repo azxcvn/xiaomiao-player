@@ -1070,6 +1070,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mediaScanHiddenFoldersDesc => 'Scan hidden files';
 
   @override
+  String get mediaScanMinDuration => 'Filter short videos';
+
+  @override
+  String get mediaScanMinDurationDesc =>
+      'Ignore videos shorter than the chosen length when scanning';
+
+  @override
+  String get mediaScanMinFileSize => 'Filter small files';
+
+  @override
+  String get mediaScanMinFileSizeDesc =>
+      'Ignore files smaller than the chosen size when scanning';
+
+  @override
+  String get mediaScanNoLimit => 'No limit';
+
+  @override
   String get mediaScanGroupFilterMode => 'Folder filter mode';
 
   @override

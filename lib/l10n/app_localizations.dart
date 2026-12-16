@@ -2091,6 +2091,36 @@ abstract class AppLocalizations {
   /// **'扫描隐藏文件'**
   String get mediaScanHiddenFoldersDesc;
 
+  /// No description provided for @mediaScanMinDuration.
+  ///
+  /// In zh, this message translates to:
+  /// **'过滤短视频'**
+  String get mediaScanMinDuration;
+
+  /// No description provided for @mediaScanMinDurationDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫描时忽略短于所选时长的视频'**
+  String get mediaScanMinDurationDesc;
+
+  /// No description provided for @mediaScanMinFileSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'过滤小文件'**
+  String get mediaScanMinFileSize;
+
+  /// No description provided for @mediaScanMinFileSizeDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫描时忽略小于所选大小的文件'**
+  String get mediaScanMinFileSizeDesc;
+
+  /// No description provided for @mediaScanNoLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'不限'**
+  String get mediaScanNoLimit;
+
   /// No description provided for @mediaScanGroupFilterMode.
   ///
   /// In zh, this message translates to:
