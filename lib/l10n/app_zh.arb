@@ -1826,7 +1826,7 @@
   "@playerButtonSizeHint": {
     "description": "播放器：控制栏按钮大小说明"
   },
-  "playerAddableHint": "点击整个方块即可添加/移除",
+  "playerAddableHint": "下面区域的图标可长按拖拽排序，直接影响更多面板内按钮的先后顺序",
   "@playerAddableHint": {
     "description": "播放器「自定义」：可添加区操作提示"
   },
@@ -1851,7 +1851,7 @@
       }
     }
   },
-  "playerResetControlBar": "重置控制栏",
+  "playerResetControlBar": "重置",
   "@playerResetControlBar": {
     "description": "播放器「编辑控制栏」：重置按钮"
   },
@@ -2107,9 +2107,49 @@
   "@playerNextEpisode": {
     "description": "播放器底栏：下一集按钮"
   },
+  "playerPreviousEpisode": "上一集",
+  "@playerPreviousEpisode": {
+    "description": "播放器：上一集按钮"
+  },
+  "playerCenterButtons": "中央按钮",
+  "@playerCenterButtons": {
+    "description": "播放器「自定义」：中央按钮分组标题"
+  },
+  "playerCenterLeft": "左键",
+  "@playerCenterLeft": {
+    "description": "播放器「自定义」：中央控制簇左键"
+  },
+  "playerCenterRight": "右键",
+  "@playerCenterRight": {
+    "description": "播放器「自定义」：中央控制簇右键"
+  },
+  "playerCenterHidden": "隐藏",
+  "@playerCenterHidden": {
+    "description": "播放器「自定义」：中央左右键隐藏选项"
+  },
+  "playerCenterFixedHint": "中间播放/暂停按钮固定，不可隐藏或替换",
+  "@playerCenterFixedHint": {
+    "description": "播放器「自定义」：中央播放键固定说明"
+  },
+  "playerBottomLeftButton": "左下角按钮",
+  "@playerBottomLeftButton": {
+    "description": "播放器「自定义」：左下角按钮分组标题"
+  },
+  "playerBottomLeftPlayPause": "播放/暂停",
+  "@playerBottomLeftPlayPause": {
+    "description": "播放器「自定义」：左下角按钮可设为播放/暂停"
+  },
   "playerCastSelectScreen": "选择屏幕",
   "@playerCastSelectScreen": {
     "description": "播放器底栏：选择投屏设备"
+  },
+  "playerSeekBackward": "快退",
+  "@playerSeekBackward": {
+    "description": "播放器「自定义」：中央左键快退选项"
+  },
+  "playerSeekForward": "快进",
+  "@playerSeekForward": {
+    "description": "播放器「自定义」：中央右键快进选项"
   },
   "playerSeekBackSeconds": "快退 {seconds} 秒",
   "@playerSeekBackSeconds": {

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
 import 'package:moumou/models/bookmark_entry.dart';
 import 'package:moumou/models/chapter_info.dart';
+import 'package:moumou/models/player_action.dart';
 import 'package:moumou/pages/player/player_metrics.dart';
 import 'package:moumou/pages/player/views/player_chapter_bar.dart';
 import 'package:moumou/pages/player/views/player_danmaku_buttons.dart';
+import 'package:moumou/pages/player/views/player_play_pause_button.dart';
 import 'package:moumou/pages/player/views/player_pressable.dart';
 import 'package:moumou/pages/player/views/player_seek_bar.dart';
 import 'package:moumou/services/player_controls_settings.dart';
@@ -77,6 +79,15 @@ class PlayerBottomBar extends StatelessWidget {
   /// 点击弹幕设置（弹幕开关右侧，与开关间距同右侧簇按钮间距 8）
   final VoidCallback onDanmakuSettingsTap;
 
+  /// 左下角按钮用途：下一集（默认）/ 播放暂停
+  final PlayerBottomLeftAction bottomLeftAction;
+
+  /// 当前播放状态（左下角为播放/暂停时用）
+  final bool playing;
+
+  /// 点击左下角播放/暂停
+  final VoidCallback? onTogglePlay;
+
   const PlayerBottomBar({
     super.key,
     required this.valueMs,
@@ -104,6 +115,9 @@ class PlayerBottomBar extends StatelessWidget {
     required this.danmakuOn,
     required this.onDanmakuToggle,
     required this.onDanmakuSettingsTap,
+    this.bottomLeftAction = PlayerBottomLeftAction.nextEpisode,
+    this.playing = false,
+    this.onTogglePlay,
   });
 
   @override
@@ -114,6 +128,8 @@ class PlayerBottomBar extends StatelessWidget {
     final buttonScale = settings.buttonScale;
     final spacing = settings.buttonSpacingScale;
     final gap = 8.0 * buttonScale * spacing;
+    final bottomLeftIsPlayPause =
+        bottomLeftAction == PlayerBottomLeftAction.playPause;
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -174,22 +190,39 @@ class PlayerBottomBar extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  // 下一集（无兄弟视频时置灰）；48dp 触摸目标与原 IconButton 一致，
-                  // 尺寸随「控制栏按钮大小」缩放
-                  PlayerPressable(
-                    onTap: hasNext ? onNext : null,
-                    child: Tooltip(
-                      message: l10n.playerNextEpisode,
-                      child: Padding(
-                        padding: EdgeInsets.all(8 * buttonScale),
-                        child: MaterialSymbolIcon(
-                          MaterialSymbol.skipNext,
-                          size: 32 * buttonScale,
-                          color: hasNext ? Colors.white : Colors.white38,
+                  if (bottomLeftIsPlayPause)
+                    // 播放/暂停：图标随播放状态形变，尺寸随「控制栏按钮大小」缩放
+                    PlayerPressable(
+                      onTap: onTogglePlay,
+                      child: Tooltip(
+                        message:
+                            playing ? l10n.commonPause : l10n.commonPlay,
+                        child: Padding(
+                          padding: EdgeInsets.all(8 * buttonScale),
+                          child: PlayerPlayPauseButton(
+                            playing: playing,
+                            iconSize: 32 * buttonScale,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    // 下一集（无兄弟视频时置灰）；48dp 触摸目标与原 IconButton
+                    // 一致，尺寸随「控制栏按钮大小」缩放
+                    PlayerPressable(
+                      onTap: hasNext ? onNext : null,
+                      child: Tooltip(
+                        message: l10n.playerNextEpisode,
+                        child: Padding(
+                          padding: EdgeInsets.all(8 * buttonScale),
+                          child: MaterialSymbolIcon(
+                            MaterialSymbol.skipNext,
+                            size: 32 * buttonScale,
+                            color: hasNext ? Colors.white : Colors.white38,
+                          ),
                         ),
                       ),
                     ),
-                  ),
                   const SizedBox(width: 4),
                   // 时间文本：下一集右侧（v3 用户反馈改回此款式），
                   // 点击切换「已播/总时长」⇄「已播/剩余时长」。

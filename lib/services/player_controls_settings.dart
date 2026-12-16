@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:moumou/models/player_action.dart';
 import 'package:moumou/models/player_loop.dart';
@@ -27,6 +28,10 @@ class PlayerControlsSettings extends ChangeNotifier {
   Future<void> ensureLoaded() => _loadFuture ??= load();
 
   static const _keyTopActions = 'player_controls_top_actions';
+  static const _keyMoreActions = 'player_controls_more_actions';
+  static const _keyCenterLeftAction = 'player_controls_center_left_action';
+  static const _keyCenterRightAction = 'player_controls_center_right_action';
+  static const _keyBottomLeftAction = 'player_controls_bottom_left_action';
   static const _keyDoubleTapMode = 'player_controls_double_tap_mode';
   static const _keyProgressLine = 'player_controls_progress_line';
   static const _keyRememberSpeed = 'player_controls_remember_speed';
@@ -151,6 +156,17 @@ class PlayerControlsSettings extends ChangeNotifier {
   static const double watchThresholdStep = 0.05;
 
   List<PlayerTopAction> _topActions = const [];
+
+  /// 「更多」面板中全部动作的顺序（含已放置顶栏的动作，展示时再过滤掉）；
+  /// 未自定义过 = 枚举默认序
+  List<PlayerTopAction> _moreOrder = PlayerTopAction.values;
+
+  PlayerCenterLeftAction _centerLeftAction =
+      PlayerCenterLeftAction.seekBackward;
+  PlayerCenterRightAction _centerRightAction =
+      PlayerCenterRightAction.seekForward;
+  PlayerBottomLeftAction _bottomLeftAction =
+      PlayerBottomLeftAction.nextEpisode;
   DoubleTapMode _doubleTapMode = DoubleTapMode.pause;
   bool _showProgressLine = false;
   bool _rememberSpeed = false;
@@ -255,6 +271,20 @@ class PlayerControlsSettings extends ChangeNotifier {
 
   /// 右上角槽位上已放置的动作（有序，最多 [maxTopActions] 个；空列表 = 槽位全空）
   List<PlayerTopAction> get topActions => List.unmodifiable(_topActions);
+
+  /// 「更多」面板里尚未放置到顶栏的动作，按自定义顺序排列
+  List<PlayerTopAction> get moreActions {
+    final placed = _topActions.toSet();
+    return [
+      for (final a in _moreOrder)
+        if (!placed.contains(a)) a,
+    ];
+  }
+
+  PlayerCenterLeftAction get centerLeftAction => _centerLeftAction;
+  PlayerCenterRightAction get centerRightAction => _centerRightAction;
+  PlayerBottomLeftAction get bottomLeftAction => _bottomLeftAction;
+
   DoubleTapMode get doubleTapMode => _doubleTapMode;
   bool get showProgressLine => _showProgressLine;
   bool get rememberSpeed => _rememberSpeed;
@@ -300,6 +330,27 @@ class PlayerControlsSettings extends ChangeNotifier {
         .whereType<PlayerTopAction>()
         .toList();
     // 空列表是合法状态（槽位全空），不做回退
+    _moreOrder = _normalizeMoreOrder(
+      prefs.getStringList(_keyMoreActions) ?? const [],
+    );
+    final centerLeft = prefs.getInt(_keyCenterLeftAction);
+    if (centerLeft != null &&
+        centerLeft >= 0 &&
+        centerLeft < PlayerCenterLeftAction.values.length) {
+      _centerLeftAction = PlayerCenterLeftAction.values[centerLeft];
+    }
+    final centerRight = prefs.getInt(_keyCenterRightAction);
+    if (centerRight != null &&
+        centerRight >= 0 &&
+        centerRight < PlayerCenterRightAction.values.length) {
+      _centerRightAction = PlayerCenterRightAction.values[centerRight];
+    }
+    final bottomLeft = prefs.getInt(_keyBottomLeftAction);
+    if (bottomLeft != null &&
+        bottomLeft >= 0 &&
+        bottomLeft < PlayerBottomLeftAction.values.length) {
+      _bottomLeftAction = PlayerBottomLeftAction.values[bottomLeft];
+    }
     final mode = prefs.getInt(_keyDoubleTapMode);
     if (mode != null && mode >= 0 && mode < DoubleTapMode.values.length) {
       _doubleTapMode = DoubleTapMode.values[mode];
@@ -400,6 +451,20 @@ class PlayerControlsSettings extends ChangeNotifier {
       3 => (true, true),
       _ => (true, true),
     };
+  }
+
+  /// 读取「更多」面板顺序：只保留合法 id、去重，缺的动作按枚举序补到末尾
+  static List<PlayerTopAction> _normalizeMoreOrder(List<String> ids) {
+    final out = <PlayerTopAction>[];
+    final seen = <PlayerTopAction>{};
+    for (final id in ids) {
+      final action = PlayerTopAction.byId(id);
+      if (action != null && seen.add(action)) out.add(action);
+    }
+    for (final action in PlayerTopAction.values) {
+      if (seen.add(action)) out.add(action);
+    }
+    return out;
   }
 
   Future<void> setDoubleTapMode(DoubleTapMode v) async {
@@ -848,13 +913,70 @@ class PlayerControlsSettings extends ChangeNotifier {
     await _saveTopActions();
   }
 
-  /// 控制栏重置：清空全部槽位（默认状态 = 槽位全空，仅保留「更多」）
+  /// 「更多」面板排序：按展示列表（未放置动作）的新顺序合并回完整顺序，
+  /// 未参与排序的动作（如竖屏过滤掉的横屏专属项）保持原位。
+  Future<void> setMoreOrder(List<PlayerTopAction> ordered) async {
+    await ensureLoaded();
+    final provided = ordered.toSet();
+    if (provided.isEmpty) return;
+    var i = 0;
+    final merged = <PlayerTopAction>[
+      for (final a in _moreOrder)
+        if (provided.contains(a)) ordered[i++] else a,
+    ];
+    if (listEquals(merged, _moreOrder)) return;
+    _moreOrder = merged;
+    notifyListeners();
+    await _saveMoreOrder();
+  }
+
+  Future<void> setCenterLeftAction(PlayerCenterLeftAction v) async {
+    await ensureLoaded();
+    if (_centerLeftAction == v) return;
+    _centerLeftAction = v;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_keyCenterLeftAction, v.index);
+  }
+
+  Future<void> setCenterRightAction(PlayerCenterRightAction v) async {
+    await ensureLoaded();
+    if (_centerRightAction == v) return;
+    _centerRightAction = v;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_keyCenterRightAction, v.index);
+  }
+
+  Future<void> setBottomLeftAction(PlayerBottomLeftAction v) async {
+    await ensureLoaded();
+    if (_bottomLeftAction == v) return;
+    _bottomLeftAction = v;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_keyBottomLeftAction, v.index);
+  }
+
+  /// 控制栏重置：清空全部槽位，「更多」面板顺序与中央/左下按钮配置恢复默认
   Future<void> resetTopActions() async {
     await ensureLoaded();
-    if (_topActions.isEmpty) return;
+    final defaultOrder = PlayerTopAction.values.toList();
+    if (_topActions.isEmpty &&
+        listEquals(_moreOrder, defaultOrder) &&
+        _centerLeftAction == PlayerCenterLeftAction.seekBackward &&
+        _centerRightAction == PlayerCenterRightAction.seekForward &&
+        _bottomLeftAction == PlayerBottomLeftAction.nextEpisode) {
+      return;
+    }
     _topActions = const [];
+    _moreOrder = defaultOrder;
+    _centerLeftAction = PlayerCenterLeftAction.seekBackward;
+    _centerRightAction = PlayerCenterRightAction.seekForward;
+    _bottomLeftAction = PlayerBottomLeftAction.nextEpisode;
     notifyListeners();
     await _saveTopActions();
+    await _saveMoreOrder();
+    await _saveCenterAndBottomActions();
   }
 
   Future<void> _saveTopActions() async {
@@ -865,11 +987,30 @@ class PlayerControlsSettings extends ChangeNotifier {
     );
   }
 
+  Future<void> _saveMoreOrder() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      _keyMoreActions,
+      _moreOrder.map((e) => e.id).toList(),
+    );
+  }
+
+  Future<void> _saveCenterAndBottomActions() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_keyCenterLeftAction, _centerLeftAction.index);
+    await prefs.setInt(_keyCenterRightAction, _centerRightAction.index);
+    await prefs.setInt(_keyBottomLeftAction, _bottomLeftAction.index);
+  }
+
   /// 测试用：恢复默认值（单例在测试间共享，避免状态泄漏）
   @visibleForTesting
   void reset() {
     _loadFuture = null; // 下次 setter 重新触发 load（读当前 mock prefs）
     _topActions = const [];
+    _moreOrder = PlayerTopAction.values;
+    _centerLeftAction = PlayerCenterLeftAction.seekBackward;
+    _centerRightAction = PlayerCenterRightAction.seekForward;
+    _bottomLeftAction = PlayerBottomLeftAction.nextEpisode;
     _doubleTapMode = DoubleTapMode.pause;
     _showProgressLine = false;
     _rememberSpeed = false;

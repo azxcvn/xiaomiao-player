@@ -354,6 +354,133 @@ void main() {
     expect(s.topActions, [PlayerTopAction.subtitle, PlayerTopAction.aspect]);
   });
 
+  test('更多面板：默认按枚举顺序展示未放置动作', () async {
+    final s = PlayerControlsSettings.instance;
+    expect(s.moreActions, PlayerTopAction.values);
+    await s.addTopAction(PlayerTopAction.subtitle);
+    expect(s.moreActions, isNot(contains(PlayerTopAction.subtitle)));
+  });
+
+  test('更多面板：拖动排序持久化，放上顶栏再拿下仍回原位', () async {
+    final s = PlayerControlsSettings.instance;
+    final order = PlayerTopAction.values.toList();
+    final subtitle = order.removeAt(0);
+    order.insert(1, subtitle);
+    await s.setMoreOrder(order);
+    await s.load(); // 模拟重启
+    expect(s.moreActions, order);
+
+    await s.addTopAction(PlayerTopAction.danmaku);
+    expect(s.moreActions, isNot(contains(PlayerTopAction.danmaku)));
+    await s.removeTopAction(PlayerTopAction.danmaku);
+    expect(s.moreActions, order);
+  });
+
+  test('更多面板：只排序展示子集时，未参与的动作保持原位', () async {
+    final s = PlayerControlsSettings.instance;
+    final defaultOrder = PlayerTopAction.values.toList();
+    // 模拟竖屏过滤掉「按钮大小」后，把「弹幕」拖到最前
+    final visible = defaultOrder
+        .where((a) =>
+            a != PlayerTopAction.buttonSize &&
+            a != PlayerTopAction.subtitle)
+        .toList();
+    final reordered = [...visible]
+      ..remove(PlayerTopAction.danmaku)
+      ..insert(0, PlayerTopAction.danmaku);
+    await s.setMoreOrder(reordered);
+    final merged = s.moreActions;
+    expect(
+      merged
+          .where((a) =>
+              a != PlayerTopAction.buttonSize &&
+              a != PlayerTopAction.subtitle)
+          .toList(),
+      reordered,
+    );
+    // 未参与排序（不在展示列表里）的两个动作位置不变
+    expect(
+      merged.indexOf(PlayerTopAction.subtitle),
+      defaultOrder.indexOf(PlayerTopAction.subtitle),
+    );
+    expect(
+      merged.indexOf(PlayerTopAction.buttonSize),
+      defaultOrder.indexOf(PlayerTopAction.buttonSize),
+    );
+  });
+
+  test('重置控制栏：清空顶栏并恢复更多面板默认顺序', () async {
+    final s = PlayerControlsSettings.instance;
+    final order = PlayerTopAction.values.toList();
+    final subtitle = order.removeAt(0);
+    order.insert(1, subtitle);
+    await s.setMoreOrder(order);
+    await s.addTopAction(PlayerTopAction.subtitle);
+    await s.resetTopActions();
+    expect(s.topActions, isEmpty);
+    expect(s.moreActions, PlayerTopAction.values);
+  });
+
+  test('更多面板顺序：忽略非法/重复 id，缺失动作按枚举序补到末尾', () async {
+    SharedPreferences.setMockInitialValues({
+      'player_controls_more_actions': [
+        'sleep',
+        'bogus',
+        'sleep',
+        'subtitle',
+      ],
+    });
+    final s = PlayerControlsSettings.instance;
+    await s.load();
+    final more = s.moreActions;
+    expect(more[0], PlayerTopAction.sleep);
+    expect(more[1], PlayerTopAction.subtitle);
+    expect(more.length, PlayerTopAction.values.length);
+    expect(more.toSet(), PlayerTopAction.values.toSet());
+  });
+
+  test('中央/左下按钮：默认快退/快进与下一集', () {
+    final s = PlayerControlsSettings.instance;
+    expect(s.centerLeftAction, PlayerCenterLeftAction.seekBackward);
+    expect(s.centerRightAction, PlayerCenterRightAction.seekForward);
+    expect(s.bottomLeftAction, PlayerBottomLeftAction.nextEpisode);
+  });
+
+  test('中央/左下按钮：设置并持久化（模拟重启）', () async {
+    final s = PlayerControlsSettings.instance;
+    await s.setCenterLeftAction(PlayerCenterLeftAction.previousEpisode);
+    await s.setCenterRightAction(PlayerCenterRightAction.hidden);
+    await s.setBottomLeftAction(PlayerBottomLeftAction.playPause);
+    await s.load();
+    expect(s.centerLeftAction, PlayerCenterLeftAction.previousEpisode);
+    expect(s.centerRightAction, PlayerCenterRightAction.hidden);
+    expect(s.bottomLeftAction, PlayerBottomLeftAction.playPause);
+  });
+
+  test('中央/左下按钮：非法持久化值回落默认', () async {
+    SharedPreferences.setMockInitialValues({
+      'player_controls_center_left_action': 99,
+      'player_controls_center_right_action': -1,
+      'player_controls_bottom_left_action': 2,
+    });
+    final s = PlayerControlsSettings.instance;
+    await s.load();
+    expect(s.centerLeftAction, PlayerCenterLeftAction.seekBackward);
+    expect(s.centerRightAction, PlayerCenterRightAction.seekForward);
+    expect(s.bottomLeftAction, PlayerBottomLeftAction.nextEpisode);
+  });
+
+  test('重置控制栏：中央/左下按钮一起恢复默认', () async {
+    final s = PlayerControlsSettings.instance;
+    await s.setCenterLeftAction(PlayerCenterLeftAction.hidden);
+    await s.setCenterRightAction(PlayerCenterRightAction.nextEpisode);
+    await s.setBottomLeftAction(PlayerBottomLeftAction.playPause);
+    await s.resetTopActions();
+    expect(s.centerLeftAction, PlayerCenterLeftAction.seekBackward);
+    expect(s.centerRightAction, PlayerCenterRightAction.seekForward);
+    expect(s.bottomLeftAction, PlayerBottomLeftAction.nextEpisode);
+  });
+
   test('书签标记开关：默认开启、独立于章节开关、可持久化', () async {
     final s = PlayerControlsSettings.instance;
     await s.setShowChapterProgress(false);

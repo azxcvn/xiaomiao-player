@@ -1,18 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:moumou/l10n/app_localizations.dart';
+import 'package:moumou/models/player_action.dart';
 import 'package:moumou/pages/player/views/player_play_pause_button.dart';
 import 'package:moumou/pages/player/views/player_pressable.dart';
 import 'package:moumou/widgets/material_symbol_icon.dart';
 
-/// 中央控制簇：快退 - 播放/暂停 - 快进（对称三键）。
-/// 快进/快退使用双三角图标（fast_rewind / fast_forward），贴住大播放键，
-/// 拇指横屏自然覆盖；三键均带按压缩放反馈。
+/// 中央控制簇：左键 - 播放/暂停 - 右键（对称三键）。
+///
+/// 左右键可按设置换成快退/上一集与快进/下一集，也可隐藏；
+/// 隐藏时保留占位，保证中间播放键始终在屏幕正中。
+/// **中间播放/暂停键固定**，不参与隐藏/替换。
 class PlayerCenterCluster extends StatelessWidget {
   final int seekSeconds;
   final bool playing;
   final VoidCallback onSeekBackward;
   final VoidCallback onSeekForward;
   final VoidCallback onTogglePlay;
+  final PlayerCenterLeftAction leftAction;
+  final PlayerCenterRightAction rightAction;
+  final VoidCallback? onPreviousEpisode;
+  final VoidCallback? onNextEpisode;
+  final bool hasPrevious;
+  final bool hasNext;
 
   const PlayerCenterCluster({
     super.key,
@@ -21,6 +30,12 @@ class PlayerCenterCluster extends StatelessWidget {
     required this.onSeekBackward,
     required this.onSeekForward,
     required this.onTogglePlay,
+    this.leftAction = PlayerCenterLeftAction.seekBackward,
+    this.rightAction = PlayerCenterRightAction.seekForward,
+    this.onPreviousEpisode,
+    this.onNextEpisode,
+    this.hasPrevious = false,
+    this.hasNext = false,
   });
 
   @override
@@ -29,39 +44,85 @@ class PlayerCenterCluster extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // 48dp 触摸目标与原 IconButton 一致
-        PlayerPressable(
-          onTap: onSeekBackward,
-          child: Tooltip(
-            message: l10n.playerSeekBackSeconds(seekSeconds),
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: const MaterialSymbolIcon(
-                MaterialSymbol.fastRewind,
-                color: Colors.white,
-                size: 40,
-              ),
-            ),
-          ),
-        ),
+        _buildLeft(l10n),
         const SizedBox(width: 24),
         _BigPlayPauseButton(playing: playing, onPressed: onTogglePlay),
         const SizedBox(width: 24),
-        PlayerPressable(
+        _buildRight(l10n),
+      ],
+    );
+  }
+
+  Widget _buildLeft(AppLocalizations l10n) {
+    switch (leftAction) {
+      case PlayerCenterLeftAction.seekBackward:
+        return _SideButton(
+          // 48dp 触摸目标与原 IconButton 一致
+          onTap: onSeekBackward,
+          icon: MaterialSymbol.fastRewind,
+          tooltip: l10n.playerSeekBackSeconds(seekSeconds),
+        );
+      case PlayerCenterLeftAction.previousEpisode:
+        final enabled = hasPrevious && onPreviousEpisode != null;
+        return _SideButton(
+          onTap: enabled ? onPreviousEpisode : null,
+          icon: MaterialSymbol.skipPrevious,
+          tooltip: l10n.playerPreviousEpisode,
+        );
+      case PlayerCenterLeftAction.hidden:
+        return const SizedBox(width: 48);
+    }
+  }
+
+  Widget _buildRight(AppLocalizations l10n) {
+    switch (rightAction) {
+      case PlayerCenterRightAction.seekForward:
+        return _SideButton(
           onTap: onSeekForward,
-          child: Tooltip(
-            message: l10n.playerSeekForwardSeconds(seekSeconds),
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: const MaterialSymbolIcon(
-                MaterialSymbol.fastForward,
-                color: Colors.white,
-                size: 40,
-              ),
-            ),
+          icon: MaterialSymbol.fastForward,
+          tooltip: l10n.playerSeekForwardSeconds(seekSeconds),
+        );
+      case PlayerCenterRightAction.nextEpisode:
+        final enabled = hasNext && onNextEpisode != null;
+        return _SideButton(
+          onTap: enabled ? onNextEpisode : null,
+          icon: MaterialSymbol.skipNext,
+          tooltip: l10n.playerNextEpisode,
+        );
+      case PlayerCenterRightAction.hidden:
+        return const SizedBox(width: 48);
+    }
+  }
+}
+
+/// 左右小键：固定 48dp 宽（40 图标 + 4×2 内边距）。
+/// 不可用时图标置灰、点击无响应；占位宽度不变，保证整体对称。
+class _SideButton extends StatelessWidget {
+  final VoidCallback? onTap;
+  final MaterialSymbol icon;
+  final String tooltip;
+
+  const _SideButton({
+    required this.onTap,
+    required this.icon,
+    required this.tooltip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PlayerPressable(
+      onTap: onTap,
+      child: Tooltip(
+        message: tooltip,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: MaterialSymbolIcon(
+            icon,
+            color: onTap == null ? Colors.white38 : Colors.white,
+            size: 40,
           ),
         ),
-      ],
+      ),
     );
   }
 }

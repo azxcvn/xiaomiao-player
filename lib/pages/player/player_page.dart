@@ -262,6 +262,14 @@ class _PlayerPageState extends State<PlayerPage>
     _playlistNotifier,
     _biliSort,
     BookmarkService.instance,
+    _settings,
+  ]);
+
+  /// 中央控制簇监听：中央按钮用途（设置）+ 上一集/下一集可用态
+  late final Listenable _centerClusterListenable = Listenable.merge([
+    _settings,
+    _playlistNotifier,
+    _biliSort,
   ]);
 
   /// 章节状态跟踪器（工作.md 章节功能）：读取章节与跳过片段、跟踪当前
@@ -535,6 +543,17 @@ class _PlayerPageState extends State<PlayerPage>
     if (list.isEmpty) return false;
     final idx = list.indexWhere((v) => v.path == _playlistKey);
     return idx >= 0 && idx < list.length - 1;
+  }
+
+  /// 是否存在「上一集」（规则与 [_hasNext] 对称）
+  bool get _hasPrevious {
+    if (_biliMedia != null) {
+      return _biliIndex > 0;
+    }
+    final list = _playlist;
+    if (list.isEmpty) return false;
+    final idx = list.indexWhere((v) => v.path == _playlistKey);
+    return idx > 0;
   }
 
   /// 是否有可循环的播放列表（EOF「列表循环」判定用，两种来源合并）
@@ -2090,6 +2109,24 @@ class _PlayerPageState extends State<PlayerPage>
     await _switchToVideo(next);
   }
 
+  /// 「上一集」：与 [_playNext] 对称，本地/网络走播放列表，B 站走剧集列表。
+  Future<void> _playPrevious() async {
+    if (_biliMedia != null) {
+      final items = _biliItems;
+      final idx = _biliIndex;
+      if (idx <= 0) return;
+      await _switchToBiliEpisode(items[idx - 1]);
+      return;
+    }
+    final list = _playlist;
+    if (list.isEmpty) return;
+    final key = _playlistKey;
+    final idx = list.indexWhere((v) => v.path == key);
+    if (idx <= 0) return;
+    final previous = list[idx - 1];
+    await _switchToVideo(previous);
+  }
+
   /// 列表循环：回到播放列表第一集（B 站番剧回到第一集）。
   Future<void> _playFirst() async {
     if (_biliMedia != null) {
@@ -2491,9 +2528,7 @@ class _PlayerPageState extends State<PlayerPage>
         listenable: _settings,
         builder: (context, _) {
           final l10n = AppLocalizations.of(context);
-          final notPlaced = PlayerTopAction.values
-              .where((a) => !_settings.topActions.contains(a))
-              .toList();
+          final notPlaced = _settings.moreActions;
           // 整页一个滚动视图（标题 + 网格一起滚）：网格自身不再限高，
           // 避免出现「只有网格那一小块能滑」的局促滚动区
           return SingleChildScrollView(
@@ -4236,6 +4271,9 @@ class _PlayerPageState extends State<PlayerPage>
                                 danmakuOn: _danmakuController.danmakuOn,
                                 onDanmakuToggle: _toggleDanmaku,
                                 onDanmakuSettingsTap: _openDanmakuSettingsPanel,
+                                bottomLeftAction: _settings.bottomLeftAction,
+                                playing: _playing,
+                                onTogglePlay: _togglePlay,
                               ),
                             ),
                           ),
@@ -4269,13 +4307,22 @@ class _PlayerPageState extends State<PlayerPage>
                   ignoring: !_controlsVisible || _locked,
                   child: FadeTransition(
                     opacity: _controlsController,
-                    child: Center(
-                      child: PlayerCenterCluster(
-                        seekSeconds: _settings.seekSeconds,
-                        playing: _playing,
-                        onSeekBackward: () => _seekBy(-_settings.seekSeconds),
-                        onSeekForward: () => _seekBy(_settings.seekSeconds),
-                        onTogglePlay: _togglePlay,
+                    child: ListenableBuilder(
+                      listenable: _centerClusterListenable,
+                      builder: (context, _) => Center(
+                        child: PlayerCenterCluster(
+                          seekSeconds: _settings.seekSeconds,
+                          playing: _playing,
+                          leftAction: _settings.centerLeftAction,
+                          rightAction: _settings.centerRightAction,
+                          hasPrevious: _hasPrevious,
+                          hasNext: _hasNext,
+                          onSeekBackward: () => _seekBy(-_settings.seekSeconds),
+                          onSeekForward: () => _seekBy(_settings.seekSeconds),
+                          onPreviousEpisode: _playPrevious,
+                          onNextEpisode: _playNext,
+                          onTogglePlay: _togglePlay,
+                        ),
                       ),
                     ),
                   ),

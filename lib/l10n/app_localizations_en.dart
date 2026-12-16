@@ -2176,7 +2176,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Affects the size and spacing of landscape control bar buttons only';
 
   @override
-  String get playerAddableHint => 'Tap a tile to add or remove it';
+  String get playerAddableHint =>
+      'Long-press and drag the icons below to reorder the buttons in the More panel';
 
   @override
   String get playerActionsEnabledHint =>
@@ -2200,7 +2201,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get playerResetControlBar => 'Reset control bar';
+  String get playerResetControlBar => 'Reset';
 
   @override
   String get playerDanmakuNetwork => 'Online danmaku';
@@ -2407,7 +2408,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerNextEpisode => 'Next episode';
 
   @override
+  String get playerPreviousEpisode => 'Previous episode';
+
+  @override
+  String get playerCenterButtons => 'Center buttons';
+
+  @override
+  String get playerCenterLeft => 'Left';
+
+  @override
+  String get playerCenterRight => 'Right';
+
+  @override
+  String get playerCenterHidden => 'Hidden';
+
+  @override
+  String get playerCenterFixedHint =>
+      'The center play/pause button is fixed and can\'t be hidden or replaced';
+
+  @override
+  String get playerBottomLeftButton => 'Bottom-left button';
+
+  @override
+  String get playerBottomLeftPlayPause => 'Play/Pause';
+
+  @override
   String get playerCastSelectScreen => 'Choose a screen';
+
+  @override
+  String get playerSeekBackward => 'Rewind';
+
+  @override
+  String get playerSeekForward => 'Forward';
 
   @override
   String playerSeekBackSeconds(int seconds) {

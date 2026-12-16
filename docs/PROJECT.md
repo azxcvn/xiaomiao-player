@@ -281,7 +281,7 @@ lib/
 │   │   └── views/             # 播放页专属控制组件
 │   │       ├── player_top_bar.dart        # 顶栏：返回 + 标题 + 5 槽位 + 更多
 │   │       ├── player_status_bar.dart     # 顶部信息行：时间/电量 + 网速胶囊/数据类型
-│   │       ├── player_center_cluster.dart # 中央簇：快退/播放暂停/快进
+│   │       ├── player_center_cluster.dart # 中央簇：左键（快退/上一集/隐藏）/ 固定播放暂停 / 右键（快进/下一集/隐藏）
 │   │       ├── player_danmaku_layer.dart  # 弹幕渲染层（canvas_danmaku 封装）
 │   │       ├── player_danmaku_buttons.dart# 弹幕开关/设置按钮组
 │   │       ├── player_danmaku_panel.dart  # 弹幕二级界面（本地/网络/自动匹配/设置）
@@ -311,7 +311,7 @@ lib/
 │   │       ├── player_post_process_panel.dart      # 后处理面板（基础调节 + 风格化效果）
 │   │       ├── player_decode_panel.dart          # 解码面板
 │   │       ├── player_diagnostics_panel.dart     # 播放诊断面板
-│   │       ├── player_customize_panel.dart        # 「自定义」控制栏页（预览条 + 可添加网格 + 重置）
+│   │       ├── player_customize_panel.dart        # 「自定义」控制栏页（顶栏槽位 + 更多顺序 + 中央/左下按钮 + 重置）
 │   │       ├── player_action_grid.dart            # 控制栏自定义网格（网格项 / 紧凑网格 / 5 格预览条）
 │   │       ├── player_button_size_panel.dart      # 控制栏按钮大小面板（0.8–1.4，拖动时其余内容淡出）
 │   │       ├── player_play_pause_button.dart  # 播放/暂停图标形变动画

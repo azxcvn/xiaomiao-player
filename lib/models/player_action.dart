@@ -133,3 +133,42 @@ enum PlayerTopAction {
     return null;
   }
 }
+
+/// 播放器中央控制簇左键的用途。
+///
+/// **声明序即持久化语义**（按 index 存），不许调整。
+enum PlayerCenterLeftAction {
+  /// 快退（时长跟随「快进/快退时长」设置）
+  seekBackward,
+
+  /// 上一集（无上一集时置灰）
+  previousEpisode,
+
+  /// 隐藏；保留占位，中间播放键仍居中
+  hidden,
+}
+
+/// 播放器中央控制簇右键的用途。
+///
+/// **声明序即持久化语义**（按 index 存），不许调整。
+enum PlayerCenterRightAction {
+  /// 快进（时长跟随「快进/快退时长」设置）
+  seekForward,
+
+  /// 下一集（无下一集时置灰）
+  nextEpisode,
+
+  /// 隐藏；保留占位，中间播放键仍居中
+  hidden,
+}
+
+/// 播放器左下角按钮的用途。
+///
+/// **声明序即持久化语义**（按 index 存），不许调整。
+enum PlayerBottomLeftAction {
+  /// 下一集（默认）
+  nextEpisode,
+
+  /// 播放/暂停
+  playPause,
+}

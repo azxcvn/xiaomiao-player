@@ -24,6 +24,8 @@ class _CacheManagementPageState extends State<CacheManagementPage> {
   /// 各类别图标（服务层不依赖 UI，图标放页面层）
   static const _icons = <String, MaterialSymbol>{
     'listThumbs': MaterialSymbol.videoLibrary,
+    'networkDanmaku': MaterialSymbol.chat,
+    'biliCovers': MaterialSymbol.image,
     'other': MaterialSymbol.folderZip,
   };
 

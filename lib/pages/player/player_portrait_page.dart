@@ -341,6 +341,14 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
     widget.playlistListenable,
     widget.biliSortListenable,
     BookmarkService.instance,
+    _settings,
+  ]);
+
+  /// 中央控制簇监听：中央按钮用途（设置）+ 上一集/下一集可用态
+  late final Listenable _centerClusterListenable = Listenable.merge([
+    _settings,
+    widget.playlistListenable,
+    widget.biliSortListenable,
   ]);
 
   /// 章节状态跟踪器（工作.md 章节功能）：优先共享横屏页实例
@@ -483,6 +491,17 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
     if (list.isEmpty) return false;
     final idx = list.indexWhere((v) => v.path == _playlistKey);
     return idx >= 0 && idx < list.length - 1;
+  }
+
+  /// 是否存在「上一集」（规则与 [_hasNext] 对称）
+  bool get _hasPrevious {
+    if (widget.biliPlaylist != null) {
+      return _biliIndex > 0;
+    }
+    final list = _playlist;
+    if (list.isEmpty) return false;
+    final idx = list.indexWhere((v) => v.path == _playlistKey);
+    return idx > 0;
   }
 
   /// 当前排序下的剧集顺序（横屏页持有排序状态，本页读同一份）。
@@ -1054,6 +1073,24 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
     if (idx < 0 || idx >= list.length - 1) return;
     final next = list[idx + 1];
     await _switchToVideo(next);
+  }
+
+  /// 「上一集」：与 [_playNext] 对称；网络与 B 站切集仍交给横屏页执行。
+  Future<void> _playPrevious() async {
+    if (widget.biliPlaylist != null) {
+      final items = _biliItems;
+      final idx = _biliIndex;
+      if (idx <= 0) return;
+      await _switchToBiliEpisode(items[idx - 1]);
+      return;
+    }
+    final list = _playlist;
+    if (list.isEmpty) return;
+    final key = _playlistKey;
+    final idx = list.indexWhere((v) => v.path == key);
+    if (idx <= 0) return;
+    final previous = list[idx - 1];
+    await _switchToVideo(previous);
   }
 
   /// 列表切集统一入口（面板点击 / 下一集 / 列表循环共用）：
@@ -1666,9 +1703,8 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
         listenable: _settings,
         builder: (context, _) {
           final l10n = AppLocalizations.of(context);
-          final notPlaced = PlayerTopAction.values
-              .where((a) =>
-                  !_settings.topActions.contains(a) && !a.landscapeOnly)
+          final notPlaced = _settings.moreActions
+              .where((a) => !a.landscapeOnly)
               .toList();
           // 整页一个滚动视图（标题 + 网格一起滚）：网格自身不再限高，
           // 避免出现「只有网格那一小块能滑」的局促滚动区
@@ -2754,13 +2790,24 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
                     child: AnimatedOpacity(
                       opacity: _controlsVisible ? 1 : 0,
                       duration: _controlsFadeDuration,
-                      child: Center(
-                        child: PlayerCenterCluster(
-                          seekSeconds: _settings.seekSeconds,
-                          playing: _playing,
-                          onSeekBackward: () => _seekBy(-_settings.seekSeconds),
-                          onSeekForward: () => _seekBy(_settings.seekSeconds),
-                          onTogglePlay: _togglePlay,
+                      child: ListenableBuilder(
+                        listenable: _centerClusterListenable,
+                        builder: (context, _) => Center(
+                          child: PlayerCenterCluster(
+                            seekSeconds: _settings.seekSeconds,
+                            playing: _playing,
+                            leftAction: _settings.centerLeftAction,
+                            rightAction: _settings.centerRightAction,
+                            hasPrevious: _hasPrevious,
+                            hasNext: _hasNext,
+                            onSeekBackward: () =>
+                                _seekBy(-_settings.seekSeconds),
+                            onSeekForward: () =>
+                                _seekBy(_settings.seekSeconds),
+                            onPreviousEpisode: _playPrevious,
+                            onNextEpisode: _playNext,
+                            onTogglePlay: _togglePlay,
+                          ),
                         ),
                       ),
                     ),
@@ -2899,6 +2946,9 @@ class _PlayerPortraitPageState extends State<PlayerPortraitPage>
                                 onDanmakuToggle: _toggleDanmaku,
                                 onDanmakuSettingsTap:
                                     _openDanmakuSettingsPanel,
+                                bottomLeftAction: _settings.bottomLeftAction,
+                                playing: _playing,
+                                onTogglePlay: () => unawaited(_togglePlay()),
                               ),
                             ),
                           ),

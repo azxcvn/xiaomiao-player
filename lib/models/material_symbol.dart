@@ -131,6 +131,7 @@ enum MaterialSymbol {
   settings('settings'),
   settingsBackupRestore('settings_backup_restore'),
   skipNext('skip_next'),
+  skipPrevious('skip_previous'),
   smartphone('smartphone'),
   sort('sort'),
   speed('speed'),

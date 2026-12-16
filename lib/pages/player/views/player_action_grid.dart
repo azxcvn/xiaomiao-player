@@ -2,6 +2,7 @@
 /// - [PlayerActionGridTile]：网格项 = 圆角方底（只比图标大一圈）+ 图标 +
 ///   名称（在下方，不占底衬）；
 /// - [PlayerActionGrid]：紧凑网格（每行 3–4 个，按可用宽度自动定列数）；
+/// - [PlayerActionReorderGrid]：同款网格，长按拖动可排序（「自定义」页用）；
 /// - [PlayerActionPreviewRow]：控制栏 5 格预览条（已选动作，长按拖动排序 +
 ///   右上角 ✕ 移除 + 空槽框提示）；
 /// - [PlayerPanelSectionLabel]：面板内的小节标题（原横竖屏各一份，现统一）。
@@ -182,6 +183,161 @@ class PlayerActionGrid extends StatelessWidget {
     );
     if (height == null) return child;
     return SizedBox(height: height, child: child);
+  }
+}
+
+/// 可长按拖动排序的动作网格（「自定义」页的可添加区用）。
+///
+/// 点按仍由 [tileBuilder] 生成的方块自己处理（添加到顶栏），长按拖动改顺序。
+/// 与 [PlayerActionGrid] 同一套列数/格子尺寸算法；网格自身不滚动，
+/// 因此不需要拖到边缘自动滚动，直接用 [LongPressDraggable] + [DragTarget]：
+/// 拖到目标格子上松手，被拖的动作占据目标格子原来的位置，其余格子顺次让位。
+class PlayerActionReorderGrid extends StatefulWidget {
+  final List<PlayerTopAction> actions;
+
+  /// 生成单个格子。[feedback] 为 true 时是拖动中的浮层副本，
+  /// 不能挂 GlobalKey、点击回调（否则与网格里的原件冲突/重复触发）。
+  final Widget Function(
+    PlayerTopAction action,
+    double width,
+    double height,
+    bool feedback,
+  ) tileBuilder;
+
+  final ValueChanged<List<PlayerTopAction>> onReorder;
+
+  const PlayerActionReorderGrid({
+    super.key,
+    required this.actions,
+    required this.tileBuilder,
+    required this.onReorder,
+  });
+
+  @override
+  State<PlayerActionReorderGrid> createState() =>
+      _PlayerActionReorderGridState();
+}
+
+class _PlayerActionReorderGridState extends State<PlayerActionReorderGrid> {
+  /// 正在拖动的动作（原件变淡）
+  PlayerTopAction? _dragging;
+
+  /// 当前悬停的目标格下标（高亮提示会落到哪）
+  int? _hoverIndex;
+
+  void _moveTo(PlayerTopAction action, int targetIndex) {
+    final from = widget.actions.indexOf(action);
+    if (from < 0 || from == targetIndex) return;
+    final next = [...widget.actions];
+    next.removeAt(from);
+    next.insert(targetIndex, action);
+    widget.onReorder(next);
+  }
+
+  void _clearDrag() {
+    if (!mounted) return;
+    if (_dragging == null && _hoverIndex == null) return;
+    setState(() {
+      _dragging = null;
+      _hoverIndex = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        final m = playerActionGridMetrics(width);
+        return GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: m.columns,
+          padding: const EdgeInsets.symmetric(
+            horizontal: _kGridHPadding,
+            vertical: _kGridVPadding,
+          ),
+          mainAxisSpacing: _kGridMainSpacing,
+          crossAxisSpacing: _kGridCrossSpacing,
+          childAspectRatio: m.tileWidth / m.tileHeight,
+          children: [
+            for (var i = 0; i < widget.actions.length; i++)
+              _buildSlot(i, m.tileWidth, m.tileHeight),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildSlot(int index, double tileWidth, double tileHeight) {
+    final action = widget.actions[index];
+    final dragging = _dragging == action;
+    final hovered = _hoverIndex == index && _dragging != null && !dragging;
+    Widget tile = Opacity(
+      opacity: dragging ? 0.35 : 1,
+      child: widget.tileBuilder(action, tileWidth, tileHeight, false),
+    );
+    if (hovered) {
+      tile = DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: tile,
+      );
+    }
+    return DragTarget<PlayerTopAction>(
+      onWillAcceptWithDetails: (details) {
+        if (details.data == action) return false;
+        if (_hoverIndex != index) {
+          setState(() => _hoverIndex = index);
+        }
+        return true;
+      },
+      onLeave: (_) {
+        if (_hoverIndex == index) {
+          setState(() => _hoverIndex = null);
+        }
+      },
+      onAcceptWithDetails: (details) {
+        setState(() => _hoverIndex = null);
+        _moveTo(details.data, index);
+      },
+      builder: (context, _, _) => LongPressDraggable<PlayerTopAction>(
+        data: action,
+        onDragStarted: () => setState(() => _dragging = action),
+        onDragEnd: (_) => _clearDrag(),
+        feedback: IgnorePointer(
+          child: Material(
+            color: Colors.transparent,
+            child: SizedBox(
+              width: tileWidth,
+              height: tileHeight,
+              child: Transform.scale(
+                scale: 1.08,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: widget.tileBuilder(action, tileWidth, tileHeight, true),
+                ),
+              ),
+            ),
+          ),
+        ),
+        child: tile,
+      ),
+    );
   }
 }
 

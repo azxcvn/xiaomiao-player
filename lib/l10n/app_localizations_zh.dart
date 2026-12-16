@@ -2091,7 +2091,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playerButtonSizeHint => '只影响横屏控制栏（顶栏 / 底栏）按钮的尺寸与间距';
 
   @override
-  String get playerAddableHint => '点击整个方块即可添加/移除';
+  String get playerAddableHint => '下面区域的图标可长按拖拽排序，直接影响更多面板内按钮的先后顺序';
 
   @override
   String get playerActionsEnabledHint => '已启用（长按拖拽排序）';
@@ -2113,7 +2113,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get playerResetControlBar => '重置控制栏';
+  String get playerResetControlBar => '重置';
 
   @override
   String get playerDanmakuNetwork => '网络弹幕';
@@ -2309,7 +2309,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playerNextEpisode => '下一集';
 
   @override
+  String get playerPreviousEpisode => '上一集';
+
+  @override
+  String get playerCenterButtons => '中央按钮';
+
+  @override
+  String get playerCenterLeft => '左键';
+
+  @override
+  String get playerCenterRight => '右键';
+
+  @override
+  String get playerCenterHidden => '隐藏';
+
+  @override
+  String get playerCenterFixedHint => '中间播放/暂停按钮固定，不可隐藏或替换';
+
+  @override
+  String get playerBottomLeftButton => '左下角按钮';
+
+  @override
+  String get playerBottomLeftPlayPause => '播放/暂停';
+
+  @override
   String get playerCastSelectScreen => '选择屏幕';
+
+  @override
+  String get playerSeekBackward => '快退';
+
+  @override
+  String get playerSeekForward => '快进';
 
   @override
   String playerSeekBackSeconds(int seconds) {
@@ -7550,7 +7580,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get playerButtonSizeHint => '只影響橫屏控制列（頂列 / 底列）按鈕的尺寸與間距';
 
   @override
-  String get playerAddableHint => '點擊整個方塊即可新增/移除';
+  String get playerAddableHint => '下面區域的圖示可長按拖曳排序，直接影響更多面板內按鈕的先後順序';
 
   @override
   String get playerActionsEnabledHint => '已啟用（長按拖曳排序）';
@@ -7572,7 +7602,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get playerResetControlBar => '重設控制列';
+  String get playerResetControlBar => '重設';
 
   @override
   String get playerDanmakuNetwork => '網路彈幕';
@@ -7768,7 +7798,37 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get playerNextEpisode => '下一集';
 
   @override
+  String get playerPreviousEpisode => '上一集';
+
+  @override
+  String get playerCenterButtons => '中央按鈕';
+
+  @override
+  String get playerCenterLeft => '左鍵';
+
+  @override
+  String get playerCenterRight => '右鍵';
+
+  @override
+  String get playerCenterHidden => '隱藏';
+
+  @override
+  String get playerCenterFixedHint => '中間播放/暫停按鈕固定，不可隱藏或替換';
+
+  @override
+  String get playerBottomLeftButton => '左下角按鈕';
+
+  @override
+  String get playerBottomLeftPlayPause => '播放/暫停';
+
+  @override
   String get playerCastSelectScreen => '選擇螢幕';
+
+  @override
+  String get playerSeekBackward => '倒轉';
+
+  @override
+  String get playerSeekForward => '快轉';
 
   @override
   String playerSeekBackSeconds(int seconds) {

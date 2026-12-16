@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moumou/models/player_action.dart';
 import 'package:moumou/pages/player/player_metrics.dart';
+import 'package:moumou/pages/player/views/player_play_pause_button.dart';
 import 'package:moumou/pages/player/views/player_seek_bar.dart';
 import 'package:moumou/pages/player/views/player_seek_bar_painter.dart';
 import 'package:moumou/pages/player/views/portrait_player_bottom_bar.dart';
@@ -24,7 +26,14 @@ void main() {
         (widget) => widget is MaterialSymbolIcon && widget.symbol == symbol,
       );
 
-  Widget buildBar({String? chapterName, bool danmakuOn = true}) {
+  Widget buildBar({
+    String? chapterName,
+    bool danmakuOn = true,
+    PlayerBottomLeftAction bottomLeftAction =
+        PlayerBottomLeftAction.nextEpisode,
+    bool playing = false,
+    VoidCallback? onTogglePlay,
+  }) {
     return MaterialApp(
       locale: kTestLocaleZh,
       localizationsDelegates: kTestLocalizationDelegates,
@@ -51,6 +60,9 @@ void main() {
           danmakuOn: danmakuOn,
           onDanmakuToggle: () {},
           onDanmakuSettingsTap: () {},
+          bottomLeftAction: bottomLeftAction,
+          playing: playing,
+          onTogglePlay: onTogglePlay,
         ),
       ),
     );
@@ -180,5 +192,58 @@ void main() {
     expect(tester.takeException(), isNull);
     // 时间文本仍在（Flexible + ellipsis 不丢组件）
     expect(find.text('00:01 / 00:10'), findsOneWidget);
+  });
+
+  testWidgets('左下角可切换为播放/暂停：图标、提示与点击行为', (tester) async {
+    var toggled = 0;
+    var next = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: kTestLocaleZh,
+        localizationsDelegates: kTestLocalizationDelegates,
+        supportedLocales: kTestSupportedLocales,
+        home: Scaffold(
+          body: PortraitPlayerBottomBar(
+            valueMs: 1000,
+            maxMs: 10000,
+            onSeekChanged: (_) {},
+            onSeekEnd: (_) {},
+            hasNext: true,
+            onNext: () => next++,
+            timeText: '00:01 / 00:10',
+            onTimeTap: () {},
+            onSpeedTap: () {},
+            showSpeedButtonBackground: false,
+            superResolutionLabel: '超分辨率',
+            onSuperResolutionTap: () {},
+            onScreenSwitchTap: () {},
+            showScreenSwitchBackground: false,
+            onPlaylistTap: () {},
+            danmakuOn: true,
+            onDanmakuToggle: () {},
+            onDanmakuSettingsTap: () {},
+            bottomLeftAction: PlayerBottomLeftAction.playPause,
+            playing: true,
+            onTogglePlay: () => toggled++,
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(PlayerPlayPauseButton), findsOneWidget);
+    expect(find.byTooltip('暂停'), findsOneWidget);
+    expect(find.byTooltip('下一集'), findsNothing);
+    await tester.tap(find.byType(PlayerPlayPauseButton));
+    await tester.pump();
+    expect(toggled, 1);
+    expect(next, 0);
+
+    await tester.pumpWidget(buildBar(
+      bottomLeftAction: PlayerBottomLeftAction.playPause,
+      playing: false,
+      onTogglePlay: () {},
+    ));
+    expect(find.byTooltip('播放'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

@@ -912,9 +912,25 @@ class MainActivity : FlutterActivity() {
                 extractor: android.media.MediaExtractor,
                 trackIndex: Int,
             ) {
-                val buffer = java.nio.ByteBuffer.allocate(1024 * 1024)
+                // 视频单样本可能超过 1MB（实测 1080P 关键帧最大 1.18MB，旧代码
+                // 固定 1MB 缓冲区会在这里失败，导致整次合并失败）。API 28+ 先读
+                // 当前样本大小并按需扩容；更老的系统没有 getSampleSize，用 8MB 兜底。
+                var buffer = java.nio.ByteBuffer.allocate(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        1024 * 1024
+                    } else {
+                        8 * 1024 * 1024
+                    },
+                )
                 val info = android.media.MediaCodec.BufferInfo()
                 while (true) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        val sampleSize = extractor.sampleSize
+                        if (sampleSize < 0) break
+                        if (sampleSize > buffer.capacity()) {
+                            buffer = java.nio.ByteBuffer.allocate(sampleSize.toInt())
+                        }
+                    }
                     info.size = extractor.readSampleData(buffer, 0)
                     if (info.size < 0) break
                     info.presentationTimeUs = extractor.sampleTime
@@ -942,7 +958,7 @@ class MainActivity : FlutterActivity() {
         } catch (e: Throwable) {
             // 连 Error 一起兜：合并失败要让 Dart 侧拿到 false 去删中间文件，
             // 不能让异常逃到通道线程（且旧代码只捕 Exception）
-            Log.w("MainActivity", "mergeM4s failed: ${e.message}")
+            Log.w("MainActivity", "mergeM4s failed", e)
             false
         } finally {
             // stop() 在「没写过任何样本」时会抛 → 静默兜住，release() 必须执行

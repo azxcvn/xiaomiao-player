@@ -4086,7 +4086,7 @@ abstract class AppLocalizations {
   /// 播放器「自定义」：可添加区操作提示
   ///
   /// In zh, this message translates to:
-  /// **'点击整个方块即可添加/移除'**
+  /// **'下面区域的图标可长按拖拽排序，直接影响更多面板内按钮的先后顺序'**
   String get playerAddableHint;
 
   /// 播放器「编辑控制栏」：已启用区标题
@@ -4116,7 +4116,7 @@ abstract class AppLocalizations {
   /// 播放器「编辑控制栏」：重置按钮
   ///
   /// In zh, this message translates to:
-  /// **'重置控制栏'**
+  /// **'重置'**
   String get playerResetControlBar;
 
   /// 播放器：网络弹幕（弹幕面板入口 / 面板标题）
@@ -4455,11 +4455,71 @@ abstract class AppLocalizations {
   /// **'下一集'**
   String get playerNextEpisode;
 
+  /// 播放器：上一集按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'上一集'**
+  String get playerPreviousEpisode;
+
+  /// 播放器「自定义」：中央按钮分组标题
+  ///
+  /// In zh, this message translates to:
+  /// **'中央按钮'**
+  String get playerCenterButtons;
+
+  /// 播放器「自定义」：中央控制簇左键
+  ///
+  /// In zh, this message translates to:
+  /// **'左键'**
+  String get playerCenterLeft;
+
+  /// 播放器「自定义」：中央控制簇右键
+  ///
+  /// In zh, this message translates to:
+  /// **'右键'**
+  String get playerCenterRight;
+
+  /// 播放器「自定义」：中央左右键隐藏选项
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏'**
+  String get playerCenterHidden;
+
+  /// 播放器「自定义」：中央播放键固定说明
+  ///
+  /// In zh, this message translates to:
+  /// **'中间播放/暂停按钮固定，不可隐藏或替换'**
+  String get playerCenterFixedHint;
+
+  /// 播放器「自定义」：左下角按钮分组标题
+  ///
+  /// In zh, this message translates to:
+  /// **'左下角按钮'**
+  String get playerBottomLeftButton;
+
+  /// 播放器「自定义」：左下角按钮可设为播放/暂停
+  ///
+  /// In zh, this message translates to:
+  /// **'播放/暂停'**
+  String get playerBottomLeftPlayPause;
+
   /// 播放器底栏：选择投屏设备
   ///
   /// In zh, this message translates to:
   /// **'选择屏幕'**
   String get playerCastSelectScreen;
+
+  /// 播放器「自定义」：中央左键快退选项
+  ///
+  /// In zh, this message translates to:
+  /// **'快退'**
+  String get playerSeekBackward;
+
+  /// 播放器「自定义」：中央右键快进选项
+  ///
+  /// In zh, this message translates to:
+  /// **'快进'**
+  String get playerSeekForward;
 
   /// 播放器手势提示：双击左侧快退
   ///

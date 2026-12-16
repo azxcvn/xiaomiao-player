@@ -348,6 +348,68 @@ void main() {
     expect(s.topActions, contains(PlayerTopAction.danmaku));
   });
 
+  testWidgets('可添加网格：长按拖动调整「更多」面板顺序', (tester) async {
+    final s = PlayerControlsSettings.instance;
+    await tester.pumpWidget(wrap(const PlayerCustomizePanel()));
+    expect(tester.takeException(), isNull);
+
+    final from = tester.getCenter(symbolIcon(PlayerTopAction.subtitle.icon));
+    final to = tester.getCenter(symbolIcon(PlayerTopAction.danmaku.icon));
+    final gesture = await tester.startGesture(from);
+    await tester.pump(const Duration(milliseconds: 600));
+    for (var i = 0; i < 8; i++) {
+      await gesture.moveBy((to - from) / 8);
+      await tester.pump(const Duration(milliseconds: 32));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      s.moreActions.take(2).toList(),
+      [PlayerTopAction.danmaku, PlayerTopAction.subtitle],
+    );
+    // 拖动只排序，不触发添加
+    expect(s.topActions, isEmpty);
+    // 排序后点按添加仍正常
+    await tester.tap(find.text('字幕'));
+    await tester.pump();
+    expect(s.topActions, contains(PlayerTopAction.subtitle));
+  });
+
+  testWidgets('自定义页可改中央左右键与左下角按钮', (tester) async {
+    final s = PlayerControlsSettings.instance;
+    await tester.pumpWidget(wrap(const PlayerCustomizePanel()));
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('上一集'));
+    await tester.pump();
+    await tester.tap(find.text('上一集'));
+    await tester.pump();
+    expect(s.centerLeftAction, PlayerCenterLeftAction.previousEpisode);
+
+    await tester.ensureVisible(find.text('隐藏').first);
+    await tester.pump();
+    await tester.tap(find.text('隐藏').first);
+    await tester.pump();
+    expect(s.centerLeftAction, PlayerCenterLeftAction.hidden);
+    expect(s.centerRightAction, PlayerCenterRightAction.seekForward);
+
+    await tester.ensureVisible(find.text('播放/暂停'));
+    await tester.pump();
+    await tester.tap(find.text('播放/暂停'));
+    await tester.pump();
+    expect(s.bottomLeftAction, PlayerBottomLeftAction.playPause);
+
+    await tester.ensureVisible(find.text('重置'));
+    await tester.pump();
+    await tester.tap(find.text('重置'));
+    await tester.pump();
+    expect(s.centerLeftAction, PlayerCenterLeftAction.seekBackward);
+    expect(s.centerRightAction, PlayerCenterRightAction.seekForward);
+    expect(s.bottomLeftAction, PlayerBottomLeftAction.nextEpisode);
+  });
+
   testWidgets('预览条：点整个方块就能移除（不必点 － 角标）', (tester) async {
     final s = PlayerControlsSettings.instance;
     await s.addTopAction(PlayerTopAction.subtitle);
